@@ -2,6 +2,7 @@ import { CourseVersion } from '../../core/models/course.model';
 import { Chapter } from '../../core/models/lesson.model';
 import { MODERN_ANGULAR } from './chapters/modern-angular/modern-angular.chapter';
 import { SIGNALS } from './chapters/signals/signals.chapter';
+import { TEMPLATES } from './chapters/templates/templates.chapter';
 
 /** Placeholder för kapitel som ännu inte har några lektioner. */
 function upcoming(id: string, title: string, icon: string, summary: string): Chapter {
@@ -23,12 +24,7 @@ export const V22: CourseVersion = {
   chapters: [
     MODERN_ANGULAR,
     SIGNALS,
-    upcoming(
-      'templates',
-      'Mallar och kontrollflöde',
-      'code_blocks',
-      'Bindningar, @if, @for, @switch, @let och @defer.',
-    ),
+    TEMPLATES,
     upcoming(
       'komponenter',
       'Komponenter i djupet',
