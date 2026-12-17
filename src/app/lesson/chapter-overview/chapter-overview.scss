@@ -20,6 +20,14 @@
   color: var(--mat-sys-primary);
 }
 
+.overline {
+  margin: 0 0 4px;
+  font: var(--mat-sys-label-large);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mat-sys-secondary);
+}
+
 .summary {
   color: var(--mat-sys-on-surface-variant);
   margin: 0;

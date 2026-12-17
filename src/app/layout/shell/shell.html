@@ -4,7 +4,39 @@
       <mat-icon>menu</mat-icon>
     </button>
   }
-  <a class="title" routerLink="/">Angular Learning</a>
+  <a class="title" [routerLink]="course.chapterLink()">Angular Learning</a>
+
+  <button
+    matButton="tonal"
+    type="button"
+    class="version-button"
+    [matMenuTriggerFor]="versionMenu"
+    [attr.aria-label]="'Kursversion: ' + course.version().label + '. Byt version'"
+  >
+    {{ course.version().label }}
+    <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+  </button>
+  <mat-menu #versionMenu="matMenu">
+    <p class="menu-heading">Kursversion</p>
+    @for (version of course.versions; track version.id) {
+      <a
+        mat-menu-item
+        [routerLink]="['/', version.id]"
+        [attr.aria-current]="version.id === course.version().id ? 'true' : null"
+      >
+        <mat-icon>{{ version.id === course.version().id ? 'check' : '' }}</mat-icon>
+        <span>
+          {{ version.label }}
+          <span class="menu-meta">Material {{ version.material }} · {{ version.status }}</span>
+        </span>
+      </a>
+    }
+    <button mat-menu-item type="button" disabled>
+      <mat-icon>schedule</mat-icon>
+      <span>Fler versioner läggs till när de släpps</span>
+    </button>
+  </mat-menu>
+
   <span class="spacer"></span>
 
   @if (progress.overallProgress(); as overall) {
@@ -35,63 +67,105 @@
     [mode]="sidenavMode()"
     [opened]="!isHandset()"
     [attr.role]="isHandset() ? 'dialog' : 'navigation'"
-    aria-label="Kapitel"
+    aria-label="Kursinnehåll"
   >
-    <mat-nav-list>
+    <div class="course-nav">
       <a
-        mat-list-item
-        routerLink="/"
-        routerLinkActive
-        #homeLink="routerLinkActive"
+        class="nav-link overview-link"
+        matRipple
+        [routerLink]="course.chapterLink()"
+        routerLinkActive="current"
+        ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{ exact: true }"
-        [activated]="homeLink.isActive"
-        (click)="isHandset() && sidenav.close()"
+        (click)="closeOnHandset(sidenav)"
       >
-        <mat-icon matListItemIcon>home</mat-icon>
-        <span matListItemTitle>Start</span>
+        <mat-icon aria-hidden="true">home</mat-icon>
+        <span>Översikt</span>
       </a>
 
-      @for (chapter of chapters; track chapter.id; let i = $index) {
-        @let chapterProgress = progress.chapterProgress().get(chapter.id);
-        <a
-          mat-list-item
-          class="chapter"
-          [routerLink]="['/kapitel', chapter.id]"
-          routerLinkActive
-          #chapterLink="routerLinkActive"
-          [routerLinkActiveOptions]="{ exact: true }"
-          [activated]="chapterLink.isActive"
-          (click)="isHandset() && sidenav.close()"
-        >
-          <mat-icon matListItemIcon>{{ chapter.icon }}</mat-icon>
-          <span matListItemTitle>{{ i + 1 }}. {{ chapter.title }}</span>
-          @if (chapterProgress && chapterProgress.total > 0) {
-            <span matListItemLine
-              >{{ chapterProgress.completed }}/{{ chapterProgress.total }} klara</span
-            >
-          } @else {
-            <span matListItemLine>Kommer snart</span>
-          }
-        </a>
-
-        @for (lesson of chapter.lessons; track lesson.id) {
-          <a
-            mat-list-item
-            class="lesson"
-            [routerLink]="['/kapitel', chapter.id, lesson.id]"
-            routerLinkActive
-            #lessonLink="routerLinkActive"
-            [activated]="lessonLink.isActive"
-            (click)="isHandset() && sidenav.close()"
+      <h2 class="nav-heading" id="nav-chapters">Kapitel</h2>
+      <ol class="chapter-list" aria-labelledby="nav-chapters">
+        @for (chapter of course.chapters(); track chapter.id; let i = $index) {
+          @let chapterProgress = progress.chapterProgress().get(chapter.id);
+          @let hasLessons = chapter.lessons.length > 0;
+          @let open = hasLessons && expanded().has(chapter.id);
+          <li
+            class="chapter"
+            [class.upcoming]="!hasLessons"
+            [class.in-chapter]="course.location().chapterId === chapter.id"
           >
-            <mat-icon matListItemIcon class="lesson-status">
-              {{ progress.isLessonCompleted(chapter.id, lesson.id) ? 'check_circle' : 'circle' }}
-            </mat-icon>
-            <span matListItemTitle>{{ lesson.title }}</span>
-          </a>
+            <div class="chapter-row">
+              <a
+                class="nav-link chapter-link"
+                matRipple
+                [routerLink]="course.chapterLink(chapter.id)"
+                routerLinkActive="current"
+                ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="{ exact: true }"
+                (click)="closeOnHandset(sidenav)"
+              >
+                <span class="chapter-icon" aria-hidden="true">
+                  <mat-icon>{{ chapter.icon }}</mat-icon>
+                </span>
+                <span class="chapter-text">
+                  <span class="chapter-overline">Kapitel {{ i + 1 }}</span>
+                  <span class="chapter-title">{{ chapter.title }}</span>
+                  <span class="chapter-meta">
+                    @if (chapterProgress && hasLessons) {
+                      {{ chapterProgress.completed }} av {{ chapterProgress.total }}
+                      {{ chapterProgress.total === 1 ? 'lektion' : 'lektioner' }} klara
+                    } @else {
+                      Kommer snart
+                    }
+                  </span>
+                </span>
+              </a>
+              @if (hasLessons) {
+                <button
+                  matIconButton
+                  type="button"
+                  class="expand"
+                  [class.open]="open"
+                  [attr.aria-expanded]="open"
+                  [attr.aria-controls]="'lessons-' + chapter.id"
+                  [attr.aria-label]="(open ? 'Dölj' : 'Visa') + ' lektioner i ' + chapter.title"
+                  (click)="toggle(chapter.id)"
+                >
+                  <mat-icon>expand_more</mat-icon>
+                </button>
+              }
+            </div>
+
+            @if (open) {
+              <ol class="lesson-list" [id]="'lessons-' + chapter.id">
+                @for (lesson of chapter.lessons; track lesson.id; let j = $index) {
+                  @let done = progress.isLessonCompleted(chapter.id, lesson.id);
+                  <li>
+                    <a
+                      class="nav-link lesson-link"
+                      matRipple
+                      [routerLink]="course.chapterLink(chapter.id, lesson.id)"
+                      routerLinkActive="current"
+                      ariaCurrentWhenActive="page"
+                      (click)="closeOnHandset(sidenav)"
+                    >
+                      <span class="lesson-number">{{ i + 1 }}.{{ j + 1 }}</span>
+                      <span class="lesson-title">{{ lesson.title }}</span>
+                      <mat-icon class="lesson-status" [class.done]="done" aria-hidden="true">{{
+                        done ? 'check_circle' : 'radio_button_unchecked'
+                      }}</mat-icon>
+                      @if (done) {
+                        <span class="visually-hidden">(klar)</span>
+                      }
+                    </a>
+                  </li>
+                }
+              </ol>
+            }
+          </li>
         }
-      }
-    </mat-nav-list>
+      </ol>
+    </div>
   </mat-sidenav>
 
   <mat-sidenav-content>

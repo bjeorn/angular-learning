@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ProgressService } from '../../../../core/progress/progress';
+import { ProgressService } from '../../../../../../core/progress/progress';
 import { PredictCounter } from './predict-counter';
 
 describe('PredictCounter', () => {
   async function setup() {
     const fixture = TestBed.createComponent(PredictCounter);
-    fixture.componentRef.setInput('exerciseId', 'kom-igang/forsta-komponenten/forutsag');
+    fixture.componentRef.setInput('exerciseId', 'v22/modern-angular/komponenter-idag/forutsag');
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     const guess = async (value: string) => {
@@ -21,7 +21,8 @@ describe('PredictCounter', () => {
 
   it('markerar övningen klar först när förutsägelsen stämmer', async () => {
     const { el, guess, progress } = await setup();
-    const done = () => progress.completedExercises().has('kom-igang/forsta-komponenten/forutsag');
+    const done = () =>
+      progress.completedExercises().has('v22/modern-angular/komponenter-idag/forutsag');
 
     await guess('4');
     expect(el.querySelector('.result')?.textContent).toContain('Inte riktigt');

@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { CURRICULUM } from '../content/curriculum';
+import { provideRouter, Router } from '@angular/router';
+import { COURSE_VERSIONS } from '../content/versions';
+import { CourseVersion } from '../models/course.model';
 import { Chapter, Lesson } from '../models/lesson.model';
 import { ProgressService } from './progress';
 
@@ -18,11 +20,26 @@ const chapters: Chapter[] = [
   { id: 'b', title: 'B', summary: '', icon: 'x', lessons: [] },
 ];
 
+const version = (id: string): CourseVersion => ({
+  id,
+  label: id,
+  angular: '1',
+  material: '1',
+  status: id === 'v1' ? 'aktuell' : 'äldre',
+  highlights: '',
+  chapters,
+});
+
 describe('ProgressService', () => {
   let service: ProgressService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [{ provide: CURRICULUM, useValue: chapters }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: COURSE_VERSIONS, useValue: [version('v1'), version('v2')] },
+        provideRouter([{ path: '**', children: [] }]),
+      ],
+    });
     service = TestBed.inject(ProgressService);
   });
 
@@ -67,5 +84,15 @@ describe('ProgressService', () => {
     service.reset();
     expect(service.hasProgress()).toBe(false);
     expect(service.overallProgress().completed).toBe(0);
+  });
+
+  it('räknar lektioner separat per kursversion', async () => {
+    service.setLessonCompleted('a', 'l1');
+    await TestBed.inject(Router).navigateByUrl('/v2');
+    expect(service.isLessonCompleted('a', 'l1')).toBe(false);
+    expect(service.overallProgress().completed).toBe(0);
+
+    await TestBed.inject(Router).navigateByUrl('/v1/kapitel/a');
+    expect(service.isLessonCompleted('a', 'l1')).toBe(true);
   });
 });

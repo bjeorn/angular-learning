@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, Signal, signal } from '@angular/core';
-import { CURRICULUM } from '../content/curriculum';
+import { CourseService } from '../content/course.service';
 
 export interface QuizResult {
   readonly correct: number;
@@ -13,11 +13,11 @@ export interface ProgressSummary {
   readonly percent: number;
 }
 
-/** Nyckel för en lektion: `kapitelId/lektionId`. */
-export type LessonKey = `${string}/${string}`;
+/** Nyckel för en lektion: `versionId/kapitelId/lektionId`. */
+export type LessonKey = `${string}/${string}/${string}`;
 
-export function lessonKey(chapterId: string, lessonId: string): LessonKey {
-  return `${chapterId}/${lessonId}`;
+export function lessonKey(versionId: string, chapterId: string, lessonId: string): LessonKey {
+  return `${versionId}/${chapterId}/${lessonId}`;
 }
 
 function summary(completed: number, total: number): ProgressSummary {
@@ -31,10 +31,13 @@ function summary(completed: number, total: number): ProgressSummary {
  * Mönster: privata skrivbara signaler, publika läsbara (`asReadonly()`) och härledd
  * state via `computed()`. Signaler uppdateras alltid med nya objekt (immutabelt), så att
  * ändringar upptäcks.
+ *
+ * Lektioner räknas per kursversion: metoderna tar kapitel och lektion, och versionen är den som
+ * visas just nu (`CourseService`). Quiz- och övnings-id:n innehåller redan versionen via `scope`.
  */
 @Injectable({ providedIn: 'root' })
 export class ProgressService {
-  private readonly chapters = inject(CURRICULUM);
+  private readonly course = inject(CourseService);
 
   private readonly completedLessonsState = signal<ReadonlySet<LessonKey>>(new Set());
   private readonly quizResultsState = signal<ReadonlyMap<string, QuizResult>>(new Map());
@@ -47,18 +50,21 @@ export class ProgressService {
   /** Framsteg per kapitel, nycklat på kapitel-id. */
   readonly chapterProgress: Signal<ReadonlyMap<string, ProgressSummary>> = computed(() => {
     const done = this.completedLessonsState();
+    const versionId = this.course.version().id;
     return new Map(
-      this.chapters.map((chapter) => [
-        chapter.id,
-        summary(
-          chapter.lessons.filter((l) => done.has(lessonKey(chapter.id, l.id))).length,
-          chapter.lessons.length,
-        ),
-      ]),
+      this.course
+        .chapters()
+        .map((chapter) => [
+          chapter.id,
+          summary(
+            chapter.lessons.filter((l) => done.has(lessonKey(versionId, chapter.id, l.id))).length,
+            chapter.lessons.length,
+          ),
+        ]),
     );
   });
 
-  /** Framsteg över hela kursen. */
+  /** Framsteg över hela kursen i den version som visas. */
   readonly overallProgress: Signal<ProgressSummary> = computed(() => {
     let completed = 0;
     let total = 0;
@@ -78,11 +84,11 @@ export class ProgressService {
   );
 
   isLessonCompleted(chapterId: string, lessonId: string): boolean {
-    return this.completedLessonsState().has(lessonKey(chapterId, lessonId));
+    return this.completedLessonsState().has(this.key(chapterId, lessonId));
   }
 
   setLessonCompleted(chapterId: string, lessonId: string, completed = true): void {
-    const key = lessonKey(chapterId, lessonId);
+    const key = this.key(chapterId, lessonId);
     this.completedLessonsState.update((current) => {
       if (current.has(key) === completed) return current;
       const next = new Set(current);
@@ -92,7 +98,7 @@ export class ProgressService {
     });
   }
 
-  /** Senaste resultatet för ett quiz. `quizId` bör vara unikt, t.ex. `kapitel/lektion/quiz`. */
+  /** Senaste resultatet för ett quiz. `quizId` bör vara unikt, t.ex. `v22/kapitel/lektion/quiz`. */
   quizResult(quizId: string): QuizResult | undefined {
     return this.quizResultsState().get(quizId);
   }
@@ -116,5 +122,9 @@ export class ProgressService {
     this.completedLessonsState.set(new Set());
     this.quizResultsState.set(new Map());
     this.completedExercisesState.set(new Set());
+  }
+
+  private key(chapterId: string, lessonId: string): LessonKey {
+    return lessonKey(this.course.version().id, chapterId, lessonId);
   }
 }

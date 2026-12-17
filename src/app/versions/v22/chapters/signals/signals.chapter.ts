@@ -1,4 +1,4 @@
-import { Chapter } from '../../core/models/lesson.model';
+import { Chapter } from '../../../../core/models/lesson.model';
 
 /** Lektionerna läggs till här, se README för hur en lektion registreras. */
 export const SIGNALS: Chapter = {

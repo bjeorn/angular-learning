@@ -1,4 +1,4 @@
-import { Lesson } from '../../../core/models/lesson.model';
+import { Lesson } from '../../../../../core/models/lesson.model';
 
 /** Andra lektionen om signaler: effect(), untracked() och afterRenderEffect(). */
 export const lesson: Lesson = {

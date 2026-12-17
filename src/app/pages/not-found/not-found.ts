@@ -8,7 +8,7 @@ import { RouterLink } from '@angular/router';
   template: `
     <h1>Sidan finns inte</h1>
     <p>Länken kan vara fel, eller så har lektionen flyttats.</p>
-    <a matButton="filled" routerLink="/">Till startsidan</a>
+    <a matButton="filled" routerLink="/">Till kursens startsida</a>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

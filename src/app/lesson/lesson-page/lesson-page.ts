@@ -10,6 +10,7 @@ import {
   Lesson,
   LessonPart,
 } from '../../core/models/lesson.model';
+import { CourseService } from '../../core/content/course.service';
 import { ProgressService } from '../../core/progress/progress';
 import { CodeExampleSection } from '../sections/code-example-section/code-example-section';
 import { ComponentSection } from '../sections/component-section/component-section';
@@ -66,6 +67,7 @@ export class LessonPage {
   readonly lesson = input.required<Lesson>();
 
   private readonly progress = inject(ProgressService);
+  protected readonly course = inject(CourseService);
   private readonly document = inject(DOCUMENT);
 
   protected readonly parts = LESSON_PARTS;
@@ -86,14 +88,19 @@ export class LessonPage {
     this.progress.isLessonCompleted(this.chapter().id, this.lesson().id),
   );
 
-  private readonly index = computed(() =>
+  protected readonly index = computed(() =>
     this.chapter().lessons.findIndex((l) => l.id === this.lesson().id),
+  );
+  protected readonly chapterNumber = computed(
+    () => this.course.chapters().findIndex((c) => c.id === this.chapter().id) + 1,
   );
   protected readonly previous = computed(() => this.chapter().lessons[this.index() - 1]);
   protected readonly next = computed(() => this.chapter().lessons[this.index() + 1]);
 
-  /** Prefix för quiz- och övnings-id:n så att de blir unika i hela kursen. */
-  protected readonly scope = computed(() => `${this.chapter().id}/${this.lesson().id}`);
+  /** Prefix för quiz- och övnings-id:n så att de blir unika i alla kursversioner. */
+  protected readonly scope = computed(
+    () => `${this.course.version().id}/${this.chapter().id}/${this.lesson().id}`,
+  );
 
   protected partNumber(key: LessonPart): number | undefined {
     return this.outline().find((p) => p.key === key)?.number;

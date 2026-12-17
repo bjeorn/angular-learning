@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ProgressService } from '../../../../core/progress/progress';
+import { ProgressService } from '../../../../../../core/progress/progress';
 import { GraphGoal, SignalGraph } from './signal-graph';
 
 describe('SignalGraph', () => {

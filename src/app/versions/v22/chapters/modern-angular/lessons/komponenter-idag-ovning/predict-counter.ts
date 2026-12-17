@@ -3,8 +3,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { ProgressService } from '../../../../core/progress/progress';
-import { CodeBlock } from '../../../../shared/code-block/code-block';
+import { ProgressService } from '../../../../../../core/progress/progress';
+import { CodeBlock } from '../../../../../../shared/code-block/code-block';
 
 type Action = 'increment' | 'double' | 'reset';
 

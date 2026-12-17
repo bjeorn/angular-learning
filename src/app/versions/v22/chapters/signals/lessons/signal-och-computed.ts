@@ -1,4 +1,4 @@
-import { Lesson } from '../../../core/models/lesson.model';
+import { Lesson } from '../../../../../core/models/lesson.model';
 
 /**
  * Första lektionen om signaler. Följer lektionsmallen fullt ut och fungerar som exempel för nya
@@ -106,15 +106,6 @@ export class Cart {
             'värdet direkt.',
         },
       ],
-    },
-    {
-      kind: 'callout',
-      tone: 'info',
-      title: 'Mallsyntaxen',
-      text:
-        'Mallen använder <code>{{ }}</code>, <code>(click)</code> och villkorsuttrycket ' +
-        '<code>a ? b : c</code>, som i lektionen Din första komponent. Allt om mallar finns i ' +
-        'kapitlet <strong>Mallar och kontrollflöde</strong>; här ligger fokus på signalerna.',
     },
     {
       kind: 'explanation',
