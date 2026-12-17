@@ -2,7 +2,7 @@
 
 En lärplattform för Angular och Angular Material (M3), byggd med Angular 22.
 Plattformen ska innehålla interaktiva övningar, quiz, visualiseringar av koncept,
-best practice och många förklarade exempel. Allt state lever bara under sessionen.
+best practice och många förklarade exempel. Allt tillstånd lever bara under sessionen.
 
 ## Teknik
 
