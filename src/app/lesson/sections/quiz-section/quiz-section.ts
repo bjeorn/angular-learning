@@ -11,7 +11,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { MatRadioModule } from '@angular/material/radio';
-import { QuizQuestion, QuizSection as Quiz } from '../../../core/models/lesson.model';
+import { CodeBlock } from '../../../shared/code-block/code-block';
+import { Quiz, QuizQuestion } from '../../../core/models/lesson.model';
 import { ProgressService } from '../../../core/progress/progress';
 
 /** Användarens val per fråga: frågans id -> valda alternativ-id:n. */
@@ -30,7 +31,14 @@ export function isCorrect(question: QuizQuestion, selected: readonly string[] = 
  */
 @Component({
   selector: 'app-quiz-section',
-  imports: [MatButtonModule, MatCardModule, MatCheckboxModule, MatIconModule, MatRadioModule],
+  imports: [
+    MatButtonModule,
+    MatCardModule,
+    MatCheckboxModule,
+    MatIconModule,
+    MatRadioModule,
+    CodeBlock,
+  ],
   templateUrl: './quiz-section.html',
   styleUrl: './quiz-section.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

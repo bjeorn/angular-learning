@@ -45,17 +45,6 @@ mat-radio-group,
   flex-direction: column;
 }
 
-pre {
-  padding: 12px;
-  overflow-x: auto;
-  border-radius: var(--mat-sys-corner-small);
-  background: var(--mat-sys-surface-container-highest);
-  font:
-    0.875rem/1.5 'Roboto Mono',
-    ui-monospace,
-    monospace;
-}
-
 .feedback {
   display: flex;
   gap: 8px;
@@ -76,4 +65,8 @@ pre {
 
 .score {
   font: var(--mat-sys-title-medium);
+}
+
+app-code-block {
+  margin: 8px 0;
 }

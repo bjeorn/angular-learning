@@ -3,9 +3,9 @@
   margin: 24px 0;
 }
 
-h2 {
-  font: var(--mat-sys-title-large);
-  margin: 32px 0 8px;
+h3 {
+  font: var(--mat-sys-title-medium);
+  margin: 24px 0 8px;
 }
 
 .filename {
@@ -14,33 +14,25 @@ h2 {
   margin-bottom: 4px;
 }
 
-.code {
-  position: relative;
-}
-
-.copy {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-}
-
-pre {
-  margin: 0;
-  padding: 16px 48px 16px 16px;
-  overflow-x: auto;
-  border-radius: var(--mat-sys-corner-small);
-  background: var(--mat-sys-surface-container-highest);
-  font:
-    0.875rem/1.5 'Roboto Mono',
-    ui-monospace,
-    monospace;
-}
-
 .notes {
   margin: 12px 0 0;
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 6px 16px;
+  gap: 2px 16px;
+
+  // Varje förklaring är en rad i rutnätet. Pekar man på den lyfts raderna fram i koden.
+  .note {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    padding: 4px 8px;
+    margin: 0 -8px;
+    border-radius: var(--mat-sys-corner-small);
+
+    &:hover {
+      background: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
+    }
+  }
 
   dt {
     font: var(--mat-sys-label-large);
