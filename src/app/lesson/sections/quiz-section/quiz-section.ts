@@ -12,7 +12,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { MatRadioModule } from '@angular/material/radio';
 import { CodeBlock } from '../../../shared/code-block/code-block';
-import { QuizQuestion, QuizSection as Quiz } from '../../../core/models/lesson.model';
+import { Quiz, QuizQuestion } from '../../../core/models/lesson.model';
 import { ProgressService } from '../../../core/progress/progress';
 
 /** Användarens val per fråga: frågans id -> valda alternativ-id:n. */

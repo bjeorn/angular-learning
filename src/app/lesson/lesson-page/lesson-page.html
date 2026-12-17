@@ -6,81 +6,172 @@
   <h1>{{ lesson().title }}</h1>
   <p class="intro" [innerHTML]="lesson().intro"></p>
 
-  @if (lesson().objectives?.length) {
-    <section class="objectives" aria-labelledby="objectives-title">
-      <h2 id="objectives-title">Efter lektionen kan du</h2>
-      <ul>
-        @for (objective of lesson().objectives; track $index) {
-          <li>{{ objective }}</li>
+  <section class="objectives" aria-labelledby="part-objectives">
+    <h2 id="part-objectives">{{ parts.objectives }}</h2>
+    <ul>
+      @for (objective of lesson().objectives; track $index) {
+        <li>{{ objective }}</li>
+      }
+    </ul>
+  </section>
+
+  <nav class="outline" aria-label="Lektionens delar">
+    <ol>
+      @for (part of outline(); track part.key) {
+        <li>
+          <a [href]="'#part-' + part.key" (click)="scrollToPart($event, part.key)">{{
+            part.title
+          }}</a>
+        </li>
+      }
+    </ol>
+  </nav>
+
+  <section class="part" aria-labelledby="part-walkthrough">
+    <h2 class="part-heading" id="part-walkthrough" tabindex="-1">
+      <span class="part-number" aria-hidden="true">{{ partNumber('walkthrough') }}</span>
+      {{ parts.walkthrough }}
+    </h2>
+    @for (section of lesson().walkthrough; track $index) {
+      @switch (section.kind) {
+        @case ('explanation') {
+          <section class="explanation">
+            @if (section.title) {
+              <h3>{{ section.title }}</h3>
+            }
+            @for (paragraph of section.paragraphs; track $index) {
+              <p [innerHTML]="paragraph"></p>
+            }
+          </section>
         }
-      </ul>
+        @case ('code') {
+          <app-code-example-section [section]="section" />
+        }
+        @case ('callout') {
+          <ng-container *ngTemplateOutlet="callout; context: { $implicit: section }" />
+        }
+        @case ('visualization') {
+          <app-component-section [section]="section" [scope]="scope()" />
+        }
+      }
+    }
+  </section>
+
+  @if (lesson().pitfalls?.length) {
+    <section class="part" aria-labelledby="part-pitfalls">
+      <h2 class="part-heading" id="part-pitfalls" tabindex="-1">
+        <span class="part-number" aria-hidden="true">{{ partNumber('pitfalls') }}</span>
+        {{ parts.pitfalls }}
+      </h2>
+      @for (section of lesson().pitfalls; track $index) {
+        @switch (section.kind) {
+          @case ('code') {
+            <app-code-example-section [section]="section" />
+          }
+          @case ('callout') {
+            <ng-container *ngTemplateOutlet="callout; context: { $implicit: section }" />
+          }
+        }
+      }
     </section>
   }
 
-  @for (section of lesson().sections; track $index) {
-    @switch (section.kind) {
-      @case ('explanation') {
-        <section class="explanation">
-          @if (section.title) {
-            <h2>{{ section.title }}</h2>
+  <section class="part best-practice" aria-labelledby="part-bestPractice">
+    <h2 class="part-heading" id="part-bestPractice" tabindex="-1">
+      <span class="part-number" aria-hidden="true">{{ partNumber('bestPractice') }}</span>
+      {{ parts.bestPractice }}
+    </h2>
+    <div class="columns">
+      <div class="do">
+        <h3><mat-icon aria-hidden="true">check</mat-icon> Gör</h3>
+        <ul>
+          @for (item of lesson().bestPractice.do; track $index) {
+            <li [innerHTML]="item"></li>
           }
-          @for (paragraph of section.paragraphs; track $index) {
-            <p [innerHTML]="paragraph"></p>
+        </ul>
+      </div>
+      <div class="dont">
+        <h3><mat-icon aria-hidden="true">close</mat-icon> Undvik</h3>
+        <ul>
+          @for (item of lesson().bestPractice.dont; track $index) {
+            <li [innerHTML]="item"></li>
           }
-        </section>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  @if (lesson().exercises?.length) {
+    <section class="part" aria-labelledby="part-exercises">
+      <h2 class="part-heading" id="part-exercises" tabindex="-1">
+        <span class="part-number" aria-hidden="true">{{ partNumber('exercises') }}</span>
+        {{ parts.exercises }}
+      </h2>
+      @for (exercise of lesson().exercises; track exercise.id) {
+        <app-component-section [section]="exercise" [scope]="scope()" />
       }
-      @case ('code') {
-        <app-code-example-section [section]="section" />
-      }
-      @case ('callout') {
-        <aside class="callout" [class]="'callout callout-' + section.tone" role="note">
-          <mat-icon aria-hidden="true">
-            {{
-              section.tone === 'warning' ? 'warning' : section.tone === 'tip' ? 'lightbulb' : 'info'
-            }}
-          </mat-icon>
-          <div>
-            @if (section.title) {
-              <strong>{{ section.title }}</strong>
-            }
-            <p [innerHTML]="section.text"></p>
-          </div>
-        </aside>
-      }
-      @case ('best-practice') {
-        <section class="best-practice">
-          <h2>{{ section.title ?? 'Best practice' }}</h2>
-          <div class="columns">
-            <div class="do">
-              <h3><mat-icon aria-hidden="true">check</mat-icon> Gör</h3>
-              <ul>
-                @for (item of section.do; track $index) {
-                  <li [innerHTML]="item"></li>
-                }
-              </ul>
-            </div>
-            <div class="dont">
-              <h3><mat-icon aria-hidden="true">close</mat-icon> Undvik</h3>
-              <ul>
-                @for (item of section.dont; track $index) {
-                  <li [innerHTML]="item"></li>
-                }
-              </ul>
-            </div>
-          </div>
-        </section>
-      }
-      @case ('visualization') {
-        <app-component-section [section]="section" [scope]="scope()" />
-      }
-      @case ('exercise') {
-        <app-component-section [section]="section" [scope]="scope()" />
-      }
-      @case ('quiz') {
-        <app-quiz-section [section]="section" [scope]="scope()" />
-      }
-    }
+    </section>
   }
+
+  <section class="part" aria-labelledby="part-quiz">
+    <h2 class="part-heading" id="part-quiz" tabindex="-1">
+      <span class="part-number" aria-hidden="true">{{ partNumber('quiz') }}</span>
+      {{ parts.quiz }}
+    </h2>
+    <app-quiz-section [section]="lesson().quiz" [scope]="scope()" />
+  </section>
+
+  <section class="part summary" aria-labelledby="part-summary">
+    <h2 class="part-heading" id="part-summary" tabindex="-1">
+      <span class="part-number" aria-hidden="true">{{ partNumber('summary') }}</span>
+      {{ parts.summary }}
+    </h2>
+    <ul>
+      @for (point of lesson().summary; track $index) {
+        <li [innerHTML]="point"></li>
+      }
+    </ul>
+  </section>
+
+  <section class="part read-more" aria-labelledby="part-readMore">
+    <h2 class="part-heading" id="part-readMore" tabindex="-1">
+      <span class="part-number" aria-hidden="true">{{ partNumber('readMore') }}</span>
+      {{ parts.readMore }}
+    </h2>
+    <p class="read-more-lead">Den officiella dokumentationen, på engelska.</p>
+    <ul>
+      @for (link of lesson().readMore; track link.url) {
+        <li>
+          <a [href]="link.url" target="_blank" rel="noopener">
+            <mat-icon aria-hidden="true">{{ sourceIcon[link.source] }}</mat-icon>
+            <span class="link-text">
+              <span class="link-title">{{ link.title }}</span>
+              <span class="link-meta">{{ sourceLabel[link.source] }} · {{ host(link.url) }}</span>
+              @if (link.description) {
+                <span class="link-description">{{ link.description }}</span>
+              }
+            </span>
+            <mat-icon class="external" aria-hidden="true">open_in_new</mat-icon>
+            <span class="visually-hidden">(öppnas i en ny flik)</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <ng-template #callout let-section>
+    <aside [class]="'callout callout-' + section.tone" role="note">
+      <mat-icon aria-hidden="true">
+        {{ section.tone === 'warning' ? 'warning' : section.tone === 'tip' ? 'lightbulb' : 'info' }}
+      </mat-icon>
+      <div>
+        @if (section.title) {
+          <strong>{{ section.title }}</strong>
+        }
+        <p [innerHTML]="section.text"></p>
+      </div>
+    </aside>
+  </ng-template>
 
   <footer class="lesson-footer">
     <button

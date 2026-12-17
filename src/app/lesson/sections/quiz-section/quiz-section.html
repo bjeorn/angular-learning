@@ -1,7 +1,7 @@
 <mat-card appearance="outlined">
   <mat-card-header>
     <mat-icon matCardAvatar aria-hidden="true">quiz</mat-icon>
-    <mat-card-title>{{ section().title }}</mat-card-title>
+    <mat-card-title>{{ section().questions.length }} frågor</mat-card-title>
     @if (previousResult(); as prev) {
       <mat-card-subtitle
         >Senaste resultat: {{ prev.correct }} av {{ prev.total }}</mat-card-subtitle
