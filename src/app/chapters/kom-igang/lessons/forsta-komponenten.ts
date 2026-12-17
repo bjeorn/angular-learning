@@ -23,7 +23,7 @@ export const lesson: Lesson = {
           '<em>selector</em> komponenten har, vilken template den renderar och vilka andra komponenter ' +
           'templaten använder (<code>imports</code>).',
         'State som ska synas i templaten lägger man i en <strong>signal</strong>. När signalen ändras vet ' +
-          'Angular exakt vilka delar av sidan som behöver uppdateras.',
+          'Angular exakt vilka komponenter som behöver uppdateras.',
       ],
     },
     {
@@ -34,7 +34,7 @@ export const lesson: Lesson = {
         {
           name: 'counter.ts',
           language: 'typescript',
-          code: `import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+          code: `import { Component, signal } from '@angular/core';
 
 @Component({
   selector: 'app-counter',
@@ -42,7 +42,6 @@ export const lesson: Lesson = {
     <p>Antal klick: {{ count() }}</p>
     <button type="button" (click)="increment()">+1</button>
   \`,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Counter {
   protected readonly count = signal(0);
@@ -55,12 +54,18 @@ export class Counter {
       ],
       notes: [
         {
+          lines: '3-9',
+          text:
+            'Ingen <code>changeDetection</code> behövs: sedan Angular 22 är <code>OnPush</code> standard. ' +
+            'Komponenten kontrolleras när en signal som mallen läser ändras, när en input ändras eller ' +
+            'när ett event i komponenten hanteras.',
+        },
+        {
           lines: '4',
           text: 'Selectorn är taggen du använder: <code>&lt;app-counter /&gt;</code>.',
         },
         { lines: '6', text: 'En signal läses genom att anropa den: <code>count()</code>.' },
-        { lines: '9', text: 'OnPush plus signaler ger effektiv change detection.' },
-        { lines: '15', text: '<code>update()</code> räknar fram nästa värde från det förra.' },
+        { lines: '14', text: '<code>update()</code> räknar fram nästa värde från det förra.' },
       ],
     },
     {
@@ -73,10 +78,14 @@ export class Counter {
   bestPractice: {
     do: [
       'Använd <code>signal()</code> för lokal state',
-      'Sätt <code>ChangeDetectionStrategy.OnPush</code>',
+      'Behåll standardstrategin <code>OnPush</code> (sedan Angular 22)',
       'Håll komponenter små med ett tydligt ansvar',
     ],
-    dont: ['Lägg inte affärslogik i templaten', 'Använd inte NgModules för nya komponenter'],
+    dont: [
+      'Affärslogik i templaten',
+      '<code>ChangeDetectionStrategy.Eager</code> (det gamla standardläget) i ny kod',
+      'NgModules för nya komponenter',
+    ],
   },
   exercises: [
     {
@@ -127,8 +136,8 @@ export class Counter {
     'Komponenter är standalone som standard sedan Angular 19.',
     'State som templaten visar läggs i en <code>signal()</code> och läses med ' +
       '<code>count()</code>.',
-    '<code>ChangeDetectionStrategy.OnPush</code> tillsammans med signaler ger effektiv ' +
-      'uppdatering av vyn.',
+    'Sedan Angular 22 är <code>OnPush</code> standard: tillsammans med signaler uppdateras bara ' +
+      'de komponenter som läser en ändrad signal.',
   ],
   readMore: [
     {

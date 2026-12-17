@@ -5,7 +5,7 @@ export const SIGNALS: Chapter = {
   id: 'signals',
   title: 'Signals',
   icon: 'bolt',
-  summary: 'signal(), computed(), effect() och linkedSignal(): Angulars reaktiva grund.',
+  summary: 'signal(), computed() och effect(): Angulars reaktiva grund.',
   lessons: [
     {
       id: 'grunder',

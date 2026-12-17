@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -77,9 +78,9 @@ const EMPTY_PULSES: Readonly<Record<NodeId, number>> = {
 };
 
 /**
- * Interaktiv visualisering av en signalgraf. Graferna drivs av riktiga
- * Angular-signaler; varje computed rapporterar när den faktiskt räknas om,
- * så det som syns är exakt vad Angular gör.
+ * Interaktiv visualisering av en signalgraf. Grafen drivs av riktiga Angular-signaler; varje
+ * computed rapporterar när den faktiskt räknas om. Markeringen "inaktuell" och mallens läsningar
+ * är däremot simulerade: de är en förenklad bild av Angulars push/pull-modell.
  */
 @Component({
   selector: 'app-signal-graph',
@@ -111,7 +112,11 @@ export class SignalGraph implements OnDestroy {
   protected readonly quantity = signal(2);
   protected readonly discount = signal(false);
 
-  /** Omräkningar som har hänt men ännu inte visats. Vanlig array: computed får inte skriva signaler. */
+  /**
+   * Omräkningar som har hänt men ännu inte visats. Vanlig array: computed får inte skriva signaler.
+   * Att computed nedan pushar hit är bara instrumentering för visualiseringen, inget mönster att
+   * följa: computed ska vara fri från sidoeffekter.
+   */
   private pendingRecomputes: { id: ComputedId; value: number }[] = [];
 
   private readonly subtotal = computed(() => {
@@ -313,11 +318,32 @@ export class SignalGraph implements OnDestroy {
   }
 
   private afterAction(): void {
-    if (this.templateReads()) {
+    const changed = this.dirty().size > 0;
+    if (changed && this.effectActive()) this.watchForSkippedEffect();
+    if (!changed) {
+      this.addLog('cached', 'Inget ändrades, så ingen läser om något');
+    } else if (this.templateReads()) {
       this.readTotal('Mallen läser total()');
-    } else if (this.dirty().size > 0 && !this.effectActive()) {
+    } else if (!this.effectActive()) {
       this.addLog('cached', 'Ingen läser total, så inget räknas om (computed är lat)');
     }
+  }
+
+  /**
+   * En effect som markerats kontrollerar först om något den läser faktiskt fick ett nytt värde.
+   * Blev total oförändrad körs effektens funktion inte alls. Efter nästa rendering (då effects har
+   * körts) visar vi det fallet och redovisar omräkningar som skedde under kontrollen.
+   */
+  private watchForSkippedEffect(): void {
+    const runsBefore = this.counts().effect;
+    afterNextRender(
+      () => {
+        if (!this.effectActive() || this.counts().effect !== runsBefore) return;
+        this.flushRecomputes(this.dirty());
+        this.addLog('effect', 'effect() kördes inte: total fick samma värde');
+      },
+      { injector: this.injector },
+    );
   }
 
   private readTotal(reason: string): void {

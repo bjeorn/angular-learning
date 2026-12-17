@@ -76,6 +76,28 @@ describe('SignalGraph', () => {
     expect(log()[0]).toBe('effect() kördes: total = 180');
   });
 
+  it('visar att effecten hoppar över körningen när total blir samma', async () => {
+    const { click, toggle, log, nodeText } = await setup();
+    await toggle(0); // mallen av
+    await toggle(1); // effecten på
+    await click('Halvera pris, dubbla antal');
+    expect(log().slice(0, 2)).toEqual([
+      'effect() kördes inte: total fick samma värde',
+      'total: beroendena fick samma värde, cachat värde används',
+    ]);
+    expect(log()).toContain('subtotal räknades om → 200');
+    expect(nodeText('total')).not.toContain('inaktuell');
+
+    await click('Slå på rabatt');
+    expect(log().slice(0, 2)).toEqual(['effect() kördes: total = 180', 'total räknades om → 180']);
+  });
+
+  it('läser inte om mallen när samma värde sätts', async () => {
+    const { click, log } = await setup();
+    await click('Sätt samma värde');
+    expect(log()[0]).toBe('Inget ändrades, så ingen läser om något');
+  });
+
   it('markerar övningen klar när bara total räknas om', async () => {
     const { el, click } = await setup('signals/grunder/bara-total');
     const progress = TestBed.inject(ProgressService);

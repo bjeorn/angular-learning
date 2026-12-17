@@ -12,7 +12,7 @@ export const lesson: Lesson = {
   title: 'Grunderna i signals',
   intro:
     'En <strong>signal</strong> är ett värde som talar om när det ändras. Angular använder ' +
-    'signaler för att veta exakt vilka delar av sidan som behöver uppdateras, utan att leta ' +
+    'signaler för att veta exakt vilka komponenter som behöver uppdateras, utan att leta ' +
     'igenom hela komponentträdet. Lektionen går igenom de tre byggstenarna ' +
     '<code>signal()</code>, <code>computed()</code> och <code>effect()</code>.',
   objectives: [
@@ -34,10 +34,11 @@ export const lesson: Lesson = {
           'beroende faktiskt har ändrats) och skrivskyddad.',
         '<strong><code>effect()</code></strong> kör kod när signaler den läser ändras. Den är till ' +
           'för sidoeffekter utanför Angulars tillstånd, till exempel loggning, ' +
-          '<code>localStorage</code> eller ett diagrambibliotek.',
+          '<code>localStorage</code> eller ett diagrambibliotek. Den är det sista verktyget du tar ' +
+          'till: härledda värden ska vara <code>computed</code>.',
         'Beroenden spåras automatiskt: de signaler som läses medan en <code>computed</code>, en ' +
           '<code>effect</code> eller en mall körs blir dess beroenden. Du behöver aldrig ange dem ' +
-          'själv.',
+          'själv. Bara synkrona läsningar räknas: det som läses efter en <code>await</code> spåras inte.',
       ],
     },
     {
@@ -49,7 +50,7 @@ export const lesson: Lesson = {
         {
           name: 'cart.ts',
           language: 'typescript',
-          code: `import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
+          code: `import { Component, computed, effect, signal } from '@angular/core';
 
 @Component({
   selector: 'app-cart',
@@ -58,7 +59,6 @@ export const lesson: Lesson = {
     <p>Totalt: {{ total() }} kr</p>
     <button type="button" (click)="addOne()">Lägg till en</button>
   \`,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Cart {
   protected readonly price = signal(100);
@@ -80,33 +80,33 @@ export class Cart {
       ],
       notes: [
         {
-          lines: '13-14',
+          lines: '6-7',
+          text:
+            'Mallen läser signalerna genom att anropa dem. Då registreras mallen som konsument, så ' +
+            'Angular vet att just den här komponenten ska uppdateras när värdena ändras.',
+        },
+        {
+          lines: '12-13',
           text:
             '<code>signal(100)</code> skapar en <code>WritableSignal&lt;number&gt;</code>; typen ' +
             'härleds från startvärdet. Fälten är <code>readonly</code> eftersom själva signalen ' +
             'aldrig byts ut, bara värdet i den.',
         },
         {
-          lines: '6-7',
-          text:
-            'Mallen läser signalerna genom att anropa dem. Då registreras mallen som konsument, så ' +
-            'Angular vet att just den här vyn ska uppdateras när värdena ändras.',
-        },
-        {
-          lines: '16',
+          lines: '15',
           text:
             '<code>total</code> beror på <code>price</code> och <code>quantity</code> eftersom den ' +
             'läser dem. Den räknas om först när någon läser den efter en ändring.',
         },
         {
-          lines: '18-22',
+          lines: '17-21',
           text:
             'En effect körs minst en gång, och sedan igen när något den läste har ändrats. Den körs ' +
-            'asynkront under change detection, inte direkt när du skriver. Den skapas i ' +
-            'konstruktorn eftersom den behöver en injection context.',
+            'asynkront under change detection, inte direkt när du skriver. Den behöver en injection ' +
+            'context, så den skapas i konstruktorn (eller i en fältinitierare).',
         },
         {
-          lines: '24-26',
+          lines: '23-25',
           text:
             '<code>update()</code> räknar fram nästa värde från det förra. <code>set()</code> ersätter ' +
             'värdet direkt.',
@@ -117,7 +117,8 @@ export class Cart {
       kind: 'visualization',
       title: 'Se grafen arbeta',
       caption:
-        'Grafen drivs av riktiga signaler och visar exakt vad Angular räknar om. Prova att stänga ' +
+        'Omräkningarna i grafen görs av riktiga signaler; markeringen “inaktuell” är en förenklad ' +
+        'bild av hur Angular håller reda på ändringar. Prova att stänga ' +
         'av mallen och ändra priset: ingenting räknas om förrän någon läser. Prova ' +
         '<strong>Sätt samma värde</strong> (ingen ändring, ingen notifiering) och ' +
         '<strong>Halvera pris, dubbla antal</strong> (<code>subtotal</code> räknas om men blir ' +
@@ -130,9 +131,9 @@ export class Cart {
       tone: 'info',
       title: 'Samma värde är ingen ändring',
       text:
-        'Signaler jämför gammalt och nytt värde med <code>Object.is</code>. Om du sätter samma ' +
-        'värde, eller samma objektreferens, notifieras ingen. Därför ska du aldrig ändra ett objekt ' +
-        'eller en array på plats.',
+        'Som standard jämför signaler gammalt och nytt värde med <code>Object.is</code> (du kan ange ' +
+        'en egen <code>equal</code>-funktion). Om du sätter samma värde, eller samma objektreferens, ' +
+        'notifieras ingen. Därför ska du aldrig ändra ett objekt eller en array på plats.',
     },
   ],
   pitfalls: [
@@ -140,22 +141,26 @@ export class Cart {
       kind: 'code',
       title: 'Mutera en array',
       description:
-        '<code>push()</code> ändrar arrayen, men referensen är densamma. Signalen ser ingen ' +
-        'ändring och inget uppdateras.',
+        '<code>push()</code> ändrar arrayen, men referensen är densamma. Signalen notifierar ' +
+        'ingen: <code>count</code> räknas inte om och effects körs inte. Att listan i mallen ibland ' +
+        'ändå visar den nya posten beror bara på att något annat (som klicket) råkade trigga change ' +
+        'detection, och det kan du inte lita på.',
       files: [
         {
           name: 'fel.ts',
           language: 'typescript',
           code: `readonly items = signal<string[]>([]);
+readonly count = computed(() => this.items().length);
 
 add(item: string): void {
-  this.items().push(item); // ingen märker något
+  this.items().push(item); // signalen notifierar ingen
 }`,
         },
         {
           name: 'ratt.ts',
           language: 'typescript',
           code: `readonly items = signal<string[]>([]);
+readonly count = computed(() => this.items().length);
 
 add(item: string): void {
   this.items.update((list) => [...list, item]);
@@ -168,13 +173,17 @@ add(item: string): void {
       title: 'Synka tillstånd med effect',
       description:
         'Om ett värde kan räknas fram ur andra signaler ska det vara en <code>computed</code>. ' +
-        'Med en effect finns ett ögonblick där värdet är inaktuellt, och det kan skrivas över av ' +
-        'misstag.',
+        'Med en effect finns ett ögonblick där värdet är inaktuellt, det kan skrivas över av ' +
+        'misstag, och det kan ge <code>ExpressionChangedAfterItHasBeenChecked</code>-fel, loopar ' +
+        'eller onödiga varv av change detection. Ska värdet både härledas och kunna sättas för ' +
+        'hand finns <code>linkedSignal()</code>.',
       files: [
         {
           name: 'fel.ts',
           language: 'typescript',
-          code: `readonly fullName = signal('');
+          code: `readonly first = signal('Ada');
+readonly last = signal('Lovelace');
+readonly fullName = signal('');
 
 constructor() {
   effect(() => {
@@ -185,7 +194,9 @@ constructor() {
         {
           name: 'ratt.ts',
           language: 'typescript',
-          code: `readonly fullName = computed(() => \`\${this.first()} \${this.last()}\`);`,
+          code: `readonly first = signal('Ada');
+readonly last = signal('Lovelace');
+readonly fullName = computed(() => \`\${this.first()} \${this.last()}\`);`,
         },
       ],
     },
@@ -197,7 +208,9 @@ constructor() {
       'Håll skrivbara signaler privata i en tjänst och exponera dem med ' +
         '<code>asReadonly()</code> eller som <code>computed</code>',
       'Använd <code>effect()</code> för sidoeffekter utanför Angular: loggning, ' +
-        '<code>localStorage</code>, DOM-API:er',
+        '<code>localStorage</code>, tredjepartsbibliotek',
+      'Använd <code>afterRenderEffect()</code> när koden måste läsa eller skriva DOM:en efter ' +
+        'att Angular har renderat',
       'Läs med <code>untracked()</code> i en effect när en signal inte ska trigga en ny körning',
     ],
     dont: [
@@ -212,19 +225,22 @@ constructor() {
       id: 'bara-total',
       title: 'Räkna om total, men inte subtotal',
       instructions:
-        'Få <code>total</code> att räknas om utan att <code>subtotal</code> räknas om. Titta i ' +
+        'Få <code>total</code> att räknas om utan att <code>subtotal</code> räknas om. Grafen ' +
+        'bygger vidare på varukorgen med en signal till, <code>discount</code> (10 % rabatt). Titta i ' +
         'grafen på vilka signaler var och en beror på.',
       component: loadSignalGraph,
       hints: [
         'En computed räknas bara om när något av <em>dess egna</em> beroenden har ändrats.',
         'Vilken signal läses av <code>total</code> men inte av <code>subtotal</code>?',
+        'Något måste läsa <code>total</code>: låt mallen vara påslagen eller slå på effecten.',
       ],
       solution: [
         {
           name: 'losning.ts',
           language: 'typescript',
-          code: `// discount läses bara av total, så subtotal behåller sitt cachade värde.
-discount.set(!discount());`,
+          code: `// Klicka på "Slå på rabatt". discount läses bara av total,
+// så subtotal behåller sitt cachade värde.
+discount.update((on) => !on);`,
         },
       ],
     },
@@ -273,8 +289,9 @@ count.set(3);`,
       {
         id: 'mutera',
         type: 'single',
-        prompt: 'Varför uppdateras inte listan i mallen?',
+        prompt: 'Varför räknas inte <code>count</code> om när <code>add()</code> anropas?',
         code: `readonly items = signal<string[]>([]);
+readonly count = computed(() => this.items().length);
 
 add(item: string): void {
   this.items().push(item);
@@ -289,11 +306,13 @@ add(item: string): void {
             id: 'c',
             text: 'Man måste anropa <code>detectChanges()</code> efter <code>push()</code>',
           },
-          { id: 'd', text: '<code>items</code> saknar en <code>computed</code>' },
+          { id: 'd', text: '<code>computed</code> räknas bara om när den skapas' },
         ],
         correct: ['a'],
         explanation:
-          'Signaler jämför med <code>Object.is</code>. Använd ' +
+          'Signaler jämför som standard med <code>Object.is</code>, och arrayen är samma objekt. ' +
+          '<code>detectChanges()</code> hjälper inte: <code>count</code> är fortfarande inte ' +
+          'notifierad. Använd ' +
           '<code>this.items.update((list) =&gt; [...list, item])</code> så att en ny array skapas.',
       },
       {
@@ -320,7 +339,7 @@ add(item: string): void {
       {
         id: 'samma-varde',
         type: 'single',
-        prompt: 'Vad händer med de som läser <code>n</code>?',
+        prompt: 'Vad händer med det som läser <code>n</code>?',
         code: `const n = signal(5);
 n.set(5);`,
         options: [
@@ -366,7 +385,8 @@ n.set(5);`,
         correct: ['a', 'c', 'd'],
         explanation:
           'Effects är till för sidoeffekter utanför Angulars tillstånd. En summa är härlett ' +
-          'tillstånd och ska vara en <code>computed</code>.',
+          'tillstånd och ska vara en <code>computed</code>. Behöver diagrammet läsa DOM:en efter ' +
+          'renderingen passar <code>afterRenderEffect()</code> ännu bättre.',
       },
       {
         id: 'untracked',
@@ -397,7 +417,7 @@ n.set(5);`,
     '<code>effect()</code> är till för sidoeffekter utanför Angulars tillstånd, inte för att ' +
       'synka en signal från en annan.',
     'Beroenden spåras automatiskt vid varje körning, utifrån vilka signaler som faktiskt lästes.',
-    'En ändring avgörs med <code>Object.is</code>: skapa nya objekt och arrayer i stället för ' +
+    'En ändring avgörs som standard med <code>Object.is</code>: skapa nya objekt och arrayer i stället för ' +
       'att mutera dem.',
   ],
   readMore: [
@@ -437,6 +457,17 @@ n.set(5);`,
     {
       title: 'untracked',
       url: 'https://angular.dev/api/core/untracked',
+      source: 'api',
+    },
+    {
+      title: 'Dependent state with linkedSignal',
+      url: 'https://angular.dev/guide/signals/linked-signal',
+      source: 'guide',
+      description: 'För värden som både härleds och kan sättas för hand.',
+    },
+    {
+      title: 'afterRenderEffect',
+      url: 'https://angular.dev/api/core/afterRenderEffect',
       source: 'api',
     },
   ],
