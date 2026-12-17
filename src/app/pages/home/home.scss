@@ -13,10 +13,38 @@ h1 {
   max-width: 70ch;
 }
 
+.version-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 4px 12px;
+  border-radius: var(--mat-sys-corner-full);
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font: var(--mat-sys-label-large);
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.highlights {
+  max-width: 70ch;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.chapters-heading {
+  font: var(--mat-sys-title-large);
+  margin: 32px 0 0;
+}
+
 .chapters {
   list-style: none;
   padding: 0;
-  margin: 32px 0 0;
+  margin: 16px 0 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 16px;
@@ -44,4 +72,19 @@ mat-icon[matCardAvatar] {
   place-items: center;
   background: var(--mat-sys-primary-container);
   color: var(--mat-sys-on-primary-container);
+}
+
+.chapter-number {
+  font: var(--mat-sys-label-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chapter.upcoming {
+  border-style: dashed;
+
+  mat-icon[matCardAvatar] {
+    background: var(--mat-sys-surface-container-highest);
+    color: var(--mat-sys-on-surface-variant);
+  }
 }

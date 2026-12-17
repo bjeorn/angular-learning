@@ -1,22 +1,31 @@
 <header>
-  <h1>Lär dig Angular och Angular Material</h1>
-  <p class="lead">
-    Kapitel med förklaringar, kodexempel, visualiseringar, övningar och quiz. Allt bygger på Angular
-    22 och Material 3. Dina framsteg sparas bara under den här sessionen.
+  <p class="version-tag">
+    <mat-icon aria-hidden="true">sell</mat-icon>
+    Angular {{ version().angular }} · Angular Material {{ version().material }} (M3)
   </p>
+  <h1>{{ version().label }} för dig som kan grunderna</h1>
+  <p class="lead">
+    Kursen förutsätter att du har byggt något i Angular förut och vet vad en komponent, en mall och
+    en tjänst är. Fokus ligger på hur man skriver Angular i dag: kodexempel med förklaringar,
+    vanliga misstag, övningar och quiz. Dina framsteg sparas bara under den här sessionen.
+  </p>
+  <p class="highlights"><strong>Utmärkande för versionen:</strong> {{ version().highlights }}</p>
 </header>
 
-<ul class="chapters">
-  @for (chapter of chapters; track chapter.id; let i = $index) {
+<h2 class="chapters-heading">Kapitel</h2>
+<ol class="chapters">
+  @for (chapter of version().chapters; track chapter.id; let i = $index) {
     @let p = progress.chapterProgress().get(chapter.id);
+    @let upcoming = chapter.lessons.length === 0;
     <li>
-      <a class="card-link" [routerLink]="['/kapitel', chapter.id]">
-        <mat-card appearance="outlined" class="chapter">
+      <a class="card-link" [routerLink]="course.chapterLink(chapter.id)">
+        <mat-card appearance="outlined" class="chapter" [class.upcoming]="upcoming">
           <mat-card-header>
             <mat-icon matCardAvatar aria-hidden="true">{{ chapter.icon }}</mat-icon>
-            <mat-card-title>{{ i + 1 }}. {{ chapter.title }}</mat-card-title>
+            <mat-card-subtitle class="chapter-number">Kapitel {{ i + 1 }}</mat-card-subtitle>
+            <mat-card-title>{{ chapter.title }}</mat-card-title>
             <mat-card-subtitle>
-              @if (p && p.total > 0) {
+              @if (p && !upcoming) {
                 {{ p.total }} {{ p.total === 1 ? 'lektion' : 'lektioner' }} · {{ p.percent }}&nbsp;%
                 klart
               } @else {
@@ -31,4 +40,4 @@
       </a>
     </li>
   }
-</ul>
+</ol>

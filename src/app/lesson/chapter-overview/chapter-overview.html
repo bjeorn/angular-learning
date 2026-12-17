@@ -1,6 +1,7 @@
 <header class="page-header">
   <mat-icon class="chapter-icon" aria-hidden="true">{{ chapter().icon }}</mat-icon>
   <div>
+    <p class="overline">{{ course.version().label }} · Kapitel {{ chapterNumber() }}</p>
     <h1>{{ chapter().title }}</h1>
     <p class="summary">{{ chapter().summary }}</p>
   </div>
@@ -21,7 +22,7 @@
       <a class="card-link" [routerLink]="lesson.id">
         <mat-card appearance="outlined" class="lesson-card">
           <mat-card-header>
-            <mat-card-title>{{ i + 1 }}. {{ lesson.title }}</mat-card-title>
+            <mat-card-title>{{ chapterNumber() }}.{{ i + 1 }} {{ lesson.title }}</mat-card-title>
             <mat-card-subtitle
               >{{ lesson.level }} · ca {{ lesson.estimatedMinutes }} min</mat-card-subtitle
             >

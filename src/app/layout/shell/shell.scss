@@ -16,6 +16,24 @@
   font: var(--mat-sys-title-large);
 }
 
+.version-button {
+  margin-left: 4px;
+}
+
+.menu-heading {
+  margin: 8px 16px 4px;
+  font: var(--mat-sys-label-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.menu-meta {
+  display: block;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
 .spacer {
   flex: 1 1 auto;
 }
@@ -30,17 +48,196 @@
 }
 
 mat-sidenav {
-  width: 300px;
+  width: 320px;
 }
 
-.lesson {
-  padding-left: 32px;
+/* Sidonavigeringen */
 
-  .lesson-status {
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
+.course-nav {
+  padding: 12px 12px 32px;
+}
+
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  border-radius: var(--mat-sys-corner-large);
+  color: var(--mat-sys-on-surface);
+  text-decoration: none;
+  outline-offset: -2px;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-high);
   }
+
+  &.current {
+    background: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+  }
+}
+
+.overview-link {
+  padding: 10px 16px;
+  font: var(--mat-sys-label-large);
+}
+
+.nav-heading {
+  margin: 20px 16px 8px;
+  font: var(--mat-sys-label-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.chapter {
+  & + .chapter {
+    margin-top: 2px;
+  }
+}
+
+.chapter-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chapter-link {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+}
+
+.chapter-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--mat-sys-corner-full);
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.chapter-text {
+  display: grid;
+  min-width: 0;
+}
+
+.chapter-overline {
+  font: var(--mat-sys-label-small);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mat-sys-primary);
+}
+
+.chapter-title {
+  font: var(--mat-sys-title-small);
+}
+
+.chapter-meta {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.chapter-link.current {
+  .chapter-overline,
+  .chapter-meta {
+    color: inherit;
+  }
+}
+
+.chapter.upcoming {
+  .chapter-icon {
+    background: var(--mat-sys-surface-container-highest);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .chapter-title {
+    color: var(--mat-sys-on-surface-variant);
+    font-weight: normal;
+  }
+
+  .chapter-overline {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.expand mat-icon {
+  transition: transform 150ms ease;
+}
+
+.expand.open mat-icon {
+  transform: rotate(180deg);
+}
+
+/* Lektionerna hänger på en linje under kapitlets ikon, så att det syns vilket kapitel de tillhör. */
+.lesson-list {
+  margin: 2px 0 8px 29px;
+  padding-left: 11px;
+  border-left: 2px solid var(--mat-sys-outline-variant);
+}
+
+.chapter.in-chapter .lesson-list {
+  border-left-color: var(--mat-sys-primary);
+}
+
+.lesson-link {
+  gap: 10px;
+  padding: 8px 12px;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+
+  &.current {
+    font-weight: 500;
+  }
+}
+
+.lesson-number {
+  flex: none;
+  min-width: 2.2em;
+  font: var(--mat-sys-label-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.lesson-status {
+  flex: none;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  opacity: 0.6;
+
+  &.done {
+    color: var(--mat-sys-primary);
+    opacity: 1;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .overall-bar {

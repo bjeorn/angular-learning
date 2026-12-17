@@ -2,9 +2,10 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { CURRICULUM } from '../../core/content/curriculum';
+import { CourseService } from '../../core/content/course.service';
 import { ProgressService } from '../../core/progress/progress';
 
+/** Startsidan för en kursversion, `/<version>`. */
 @Component({
   selector: 'app-home',
   imports: [RouterLink, MatCardModule, MatIconModule],
@@ -13,6 +14,7 @@ import { ProgressService } from '../../core/progress/progress';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home {
-  protected readonly chapters = inject(CURRICULUM);
+  protected readonly course = inject(CourseService);
+  protected readonly version = this.course.version;
   protected readonly progress = inject(ProgressService);
 }

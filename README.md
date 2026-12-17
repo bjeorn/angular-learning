@@ -64,8 +64,10 @@ npm start          # utvecklingsserver på http://localhost:4200
 ```
 src/app/
   core/
+    models/course.model.ts   CourseVersion: en kursversion med sina kapitel
     models/lesson.model.ts   Datamodellen: Chapter, LessonRef, Lesson och sektionstyperna
-    content/curriculum.ts    Kursplanen (CHAPTERS) och token CURRICULUM
+    content/versions.ts      Alla kursversioner (VERSIONS) och token COURSE_VERSIONS
+    content/course.service.ts  CourseService: aktuell version och kapitel (från URL:en) + länkar
     progress/progress.ts     ProgressService: framsteg i signaler, bara för sessionen
   layout/shell/              Verktygsrad + sidonavigering + innehållsyta
   lesson/
@@ -73,28 +75,49 @@ src/app/
     chapter-overview/        Kapitlets startsida
     lesson-page/             Renderar en lektions sektioner
     sections/                Kodexempel, quiz och värd för övningar/visualiseringar
-  chapters/<kapitel>/        Ett kapitel: <kapitel>.chapter.ts + lektionsinnehåll
+  versions/<version>/        En kursversion, t.ex. v22
+    <version>.course.ts      Versionens metadata och kapitel i ordning
+    chapters/<kapitel>/      Ett kapitel: <kapitel>.chapter.ts + lektionsinnehåll
   pages/                     Startsida och 404
 ```
 
 ### Routes
 
-| URL                            | Visar             | Laddas                                   |
-| ------------------------------ | ----------------- | ---------------------------------------- |
-| `/`                            | Startsidan        | lazy                                     |
-| `/kapitel/<kapitel>`           | Kapitelöversikten | kapitlets routes lazy via `loadChildren` |
-| `/kapitel/<kapitel>/<lektion>` | En lektion        | lektionens innehåll lazy via en resolver |
+| URL                                      | Visar                         | Laddas                                   |
+| ---------------------------------------- | ----------------------------- | ---------------------------------------- |
+| `/`                                      | Omdirigerar till `/v22`       |                                          |
+| `/<version>`                             | Versionens startsida          | lazy                                     |
+| `/<version>/kapitel/<kapitel>`           | Kapitelöversikten             | kapitlets routes lazy via `loadChildren` |
+| `/<version>/kapitel/<kapitel>/<lektion>` | En lektion                    | lektionens innehåll lazy via en resolver |
+| `/kapitel/...`                           | Gamla adresser, till aktuella |                                          |
 
 Kapitlens metadata (titlar, lektionslistor) laddas direkt så att sidonavigeringen kan visa
 dem. Lektionernas innehåll och komponenter laddas först när man öppnar lektionen.
 
+### Kursversioner
+
+Kursen är skriven för en viss version av Angular och Angular Material. Varje version har sitt
+eget innehåll under `versions/<version>/` och sina egna URL:er under `/<version>/`, så att en
+äldre version kan ligga kvar när en ny läggs till. Versionen som visas syns i verktygsraden,
+där man också byter version. Framsteg räknas per version.
+
+Lägga till en ny version, t.ex. Angular 23:
+
+1. Kopiera `versions/v22/` till `versions/v23/` och byt namn på `v22.course.ts` till
+   `v23.course.ts` (exporten `V23`, `id: 'v23'`, `label`, `angular`, `material`, `highlights`).
+2. Lägg in `V23` först i `VERSIONS` i `core/content/versions.ts`. Sätt `status: 'aktuell'` på
+   den nya och `status: 'äldre'` på den gamla. Den första aktuella versionen är standard.
+3. Uppdatera lektionerna i den nya mappen för det som ändrats i versionen.
+
+Komponenter bygger länkar med `CourseService.chapterLink()` och ska inte skriva `/v22/...` själva.
+
 ### Lägga till en lektion
 
-1. Skriv innehållet som ett `Lesson`-objekt, t.ex. `chapters/signals/lessons/signal-och-computed.ts`
+1. Skriv innehållet som ett `Lesson`-objekt, t.ex. `versions/v22/chapters/signals/lessons/signal-och-computed.ts`
    som exporterar `export const lesson: Lesson = { ... }`. Lektionen följer
-   [lektionsmallen](#lektionsmallen). `chapters/signals/lessons/signal-och-computed.ts` använder
+   [lektionsmallen](#lektionsmallen). `versions/v22/chapters/signals/lessons/signal-och-computed.ts` använder
    alla delar.
-2. Registrera den i kapitlets `lessons` i `chapters/signals/signals.chapter.ts`:
+2. Registrera den i kapitlets `lessons` i `versions/v22/chapters/signals/signals.chapter.ts`:
 
    ```ts
    {
@@ -112,7 +135,7 @@ dem. Lektionernas innehåll och komponenter laddas först när man öppnar lekti
    En övningskomponent kan deklarera `exerciseId = input<string>()` och anropa
    `inject(ProgressService).completeExercise(id)` när den är löst. Behöver samma komponent
    användas med olika mål, gör ett litet omslag per övning (se
-   `chapters/signals/lessons/signalgraf/graph-exercises.ts`).
+   `versions/v22/chapters/signals/lessons/signalgraf/graph-exercises.ts`).
 
 ### Lektionsmallen
 

@@ -4,6 +4,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
+import { CourseService } from '../../core/content/course.service';
 import { Chapter } from '../../core/models/lesson.model';
 import { ProgressService } from '../../core/progress/progress';
 
@@ -19,6 +20,10 @@ export class ChapterOverview {
   readonly chapter = input.required<Chapter>();
 
   protected readonly progress = inject(ProgressService);
+  protected readonly course = inject(CourseService);
+  protected readonly chapterNumber = computed(
+    () => this.course.chapters().findIndex((c) => c.id === this.chapter().id) + 1,
+  );
   protected readonly summary = computed(() =>
     this.progress.chapterProgress().get(this.chapter().id),
   );

@@ -16,7 +16,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { ProgressService } from '../../../../core/progress/progress';
+import { ProgressService } from '../../../../../../core/progress/progress';
 import { Pulse } from './pulse';
 
 type SourceId = 'price' | 'quantity' | 'discount';

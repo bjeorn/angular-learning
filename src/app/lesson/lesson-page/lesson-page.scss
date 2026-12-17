@@ -160,10 +160,40 @@ h3 {
   white-space: nowrap;
 }
 
-.breadcrumb a {
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
   font: var(--mat-sys-label-large);
-  color: var(--mat-sys-primary);
-  text-decoration: none;
+
+  a {
+    color: var(--mat-sys-primary);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.overline {
+  margin: 16px 0 0;
+  font: var(--mat-sys-label-large);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mat-sys-secondary);
+
+  + h1 {
+    margin-top: 4px;
+  }
 }
 
 .intro {

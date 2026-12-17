@@ -1,5 +1,5 @@
 import { Lesson } from '../models/lesson.model';
-import { CHAPTERS } from './curriculum';
+import { VERSIONS } from './versions';
 
 /** Värdar som räknas som officiell dokumentation under "Läs mer". */
 const OFFICIAL_DOC_HOSTS = ['angular.dev', 'material.angular.dev'];
@@ -9,8 +9,10 @@ const OFFICIAL_DOC_HOSTS = ['angular.dev', 'material.angular.dev'];
  * att delarna finns; här kontrolleras det som typerna inte kan uttrycka.
  */
 describe('Lektionsmallen', () => {
-  const refs = CHAPTERS.flatMap((chapter) =>
-    chapter.lessons.map((ref) => ({ chapter: chapter.id, ref })),
+  const refs = VERSIONS.flatMap((version) =>
+    version.chapters.flatMap((chapter) =>
+      chapter.lessons.map((ref) => ({ chapter: `${version.id}/${chapter.id}`, ref })),
+    ),
   );
 
   it('har minst en lektion att kontrollera', () => {
