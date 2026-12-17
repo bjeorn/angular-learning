@@ -15,7 +15,18 @@ best practice och många förklarade exempel. Allt state lever bara under sessio
 
 ## Kom igång
 
-Kräver Node 22.22+ eller 24.15+ (se `.nvmrc`).
+Kräver Node 22.22+ eller 24.15+ (se `.nvmrc`) och **npm 12+**. Uppgradera npm med:
+
+```bash
+npm install -g npm@12
+```
+
+`.npmrc` har `engine-strict=true`, så en äldre npm avbryter installationen med `EBADENGINE`.
+
+npm 12 kör inte paketens install-skript om de inte är godkända. Fältet `allowScripts` i
+`package.json` listar de skript som uttryckligen nekats (esbuild, lmdb, msgpackr-extract,
+@parcel/watcher). De behövs inte, eftersom färdigbyggda binärer installeras som optional
+dependencies. Granska nya med `npm install-scripts ls`.
 
 ```bash
 npm install
