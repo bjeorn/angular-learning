@@ -30,14 +30,6 @@ mat-icon[matCardAvatar] {
   margin-top: 16px;
 }
 
-pre {
-  margin: 4px 0 0;
-  padding: 12px;
-  overflow-x: auto;
-  border-radius: var(--mat-sys-corner-small);
-  background: var(--mat-sys-surface-container-highest);
-  font:
-    0.875rem/1.5 'Roboto Mono',
-    ui-monospace,
-    monospace;
+app-code-block {
+  margin-top: 4px;
 }

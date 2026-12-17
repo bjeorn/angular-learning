@@ -1,0 +1,22 @@
+<div class="code-block" [style.--gutter-width]="gutterWidth()">
+  <button
+    matIconButton
+    type="button"
+    class="copy"
+    (click)="copy()"
+    [matTooltip]="copyLabel()"
+    [attr.aria-label]="copyLabel()"
+  >
+    <mat-icon>content_copy</mat-icon>
+  </button>
+  <pre [attr.data-language]="language()"><code>
+    @for (line of lines(); track $index; let n = $index) {
+      <span class="line" [class.marked]="marked().has(n + 1)"
+        [class.active]="active().has(n + 1)">
+        @for (token of line; track $index) {
+          <span [style]="token.style">{{ token.content }}</span>
+        }
+      </span>
+    }
+  </code></pre>
+</div>
