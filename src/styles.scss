@@ -1,0 +1,44 @@
+// Globalt tema för Angular Material 3 (M3).
+// Paletterna är genererade med `ng generate @angular/material:theme-color`
+// och ligger i src/styles/_theme-colors.scss.
+// Läs mer: https://material.angular.dev/guide/theming
+@use '@angular/material' as mat;
+@use './styles/theme-colors' as theme;
+
+html {
+  height: 100%;
+
+  // `light dark` gör att light-dark()-variablerna från mat.theme följer
+  // användarens systeminställning tills hen väljer läge själv.
+  color-scheme: light dark;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: theme.$primary-palette,
+        tertiary: theme.$tertiary-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+
+  // ThemeService sätter dessa klasser när användaren väljer läge manuellt.
+  &.theme-light {
+    color-scheme: light;
+  }
+
+  &.theme-dark {
+    color-scheme: dark;
+  }
+}
+
+body {
+  // Bakgrund, typsnitt och textfärg från Materials systemvariabler.
+  // https://material.angular.dev/guide/system-variables
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}
