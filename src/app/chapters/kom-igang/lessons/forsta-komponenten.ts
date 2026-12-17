@@ -1,35 +1,63 @@
 import { Lesson } from '../../../core/models/lesson.model';
 
 /**
- * Kort exempellektion som följer lektionsmallen. Se `Lesson` i `lesson.model.ts` för mallens delar.
+ * Första lektionen: en standalone-komponent med en signal. Följer lektionsmallen, se `Lesson` i
+ * `lesson.model.ts`.
  */
 export const lesson: Lesson = {
   id: 'forsta-komponenten',
   title: 'Din första komponent',
   intro:
-    'En Angular-app byggs av <strong>komponenter</strong>: en TypeScript-klass, en template och ' +
-    'stilar. Sedan Angular 19 är alla komponenter <em>standalone</em> som standard.',
+    'En Angular-app byggs av <strong>komponenter</strong>. En komponent är en TypeScript-klass ' +
+    'plus en <em>mall</em> (HTML som visar komponentens data) och stilar. Här bygger du en räknare ' +
+    'och ser hur klassen, mallen och tillståndet hänger ihop.',
   objectives: [
-    'Förklara vad @Component-dekoratorn beskriver',
-    'Skapa state med signal() och läsa det i en template',
-    'Känna igen lektionernas fasta delar, från genomgång till quiz och länkar för vidare läsning',
+    'Förklara vad @Component-dekoratorn beskriver och vad standalone innebär',
+    'Skapa tillstånd med signal() och läsa det i mallen',
+    'Välja mellan set() och update() när en signal ska ändras',
+    'Förklara varför fält som mallen använder görs protected',
   ],
   walkthrough: [
+    {
+      kind: 'callout',
+      tone: 'info',
+      title: 'Så är lektionerna uppbyggda',
+      text:
+        'Alla lektioner har samma delar: genomgång, vanliga misstag, best practice, övningar, ' +
+        'quiz, sammanfattning och länkar till den officiella dokumentationen. Använd ' +
+        'innehållsförteckningen överst för att hoppa mellan dem.',
+    },
     {
       kind: 'explanation',
       title: 'Vad är en komponent?',
       paragraphs: [
         'En komponent är en klass med dekoratorn <code>@Component</code>. Dekoratorn talar om vilken ' +
-          '<em>selector</em> komponenten har, vilken template den renderar och vilka andra komponenter ' +
-          'templaten använder (<code>imports</code>).',
-        'State som ska synas i templaten lägger man i en <strong>signal</strong>. När signalen ändras vet ' +
-          'Angular exakt vilka komponenter som behöver uppdateras.',
+          '<em>selector</em> komponenten har (taggen du skriver i HTML), vilken mall den renderar och ' +
+          'vilka andra komponenter mallen använder (<code>imports</code>).',
+        'Tillstånd som ska synas i mallen lägger man i en <strong>signal</strong>: ett värde som ' +
+          'talar om när det ändras. Signaler har ett eget kapitel; här räcker det att veta att du ' +
+          'läser värdet genom att anropa signalen, <code>count()</code>.',
+      ],
+    },
+    {
+      kind: 'explanation',
+      title: 'Standalone och NgModules',
+      paragraphs: [
+        'I äldre Angular-kod måste varje komponent deklareras i en <code>NgModule</code>, en klass ' +
+          'med <code>@NgModule</code> som samlade komponenter och deras beroenden. Det är därför du ' +
+          'ser filer som <code>app.module.ts</code> i gamla exempel.',
+        'En <strong>standalone</strong>-komponent behöver ingen modul: den anger själv vad den ' +
+          'använder i <code>imports</code>. Sedan Angular 19 är alla komponenter standalone som ' +
+          'standard, så du behöver inte skriva <code>standalone: true</code>. Ny kod ska inte använda ' +
+          'NgModules.',
       ],
     },
     {
       kind: 'code',
       title: 'En räknare',
-      description: 'Klassen och templaten ligger här i samma fil med <code>template</code>.',
+      description:
+        'Klassen och mallen ligger här i samma fil: mallen står i <code>template</code>. Större ' +
+        'mallar läggs ofta i en egen HTML-fil med <code>templateUrl</code>.',
       files: [
         {
           name: 'counter.ts',
@@ -41,6 +69,7 @@ export const lesson: Lesson = {
   template: \`
     <p>Antal klick: {{ count() }}</p>
     <button type="button" (click)="increment()">+1</button>
+    <button type="button" (click)="reset()">Nollställ</button>
   \`,
 })
 export class Counter {
@@ -49,40 +78,87 @@ export class Counter {
   protected increment(): void {
     this.count.update((n) => n + 1);
   }
+
+  protected reset(): void {
+    this.count.set(0);
+  }
 }`,
         },
       ],
       notes: [
         {
-          lines: '3-9',
+          lines: '3-10',
           text:
-            'Ingen <code>changeDetection</code> behövs: sedan Angular 22 är <code>OnPush</code> standard. ' +
-            'Komponenten kontrolleras när en signal som mallen läser ändras, när en input ändras eller ' +
-            'när ett event i komponenten hanteras.',
+            'Dekoratorn beskriver komponenten. Här finns ingen <code>imports</code>, eftersom mallen ' +
+            'bara använder vanliga HTML-element.',
         },
         {
           lines: '4',
           text: 'Selectorn är taggen du använder: <code>&lt;app-counter /&gt;</code>.',
         },
-        { lines: '6', text: 'En signal läses genom att anropa den: <code>count()</code>.' },
-        { lines: '14', text: '<code>update()</code> räknar fram nästa värde från det förra.' },
+        {
+          lines: '6',
+          text:
+            '<code>{{ }}</code> skriver ut ett värde i mallen. Signalen läses genom att anropa ' +
+            'den: <code>count()</code>.',
+        },
+        {
+          lines: '7-8',
+          text: '<code>(click)</code> anropar en metod i klassen när knappen klickas.',
+        },
+        {
+          lines: '12',
+          text:
+            '<code>signal(0)</code> skapar en signal med startvärdet 0. Fältet är ' +
+            '<code>protected</code> så att mallen når det, men inte kod utanför komponenten.',
+        },
+        {
+          lines: '14-16',
+          text:
+            '<code>update()</code> räknar fram nästa värde från det förra. Använd den när det nya ' +
+            'värdet beror på det gamla.',
+        },
+        {
+          lines: '18-20',
+          text: '<code>set()</code> ersätter värdet direkt, oavsett vad det var innan.',
+        },
       ],
     },
     {
       kind: 'callout',
       tone: 'tip',
-      title: 'Tips',
-      text: 'Gör fält som templaten använder <code>protected</code>: de syns i templaten men inte utanför komponenten.',
+      title: 'Varför protected?',
+      text:
+        'Mallen räknas som en del av komponenten och når både <code>protected</code>- och ' +
+        '<code>public</code>-fält, men inte <code>private</code>. Med <code>protected</code> syns ' +
+        'fältet i mallen men inte för andra klasser som använder komponenten. Det som är ' +
+        '<code>public</code> blir en del av komponentens API.',
+    },
+    {
+      kind: 'explanation',
+      title: 'Change detection och OnPush',
+      paragraphs: [
+        '<strong>Change detection</strong> är hur Angular håller sidan i synk med tillståndet: ' +
+          'Angular går igenom komponenternas mallar och uppdaterar de delar av DOM:en vars värden ' +
+          'har ändrats.',
+        'Sedan Angular 22 är strategin <code>OnPush</code> standard. Då kontrolleras en komponent ' +
+          'bara när något talar om att den kan ha ändrats: en signal som mallen läser får ett nytt ' +
+          'värde, en input ändras, eller ett event i komponenten hanteras. Därför behöver räknaren ' +
+          'ingen <code>changeDetection</code>-rad: klicket och signalen räcker.',
+      ],
     },
   ],
   bestPractice: {
     do: [
-      'Använd <code>signal()</code> för lokal state',
-      'Behåll standardstrategin <code>OnPush</code> (sedan Angular 22)',
+      'Använd <code>signal()</code> för komponentens tillstånd',
+      'Gör fält och metoder som bara mallen använder <code>protected</code>',
+      'Använd <code>update()</code> när nästa värde beror på det förra, och <code>set()</code> ' +
+        'när du ersätter värdet',
+      'Behåll standardstrategin <code>OnPush</code>',
       'Håll komponenter små med ett tydligt ansvar',
     ],
     dont: [
-      'Affärslogik i templaten',
+      'Affärslogik i mallen',
       '<code>ChangeDetectionStrategy.Eager</code> (det gamla standardläget) i ny kod',
       'NgModules för nya komponenter',
     ],
@@ -90,13 +166,18 @@ export class Counter {
   exercises: [
     {
       kind: 'exercise',
-      id: 'raknare',
-      title: 'Klicka till fem',
+      id: 'forutsag',
+      title: 'Förutsäg räknaren',
       instructions:
-        'Här körs räknaren på riktigt. Klicka tills räknaren når 5, så markeras övningen som klar.',
+        'Räknaren har tre metoder: två använder <code>update()</code> och en använder ' +
+        '<code>set()</code>. Räkna ut vad <code>count()</code> visar efter klicken, skriv in ditt ' +
+        'svar och kontrollera. Övningen blir klar när förutsägelsen stämmer.',
       component: () =>
-        import('./forsta-komponenten-ovning/counter-exercise').then((m) => m.CounterExercise),
-      hints: ['Varje klick anropar <code>increment()</code>, som ökar signalen med ett.'],
+        import('./forsta-komponenten-ovning/predict-counter').then((m) => m.PredictCounter),
+      hints: [
+        '<code>update()</code> får det nuvarande värdet och returnerar nästa.',
+        '<code>set(0)</code> bryr sig inte om vad värdet var innan: efter Nollställ börjar du om från 0.',
+      ],
     },
   ],
   quiz: {
@@ -105,7 +186,7 @@ export class Counter {
       {
         id: 'las-signal',
         type: 'single',
-        prompt: 'Hur läser du värdet av signalen <code>count</code> i en template?',
+        prompt: 'Hur läser du värdet av signalen <code>count</code> i mallen?',
         options: [
           { id: 'a', text: '<code>{{ count }}</code>' },
           { id: 'b', text: '<code>{{ count() }}</code>' },
@@ -128,16 +209,67 @@ export class Counter {
         explanation:
           '<code>providedIn</code> hör till <code>@Injectable</code>, inte till komponenter.',
       },
+      {
+        id: 'set-update',
+        type: 'single',
+        prompt: '<code>count</code> är 3. Vad är den efter de här två raderna?',
+        code: `this.count.update((n) => n * 2);
+this.count.set(5);`,
+        options: [
+          { id: 'a', text: '5' },
+          { id: 'b', text: '6' },
+          { id: 'c', text: '10' },
+          { id: 'd', text: '11' },
+        ],
+        correct: ['a'],
+        explanation:
+          '<code>update()</code> gör 3 till 6, men <code>set(5)</code> ersätter sedan värdet ' +
+          'oavsett vad det var.',
+      },
+      {
+        id: 'protected',
+        type: 'single',
+        prompt: 'Varför är <code>count</code> <code>protected</code> i räknaren?',
+        options: [
+          {
+            id: 'a',
+            text: 'Mallen når fältet, men det blir inte en del av komponentens publika API',
+          },
+          { id: 'b', text: 'Annars går det inte att ändra signalen' },
+          { id: 'c', text: 'Signaler måste alltid vara <code>protected</code>' },
+          { id: 'd', text: 'Mallen kan bara läsa <code>protected</code>-fält' },
+        ],
+        correct: ['a'],
+        explanation:
+          'Mallen når både <code>protected</code>- och <code>public</code>-fält men inte ' +
+          '<code>private</code>. <code>protected</code> håller fältet utanför det andra klasser ser.',
+      },
+      {
+        id: 'standalone',
+        type: 'single',
+        prompt: 'Vad behöver du för att använda en annan komponent i din komponents mall?',
+        options: [
+          { id: 'a', text: 'Lägga den i <code>imports</code> i <code>@Component</code>' },
+          { id: 'b', text: 'Deklarera båda komponenterna i samma <code>NgModule</code>' },
+          { id: 'c', text: 'Skriva <code>standalone: true</code> i båda komponenterna' },
+        ],
+        correct: ['a'],
+        explanation:
+          'Standalone-komponenter anger själva vad de använder i <code>imports</code>. ' +
+          'NgModules behövs inte, och <code>standalone: true</code> är standard sedan Angular 19.',
+      },
     ],
   },
   summary: [
-    'En komponent är en klass med <code>@Component</code>, som anger selector, template och ' +
-      'vilka andra komponenter templaten använder.',
-    'Komponenter är standalone som standard sedan Angular 19.',
-    'State som templaten visar läggs i en <code>signal()</code> och läses med ' +
-      '<code>count()</code>.',
-    'Sedan Angular 22 är <code>OnPush</code> standard: tillsammans med signaler uppdateras bara ' +
-      'de komponenter som läser en ändrad signal.',
+    'En komponent är en klass med <code>@Component</code>, som anger selector, mall och ' +
+      'vilka andra komponenter mallen använder.',
+    'Komponenter är standalone som standard sedan Angular 19. NgModules behövs inte i ny kod.',
+    'Tillstånd som mallen visar läggs i en <code>signal()</code> och läses med ' +
+      '<code>count()</code>. <code>update()</code> räknar från det förra värdet, <code>set()</code> ' +
+      'ersätter det.',
+    'Fält som bara mallen använder görs <code>protected</code>.',
+    'Sedan Angular 22 är <code>OnPush</code> standard: en komponent kontrolleras när en signal den ' +
+      'läser ändras, när en input ändras eller när ett event i den hanteras.',
   ],
   readMore: [
     {
@@ -150,13 +282,19 @@ export class Counter {
       title: 'Anatomy of components',
       url: 'https://angular.dev/guide/components',
       source: 'guide',
-      description: 'Guiden om vad en komponent består av: klass, template, stilar och imports.',
+      description: 'Guiden om vad en komponent består av: klass, mall, stilar och imports.',
     },
     {
       title: 'Component selectors',
       url: 'https://angular.dev/guide/components/selectors',
       source: 'guide',
       description: 'Vilka selectors som stöds och hur du namnger dem.',
+    },
+    {
+      title: 'Advanced component configuration',
+      url: 'https://angular.dev/guide/components/advanced-configuration',
+      source: 'guide',
+      description: 'Om ChangeDetectionStrategy och andra inställningar i @Component.',
     },
     {
       title: 'Component',

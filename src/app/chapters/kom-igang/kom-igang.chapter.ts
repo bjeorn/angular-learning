@@ -4,14 +4,15 @@ export const KOM_IGANG: Chapter = {
   id: 'kom-igang',
   title: 'Kom igång',
   icon: 'rocket_launch',
-  summary: 'Hur plattformen fungerar och din första standalone-komponent.',
+  summary: 'Din första standalone-komponent, och hur lektionerna är uppbyggda.',
   lessons: [
     {
       id: 'forsta-komponenten',
       title: 'Din första komponent',
-      summary: 'En standalone-komponent med en signal, och en rundtur bland lektionens delar.',
+      summary:
+        'En standalone-komponent med en signal: mall, set() och update(), protected och OnPush.',
       level: 'grund',
-      estimatedMinutes: 10,
+      estimatedMinutes: 15,
       load: () => import('./lessons/forsta-komponenten').then((m) => m.lesson),
     },
   ],
