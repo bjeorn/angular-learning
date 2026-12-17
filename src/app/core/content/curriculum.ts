@@ -17,7 +17,7 @@ export const CHAPTERS: readonly Chapter[] = [
   SIGNALS,
   upcoming(
     'templates',
-    'Templates och kontrollflöde',
+    'Mallar och kontrollflöde',
     'code_blocks',
     'Bindningar, @if, @for, @switch, @let och @defer.',
   ),

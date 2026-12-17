@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,6 +19,26 @@ import { ProgressService } from '../../../core/progress/progress';
 /** Användarens val per fråga: frågans id -> valda alternativ-id:n. */
 type Answers = Readonly<Record<string, readonly string[]>>;
 
+/**
+ * Hur ett alternativ ska visas efter rättning:
+ * - `chosen-correct`: rätt alternativ som användaren valde
+ * - `missed`: rätt alternativ som användaren inte valde
+ * - `chosen-wrong`: fel alternativ som användaren valde
+ * - `none`: fel alternativ som användaren inte valde
+ */
+export type OptionResult = 'chosen-correct' | 'missed' | 'chosen-wrong' | 'none';
+
+export function optionResult(
+  question: QuizQuestion,
+  optionId: string,
+  selected: readonly string[] = [],
+): OptionResult {
+  const isRight = question.correct.includes(optionId);
+  const chosen = selected.includes(optionId);
+  if (isRight) return chosen ? 'chosen-correct' : 'missed';
+  return chosen ? 'chosen-wrong' : 'none';
+}
+
 export function isCorrect(question: QuizQuestion, selected: readonly string[] = []): boolean {
   return (
     selected.length === question.correct.length &&
@@ -32,6 +53,7 @@ export function isCorrect(question: QuizQuestion, selected: readonly string[] = 
 @Component({
   selector: 'app-quiz-section',
   imports: [
+    NgTemplateOutlet,
     MatButtonModule,
     MatCardModule,
     MatCheckboxModule,
@@ -89,6 +111,10 @@ export class QuizSection {
 
   protected questionCorrect(question: QuizQuestion): boolean {
     return isCorrect(question, this.answers()[question.id]);
+  }
+
+  protected optionResult(question: QuizQuestion, optionId: string): OptionResult {
+    return optionResult(question, optionId, this.answers()[question.id]);
   }
 
   protected submit(): void {

@@ -36,8 +36,19 @@
               (change)="selectSingle(question, $event.value)"
             >
               @for (option of question.options; track option.id) {
-                <mat-radio-button [value]="option.id">
+                <mat-radio-button
+                  [value]="option.id"
+                  [class]="submitted() ? 'option ' + optionResult(question, option.id) : 'option'"
+                >
                   <span [innerHTML]="option.text"></span>
+                  @if (submitted()) {
+                    <ng-container
+                      *ngTemplateOutlet="
+                        marker;
+                        context: { $implicit: optionResult(question, option.id) }
+                      "
+                    />
+                  }
                 </mat-radio-button>
               }
             </mat-radio-group>
@@ -52,8 +63,17 @@
                   [checked]="isSelected(question, option.id)"
                   [disabled]="submitted()"
                   (change)="toggleMultiple(question, option.id, $event.checked)"
+                  [class]="submitted() ? 'option ' + optionResult(question, option.id) : 'option'"
                 >
                   <span [innerHTML]="option.text"></span>
+                  @if (submitted()) {
+                    <ng-container
+                      *ngTemplateOutlet="
+                        marker;
+                        context: { $implicit: optionResult(question, option.id) }
+                      "
+                    />
+                  }
                 </mat-checkbox>
               }
             </div>
@@ -91,3 +111,24 @@
     }
   </mat-card-actions>
 </mat-card>
+
+<!-- Markering efter rättning: visar vilka alternativ som var rätt och vilka val som var fel. -->
+<ng-template #marker let-result>
+  @switch (result) {
+    @case ('chosen-correct') {
+      <span class="marker right"
+        ><mat-icon aria-hidden="true">check</mat-icon>Rätt svar, du valde det</span
+      >
+    }
+    @case ('missed') {
+      <span class="marker right"
+        ><mat-icon aria-hidden="true">check</mat-icon>Rätt svar, du missade det</span
+      >
+    }
+    @case ('chosen-wrong') {
+      <span class="marker wrong"
+        ><mat-icon aria-hidden="true">close</mat-icon>Fel, du valde det</span
+      >
+    }
+  }
+</ng-template>

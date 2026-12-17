@@ -67,6 +67,41 @@ mat-radio-group,
   font: var(--mat-sys-title-medium);
 }
 
+.option {
+  &.chosen-correct,
+  &.missed {
+    background: color-mix(in srgb, var(--mat-sys-primary) 10%, transparent);
+    border-radius: var(--mat-sys-corner-small);
+  }
+
+  &.chosen-wrong {
+    background: color-mix(in srgb, var(--mat-sys-error) 10%, transparent);
+    border-radius: var(--mat-sys-corner-small);
+  }
+}
+
+.marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  font: var(--mat-sys-label-medium);
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &.right {
+    color: var(--mat-sys-primary);
+  }
+
+  &.wrong {
+    color: var(--mat-sys-error);
+  }
+}
+
 app-code-block {
   margin: 8px 0;
 }

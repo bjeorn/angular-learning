@@ -1,19 +1,33 @@
 @if (exerciseId() && goalReached()) {
   <div class="goal" role="status">
     <mat-icon>check_circle</mat-icon>
-    <span>
-      Snyggt! <code>total</code> räknades om medan <code>subtotal</code> fick behålla sitt cachade
-      värde, eftersom <code>discount</code> bara är ett beroende till <code>total</code>.
-    </span>
+    @switch (goal()) {
+      @case ('total-only') {
+        <span>
+          Snyggt! <code>total</code> räknades om medan <code>subtotal</code> fick behålla sitt
+          cachade värde, eftersom <code>discount</code> bara är ett beroende till
+          <code>total</code>.
+        </span>
+      }
+      @case ('skip-effect') {
+        <span>
+          Snyggt! Effecten blev notifierad, men <code>total</code> fick samma värde som förut. Då
+          körs inte effectens funktion alls.
+        </span>
+      }
+    }
   </div>
 }
 
 <div class="graph-wrapper">
   <svg
     class="graph"
-    viewBox="0 0 890 320"
+    viewBox="0 0 1070 335"
     role="img"
-    aria-label="Signalgraf: price och quantity ger subtotal, subtotal och discount ger total, som läses av mallen och en effect"
+    [attr.aria-label]="
+      'Signalgraf: price och quantity ger subtotal. subtotal ger freeShipping. subtotal, freeShipping och discount ger total, som läses av mallen' +
+      (showEffect() ? ' och en effect' : '')
+    "
   >
     <defs>
       <marker
@@ -39,7 +53,7 @@
       />
     }
 
-    @for (node of nodes; track node.id) {
+    @for (node of nodes(); track node.id) {
       <g
         class="node"
         [class]="node.kind"
@@ -117,9 +131,11 @@
     <mat-slide-toggle [checked]="templateReads()" (change)="setTemplateReads($event.checked)">
       Mallen visar <code ngNonBindable>{{ total() }}</code>
     </mat-slide-toggle>
-    <mat-slide-toggle [checked]="effectActive()" (change)="setEffectActive($event.checked)">
-      En effect() loggar total
-    </mat-slide-toggle>
+    @if (showEffect()) {
+      <mat-slide-toggle [checked]="effectActive()" (change)="setEffectActive($event.checked)">
+        En effect() loggar total
+      </mat-slide-toggle>
+    }
     <div class="row">
       <button matButton="outlined" (click)="readNow()">Läs total() nu</button>
       <button matButton (click)="reset()">Återställ</button>
