@@ -1,0 +1,44 @@
+<header class="page-header">
+  <mat-icon class="chapter-icon" aria-hidden="true">{{ chapter().icon }}</mat-icon>
+  <div>
+    <h1>{{ chapter().title }}</h1>
+    <p class="summary">{{ chapter().summary }}</p>
+  </div>
+</header>
+
+@if (summary(); as s) {
+  @if (s.total > 0) {
+    <div class="progress">
+      <mat-progress-bar mode="determinate" [value]="s.percent" aria-label="Framsteg i kapitlet" />
+      <span>{{ s.completed }} av {{ s.total }} lektioner klara</span>
+    </div>
+  }
+}
+
+<ol class="lessons">
+  @for (lesson of chapter().lessons; track lesson.id; let i = $index) {
+    <li>
+      <a class="card-link" [routerLink]="lesson.id">
+        <mat-card appearance="outlined" class="lesson-card">
+          <mat-card-header>
+            <mat-card-title>{{ i + 1 }}. {{ lesson.title }}</mat-card-title>
+            <mat-card-subtitle
+              >{{ lesson.level }} · ca {{ lesson.estimatedMinutes }} min</mat-card-subtitle
+            >
+          </mat-card-header>
+          <mat-card-content>
+            <p>{{ lesson.summary }}</p>
+          </mat-card-content>
+          @if (progress.isLessonCompleted(chapter().id, lesson.id)) {
+            <mat-icon class="done" aria-label="Klar">check_circle</mat-icon>
+          }
+        </mat-card>
+      </a>
+    </li>
+  } @empty {
+    <li class="empty">
+      <mat-icon aria-hidden="true">construction</mat-icon>
+      Lektionerna i det här kapitlet är inte skrivna än.
+    </li>
+  }
+</ol>

@@ -1,0 +1,49 @@
+<section>
+  <h2>{{ section().title }}</h2>
+  @if (section().description) {
+    <p [innerHTML]="section().description"></p>
+  }
+
+  <ng-template #codeBlock let-file>
+    <div class="code">
+      <button
+        matIconButton
+        type="button"
+        class="copy"
+        (click)="copy(file)"
+        [matTooltip]="'Kopiera ' + file.name"
+        [attr.aria-label]="'Kopiera ' + file.name"
+      >
+        <mat-icon>content_copy</mat-icon>
+      </button>
+      <pre [attr.data-language]="file.language"><code>{{ file.code }}</code></pre>
+    </div>
+  </ng-template>
+
+  @if (section().files.length > 1) {
+    <mat-tab-group animationDuration="0ms" mat-stretch-tabs="false">
+      @for (file of section().files; track file.name) {
+        <mat-tab [label]="file.name">
+          <ng-container *ngTemplateOutlet="codeBlock; context: { $implicit: file }" />
+        </mat-tab>
+      }
+    </mat-tab-group>
+  } @else if (section().files[0]; as file) {
+    <div class="filename">{{ file.name }}</div>
+    <ng-container *ngTemplateOutlet="codeBlock; context: { $implicit: file }" />
+  }
+
+  @if (section().notes?.length) {
+    <dl class="notes">
+      @for (note of section().notes; track $index) {
+        <dt>
+          @if (note.file) {
+            {{ note.file }},
+          }
+          rad {{ note.lines }}
+        </dt>
+        <dd [innerHTML]="note.text"></dd>
+      }
+    </dl>
+  }
+</section>

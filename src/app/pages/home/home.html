@@ -1,0 +1,34 @@
+<header>
+  <h1>Lär dig Angular och Angular Material</h1>
+  <p class="lead">
+    Kapitel med förklaringar, kodexempel, visualiseringar, övningar och quiz. Allt bygger på Angular
+    22 och Material 3. Dina framsteg sparas bara under den här sessionen.
+  </p>
+</header>
+
+<ul class="chapters">
+  @for (chapter of chapters; track chapter.id; let i = $index) {
+    @let p = progress.chapterProgress().get(chapter.id);
+    <li>
+      <a class="card-link" [routerLink]="['/kapitel', chapter.id]">
+        <mat-card appearance="outlined" class="chapter">
+          <mat-card-header>
+            <mat-icon matCardAvatar aria-hidden="true">{{ chapter.icon }}</mat-icon>
+            <mat-card-title>{{ i + 1 }}. {{ chapter.title }}</mat-card-title>
+            <mat-card-subtitle>
+              @if (p && p.total > 0) {
+                {{ p.total }} {{ p.total === 1 ? 'lektion' : 'lektioner' }} · {{ p.percent }}&nbsp;%
+                klart
+              } @else {
+                Kommer snart
+              }
+            </mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <p>{{ chapter.summary }}</p>
+          </mat-card-content>
+        </mat-card>
+      </a>
+    </li>
+  }
+</ul>

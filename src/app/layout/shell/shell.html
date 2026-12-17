@@ -1,0 +1,108 @@
+<mat-toolbar class="toolbar">
+  @if (isHandset()) {
+    <button matIconButton type="button" aria-label="Visa meny" (click)="sidenav.toggle()">
+      <mat-icon>menu</mat-icon>
+    </button>
+  }
+  <a class="title" routerLink="/">Angular Learning</a>
+  <span class="spacer"></span>
+
+  @if (progress.overallProgress(); as overall) {
+    <span
+      class="overall"
+      [matTooltip]="overall.completed + ' av ' + overall.total + ' lektioner klara'"
+    >
+      {{ overall.percent }}&nbsp;%
+    </span>
+  }
+  @if (progress.hasProgress()) {
+    <button
+      matIconButton
+      type="button"
+      matTooltip="Nollställ framsteg"
+      aria-label="Nollställ framsteg"
+      (click)="progress.reset()"
+    >
+      <mat-icon>restart_alt</mat-icon>
+    </button>
+  }
+  <app-theme-toggle />
+</mat-toolbar>
+
+<mat-sidenav-container class="container">
+  <mat-sidenav
+    #sidenav
+    [mode]="sidenavMode()"
+    [opened]="!isHandset()"
+    [attr.role]="isHandset() ? 'dialog' : 'navigation'"
+    aria-label="Kapitel"
+  >
+    <mat-nav-list>
+      <a
+        mat-list-item
+        routerLink="/"
+        routerLinkActive
+        #homeLink="routerLinkActive"
+        [routerLinkActiveOptions]="{ exact: true }"
+        [activated]="homeLink.isActive"
+        (click)="isHandset() && sidenav.close()"
+      >
+        <mat-icon matListItemIcon>home</mat-icon>
+        <span matListItemTitle>Start</span>
+      </a>
+
+      @for (chapter of chapters; track chapter.id; let i = $index) {
+        @let chapterProgress = progress.chapterProgress().get(chapter.id);
+        <a
+          mat-list-item
+          class="chapter"
+          [routerLink]="['/kapitel', chapter.id]"
+          routerLinkActive
+          #chapterLink="routerLinkActive"
+          [routerLinkActiveOptions]="{ exact: true }"
+          [activated]="chapterLink.isActive"
+          (click)="isHandset() && sidenav.close()"
+        >
+          <mat-icon matListItemIcon>{{ chapter.icon }}</mat-icon>
+          <span matListItemTitle>{{ i + 1 }}. {{ chapter.title }}</span>
+          @if (chapterProgress && chapterProgress.total > 0) {
+            <span matListItemLine
+              >{{ chapterProgress.completed }}/{{ chapterProgress.total }} klara</span
+            >
+          } @else {
+            <span matListItemLine>Kommer snart</span>
+          }
+        </a>
+
+        @for (lesson of chapter.lessons; track lesson.id) {
+          <a
+            mat-list-item
+            class="lesson"
+            [routerLink]="['/kapitel', chapter.id, lesson.id]"
+            routerLinkActive
+            #lessonLink="routerLinkActive"
+            [activated]="lessonLink.isActive"
+            (click)="isHandset() && sidenav.close()"
+          >
+            <mat-icon matListItemIcon class="lesson-status">
+              {{ progress.isLessonCompleted(chapter.id, lesson.id) ? 'check_circle' : 'circle' }}
+            </mat-icon>
+            <span matListItemTitle>{{ lesson.title }}</span>
+          </a>
+        }
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-progress-bar
+      class="overall-bar"
+      mode="determinate"
+      [value]="progress.overallProgress().percent"
+      aria-label="Framsteg i hela kursen"
+    />
+    <main>
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

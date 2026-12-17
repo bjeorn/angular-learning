@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  margin: 24px 0;
+}
+
+mat-icon[matCardAvatar] {
+  display: grid;
+  place-items: center;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.done {
+  color: var(--mat-sys-primary);
+}
+
+.stage {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: var(--mat-sys-corner-medium);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+.filename {
+  font: var(--mat-sys-label-medium);
+  margin-top: 16px;
+}
+
+pre {
+  margin: 4px 0 0;
+  padding: 12px;
+  overflow-x: auto;
+  border-radius: var(--mat-sys-corner-small);
+  background: var(--mat-sys-surface-container-highest);
+  font:
+    0.875rem/1.5 'Roboto Mono',
+    ui-monospace,
+    monospace;
+}

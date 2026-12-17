@@ -1,0 +1,54 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.toolbar {
+  position: relative;
+  z-index: 2;
+  gap: 8px;
+}
+
+.title {
+  color: inherit;
+  text-decoration: none;
+  font: var(--mat-sys-title-large);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.overall {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.container {
+  flex: 1;
+}
+
+mat-sidenav {
+  width: 300px;
+}
+
+.lesson {
+  padding-left: 32px;
+
+  .lesson-status {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.overall-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+main {
+  padding: 24px clamp(16px, 4vw, 48px) 64px;
+}

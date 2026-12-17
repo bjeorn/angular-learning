@@ -1,0 +1,67 @@
+<mat-card appearance="outlined" [class.exercise]="exercise()">
+  <mat-card-header>
+    <mat-icon matCardAvatar aria-hidden="true">{{
+      exercise() ? 'fitness_center' : 'insights'
+    }}</mat-icon>
+    <mat-card-title>{{ exercise() ? 'Övning: ' : '' }}{{ section().title }}</mat-card-title>
+    @if (exercise() && completed()) {
+      <mat-card-subtitle class="done"
+        ><mat-icon inline>check_circle</mat-icon> Klar</mat-card-subtitle
+      >
+    }
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (exercise(); as ex) {
+      <p [innerHTML]="ex.instructions"></p>
+    } @else if (section().kind === 'visualization') {
+      @if ($any(section()).caption; as caption) {
+        <p [innerHTML]="caption"></p>
+      }
+    }
+
+    @if (section().component) {
+      <div class="stage">
+        @if (component.isLoading()) {
+          <mat-spinner diameter="32" aria-label="Laddar" />
+        } @else if (component.error()) {
+          <p class="error">Kunde inte ladda komponenten.</p>
+        } @else if (component.value(); as cmp) {
+          <ng-container *ngComponentOutlet="cmp; inputs: componentInputs()" />
+        }
+      </div>
+    }
+
+    @if (exercise(); as ex) {
+      @if (ex.hints?.length) {
+        <mat-accordion>
+          @for (hint of ex.hints; track $index) {
+            <mat-expansion-panel>
+              <mat-expansion-panel-header>Ledtråd {{ $index + 1 }}</mat-expansion-panel-header>
+              <p [innerHTML]="hint"></p>
+            </mat-expansion-panel>
+          }
+        </mat-accordion>
+      }
+      @if (showSolution() && ex.solution) {
+        @for (file of ex.solution; track file.name) {
+          <div class="filename">{{ file.name }}</div>
+          <pre><code>{{ file.code }}</code></pre>
+        }
+      }
+    }
+  </mat-card-content>
+
+  @if (exercise(); as ex) {
+    <mat-card-actions>
+      @if (ex.solution) {
+        <button matButton type="button" (click)="showSolution.set(!showSolution())">
+          {{ showSolution() ? 'Dölj lösning' : 'Visa lösning' }}
+        </button>
+      }
+      @if (!completed()) {
+        <button matButton type="button" (click)="complete()">Markera som klar</button>
+      }
+    </mat-card-actions>
+  }
+</mat-card>

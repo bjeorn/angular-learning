@@ -42,3 +42,16 @@ body {
   margin: 0;
   height: 100%;
 }
+
+// Inline-kod i lektionstext. Ligger globalt eftersom texten renderas via [innerHTML]
+// och därför inte omfattas av komponenternas inkapslade stilar.
+code {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-size: 0.9em;
+}
+
+:not(pre) > code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--mat-sys-surface-container-high);
+}
