@@ -13,6 +13,7 @@ import { map } from 'rxjs';
 import { CURRICULUM } from '../../core/content/curriculum';
 import { ProgressService } from '../../core/progress/progress';
 import { ThemeToggle } from '../../theme/theme-toggle';
+import { ScrollReset } from '../scroll-reset/scroll-reset';
 
 /**
  * Appens ram: verktygsrad, sidonavigering med kapitel och lektioner, och innehållsytan.
@@ -32,6 +33,7 @@ import { ThemeToggle } from '../../theme/theme-toggle';
     MatToolbarModule,
     MatTooltipModule,
     ThemeToggle,
+    ScrollReset,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
