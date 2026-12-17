@@ -1,0 +1,112 @@
+<article>
+  <nav class="breadcrumb" aria-label="Brödsmulor">
+    <a [routerLink]="['/kapitel', chapter().id]">{{ chapter().title }}</a>
+  </nav>
+
+  <h1>{{ lesson().title }}</h1>
+  <p class="intro" [innerHTML]="lesson().intro"></p>
+
+  @if (lesson().objectives?.length) {
+    <section class="objectives" aria-labelledby="objectives-title">
+      <h2 id="objectives-title">Efter lektionen kan du</h2>
+      <ul>
+        @for (objective of lesson().objectives; track $index) {
+          <li>{{ objective }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  @for (section of lesson().sections; track $index) {
+    @switch (section.kind) {
+      @case ('explanation') {
+        <section class="explanation">
+          @if (section.title) {
+            <h2>{{ section.title }}</h2>
+          }
+          @for (paragraph of section.paragraphs; track $index) {
+            <p [innerHTML]="paragraph"></p>
+          }
+        </section>
+      }
+      @case ('code') {
+        <app-code-example-section [section]="section" />
+      }
+      @case ('callout') {
+        <aside class="callout" [class]="'callout callout-' + section.tone" role="note">
+          <mat-icon aria-hidden="true">
+            {{
+              section.tone === 'warning' ? 'warning' : section.tone === 'tip' ? 'lightbulb' : 'info'
+            }}
+          </mat-icon>
+          <div>
+            @if (section.title) {
+              <strong>{{ section.title }}</strong>
+            }
+            <p [innerHTML]="section.text"></p>
+          </div>
+        </aside>
+      }
+      @case ('best-practice') {
+        <section class="best-practice">
+          <h2>{{ section.title ?? 'Best practice' }}</h2>
+          <div class="columns">
+            <div class="do">
+              <h3><mat-icon aria-hidden="true">check</mat-icon> Gör</h3>
+              <ul>
+                @for (item of section.do; track $index) {
+                  <li [innerHTML]="item"></li>
+                }
+              </ul>
+            </div>
+            <div class="dont">
+              <h3><mat-icon aria-hidden="true">close</mat-icon> Undvik</h3>
+              <ul>
+                @for (item of section.dont; track $index) {
+                  <li [innerHTML]="item"></li>
+                }
+              </ul>
+            </div>
+          </div>
+        </section>
+      }
+      @case ('visualization') {
+        <app-component-section [section]="section" [scope]="scope()" />
+      }
+      @case ('exercise') {
+        <app-component-section [section]="section" [scope]="scope()" />
+      }
+      @case ('quiz') {
+        <app-quiz-section [section]="section" [scope]="scope()" />
+      }
+    }
+  }
+
+  <footer class="lesson-footer">
+    <button
+      matButton="filled"
+      type="button"
+      (click)="toggleCompleted()"
+      [attr.aria-pressed]="completed()"
+    >
+      <mat-icon>{{ completed() ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+      {{ completed() ? 'Lektionen är klar' : 'Markera lektionen som klar' }}
+    </button>
+
+    <nav class="pager" aria-label="Lektioner i kapitlet">
+      @if (previous(); as prev) {
+        <a matButton [routerLink]="['/kapitel', chapter().id, prev.id]">
+          <mat-icon>arrow_back</mat-icon> {{ prev.title }}
+        </a>
+      }
+      <span class="spacer"></span>
+      @if (next(); as nxt) {
+        <a matButton [routerLink]="['/kapitel', chapter().id, nxt.id]">
+          {{ nxt.title }} <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </a>
+      } @else {
+        <a matButton [routerLink]="['/kapitel', chapter().id]">Till kapitlet</a>
+      }
+    </nav>
+  </footer>
+</article>

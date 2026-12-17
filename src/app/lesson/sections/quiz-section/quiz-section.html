@@ -1,0 +1,90 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-icon matCardAvatar aria-hidden="true">quiz</mat-icon>
+    <mat-card-title>{{ section().title }}</mat-card-title>
+    @if (previousResult(); as prev) {
+      <mat-card-subtitle
+        >Senaste resultat: {{ prev.correct }} av {{ prev.total }}</mat-card-subtitle
+      >
+    }
+  </mat-card-header>
+
+  <mat-card-content>
+    <ol class="questions">
+      @for (question of section().questions; track question.id; let qi = $index) {
+        <li
+          class="question"
+          [class.correct]="submitted() && questionCorrect(question)"
+          [class.wrong]="submitted() && !questionCorrect(question)"
+        >
+          <p class="prompt" [id]="quizId() + '-' + question.id" [innerHTML]="question.prompt"></p>
+          @if (question.code) {
+            <pre><code>{{ question.code }}</code></pre>
+          }
+          @if (question.type === 'multiple') {
+            <p class="hint">Välj alla som stämmer.</p>
+          }
+
+          @if (question.type === 'single') {
+            <mat-radio-group
+              [attr.aria-labelledby]="quizId() + '-' + question.id"
+              [disabled]="submitted()"
+              [value]="answers()[question.id]?.[0]"
+              (change)="selectSingle(question, $event.value)"
+            >
+              @for (option of question.options; track option.id) {
+                <mat-radio-button [value]="option.id">
+                  <span [innerHTML]="option.text"></span>
+                </mat-radio-button>
+              }
+            </mat-radio-group>
+          } @else {
+            <div
+              class="checkboxes"
+              role="group"
+              [attr.aria-labelledby]="quizId() + '-' + question.id"
+            >
+              @for (option of question.options; track option.id) {
+                <mat-checkbox
+                  [checked]="isSelected(question, option.id)"
+                  [disabled]="submitted()"
+                  (change)="toggleMultiple(question, option.id, $event.checked)"
+                >
+                  <span [innerHTML]="option.text"></span>
+                </mat-checkbox>
+              }
+            </div>
+          }
+
+          @if (submitted()) {
+            <div class="feedback" role="status">
+              <mat-icon aria-hidden="true">{{
+                questionCorrect(question) ? 'check_circle' : 'cancel'
+              }}</mat-icon>
+              <div>
+                <strong>{{ questionCorrect(question) ? 'Rätt!' : 'Inte riktigt.' }}</strong>
+                <p [innerHTML]="question.explanation"></p>
+              </div>
+            </div>
+          }
+        </li>
+      }
+    </ol>
+
+    @if (submitted()) {
+      <p class="score" role="status">
+        Du fick {{ score() }} av {{ section().questions.length }} rätt.
+      </p>
+    }
+  </mat-card-content>
+
+  <mat-card-actions>
+    @if (submitted()) {
+      <button matButton type="button" (click)="retry()">Försök igen</button>
+    } @else {
+      <button matButton="filled" type="button" [disabled]="!allAnswered()" (click)="submit()">
+        Rätta
+      </button>
+    }
+  </mat-card-actions>
+</mat-card>

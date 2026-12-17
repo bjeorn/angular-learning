@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+h1 {
+  font: var(--mat-sys-headline-large);
+  margin: 0 0 8px;
+}
+
+.lead {
+  font: var(--mat-sys-body-large);
+  color: var(--mat-sys-on-surface-variant);
+  max-width: 70ch;
+}
+
+.chapters {
+  list-style: none;
+  padding: 0;
+  margin: 32px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.card-link {
+  display: block;
+  height: 100%;
+  border-radius: var(--mat-sys-corner-medium);
+  text-decoration: none;
+  color: inherit;
+
+  &:hover .chapter,
+  &:focus-visible .chapter {
+    background: var(--mat-sys-surface-container-low);
+  }
+}
+
+.chapter {
+  height: 100%;
+}
+
+mat-icon[matCardAvatar] {
+  display: grid;
+  place-items: center;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}

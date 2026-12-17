@@ -47,3 +47,76 @@ npm start          # utvecklingsserver på http://localhost:4200
   knappen som växlar läge.
 - Använd Materials systemvariabler (`var(--mat-sys-primary)` osv.) i egna komponenter
   så följer de temat automatiskt.
+
+## Struktur
+
+```
+src/app/
+  core/
+    models/lesson.model.ts   Datamodellen: Chapter, LessonRef, Lesson och sektionstyperna
+    content/curriculum.ts    Kursplanen (CHAPTERS) och token CURRICULUM
+    progress/progress.ts     ProgressService: framsteg i signaler, bara för sessionen
+  layout/shell/              Verktygsrad + sidonavigering + innehållsyta
+  lesson/
+    chapter.routes.ts        Routes per kapitel (lazy via loadChildren)
+    chapter-overview/        Kapitlets startsida
+    lesson-page/             Renderar en lektions sektioner
+    sections/                Kodexempel, quiz och värd för övningar/visualiseringar
+  chapters/<kapitel>/        Ett kapitel: <kapitel>.chapter.ts + lektionsinnehåll
+  pages/                     Startsida och 404
+```
+
+### Routes
+
+| URL                            | Visar             | Laddas                                   |
+| ------------------------------ | ----------------- | ---------------------------------------- |
+| `/`                            | Startsidan        | lazy                                     |
+| `/kapitel/<kapitel>`           | Kapitelöversikten | kapitlets routes lazy via `loadChildren` |
+| `/kapitel/<kapitel>/<lektion>` | En lektion        | lektionens innehåll lazy via en resolver |
+
+Kapitlens metadata (titlar, lektionslistor) laddas direkt så att sidonavigeringen kan visa
+dem. Lektionernas innehåll och komponenter laddas först när man öppnar lektionen.
+
+### Lägga till en lektion
+
+1. Skriv innehållet som ett `Lesson`-objekt, t.ex. `chapters/signals/lessons/grunder.ts`
+   som exporterar `export const lesson: Lesson = { ... }`. Se
+   `chapters/kom-igang/lessons/forsta-komponenten.ts` för ett exempel med alla sektionstyper.
+2. Registrera den i kapitlets `lessons` i `chapters/signals/signals.chapter.ts`:
+
+   ```ts
+   {
+     id: 'grunder',
+     title: 'Grunderna i signals',
+     summary: 'signal(), computed() och effect().',
+     level: 'grund',
+     estimatedMinutes: 15,
+     load: () => import('./lessons/grunder').then((m) => m.lesson),
+   }
+   ```
+
+3. Interaktiva delar (visualiseringar och övningar) är vanliga standalone-komponenter som
+   anges med en loader, t.ex. `component: () => import('./viz/graf').then((m) => m.Graf)`.
+   En övningskomponent kan deklarera `exerciseId = input<string>()` och anropa
+   `inject(ProgressService).completeExercise(id)` när den är löst.
+
+### Sektionstyper
+
+| `kind`          | Används till                                                  |
+| --------------- | ------------------------------------------------------------- |
+| `explanation`   | Löptext med rubrik                                            |
+| `code`          | Kodexempel med en flik per fil och förklaringar per rad       |
+| `callout`       | Tips, info eller varning                                      |
+| `best-practice` | Gör / undvik                                                  |
+| `visualization` | Interaktiv visualisering (lazy komponent)                     |
+| `exercise`      | Övning med instruktioner, ledtrådar, lösning och komponent    |
+| `quiz`          | Frågor med ett (`single`) eller flera (`multiple`) rätta svar |
+
+Text i innehållet får innehålla enkel inline-HTML (`<code>`, `<strong>`, `<em>`, `<a>`).
+Den renderas med `[innerHTML]` och saneras av Angular.
+
+### Framsteg
+
+`ProgressService` håller klara lektioner, quizresultat och klara övningar i signaler.
+Inget sparas: en omladdning av sidan nollställer allt, och knappen i verktygsraden
+nollställer manuellt.
