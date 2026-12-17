@@ -91,8 +91,8 @@ dem. Lektionernas innehåll och komponenter laddas först när man öppnar lekti
 ### Lägga till en lektion
 
 1. Skriv innehållet som ett `Lesson`-objekt, t.ex. `chapters/signals/lessons/grunder.ts`
-   som exporterar `export const lesson: Lesson = { ... }`. Se
-   `chapters/kom-igang/lessons/forsta-komponenten.ts` för ett exempel med alla sektionstyper.
+   som exporterar `export const lesson: Lesson = { ... }`. Lektionen följer
+   [lektionsmallen](#lektionsmallen). `chapters/signals/lessons/grunder.ts` använder alla delar.
 2. Registrera den i kapitlets `lessons` i `chapters/signals/signals.chapter.ts`:
 
    ```ts
@@ -111,17 +111,40 @@ dem. Lektionernas innehåll och komponenter laddas först när man öppnar lekti
    En övningskomponent kan deklarera `exerciseId = input<string>()` och anropa
    `inject(ProgressService).completeExercise(id)` när den är löst.
 
+### Lektionsmallen
+
+Alla lektioner har samma delar, i samma ordning och med samma rubriker, så att läsaren
+känner igen sig. Ordningen bestäms av `LessonPage`, inte av innehållet, och typen `Lesson`
+kräver de obligatoriska delarna. Valfria delar som saknas hoppas över och numreringen anpassas.
+
+| Del                    | Fält           | Krav                                               |
+| ---------------------- | -------------- | -------------------------------------------------- |
+| Ingress                | `intro`        | Ett par meningar om vad lektionen handlar om       |
+| Efter lektionen kan du | `objectives`   | 2-5 mål som börjar med ett verb                    |
+| 1. Genomgång           | `walkthrough`  | `explanation`, `code`, `callout`, `visualization`  |
+| 2. Vanliga misstag     | `pitfalls`     | Valfri. `code` (fel/rätt-flikar) eller `callout`   |
+| 3. Best practice       | `bestPractice` | Både `do` och `dont`                               |
+| 4. Öva                 | `exercises`    | Valfri. En eller flera övningar                    |
+| 5. Testa dig själv     | `quiz`         | Minst en fråga                                     |
+| 6. Sammanfattning      | `summary`      | 3-6 korta punkter                                  |
+| 7. Läs mer             | `readMore`     | Länkar till angular.dev eller material.angular.dev |
+
+`src/app/core/content/lesson-template.spec.ts` laddar alla registrerade lektioner och kontrollerar
+det som typerna inte kan uttrycka: antal mål och punkter, att quizsvaren finns bland
+alternativen, unika id:n och att länkarna går till den officiella dokumentationen.
+
 ### Sektionstyper
 
-| `kind`          | Används till                                                  |
-| --------------- | ------------------------------------------------------------- |
-| `explanation`   | Löptext med rubrik                                            |
-| `code`          | Kodexempel med en flik per fil och förklaringar per rad       |
-| `callout`       | Tips, info eller varning                                      |
-| `best-practice` | Gör / undvik                                                  |
-| `visualization` | Interaktiv visualisering (lazy komponent)                     |
-| `exercise`      | Övning med instruktioner, ledtrådar, lösning och komponent    |
-| `quiz`          | Frågor med ett (`single`) eller flera (`multiple`) rätta svar |
+| `kind`          | Används till                                               |
+| --------------- | ---------------------------------------------------------- |
+| `explanation`   | Löptext med rubrik                                         |
+| `code`          | Kodexempel med en flik per fil och förklaringar per rad    |
+| `callout`       | Tips, info eller varning                                   |
+| `visualization` | Interaktiv visualisering (lazy komponent)                  |
+| `exercise`      | Övning med instruktioner, ledtrådar, lösning och komponent |
+
+Quizfrågor har ett (`single`) eller flera (`multiple`) rätta svar. Länkar under "Läs mer" har
+en `source` (`guide`, `api`, `tutorial` eller `material`) som styr ikon och etikett.
 
 Text i innehållet får innehålla enkel inline-HTML (`<code>`, `<strong>`, `<em>`, `<a>`).
 Den renderas med `[innerHTML]` och saneras av Angular.

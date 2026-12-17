@@ -4,7 +4,17 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { Chapter, Lesson } from '../core/models/lesson.model';
 import { chapterRoutes } from './chapter.routes';
 
-const lesson: Lesson = { id: 'l1', title: 'Lektion 1', intro: 'Ingress', sections: [] };
+const lesson: Lesson = {
+  id: 'l1',
+  title: 'Lektion 1',
+  intro: 'Ingress',
+  objectives: ['Mål'],
+  walkthrough: [],
+  bestPractice: { do: [], dont: [] },
+  quiz: { id: 'quiz', questions: [] },
+  summary: ['Punkt'],
+  readMore: [{ title: 'Docs', url: 'https://angular.dev/overview', source: 'guide' }],
+};
 const chapter: Chapter = {
   id: 'test',
   title: 'Testkapitel',
