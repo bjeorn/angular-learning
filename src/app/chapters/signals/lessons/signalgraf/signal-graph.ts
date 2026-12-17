@@ -20,7 +20,7 @@ import { ProgressService } from '../../../../core/progress/progress';
 import { Pulse } from './pulse';
 
 type SourceId = 'price' | 'quantity' | 'discount';
-type ComputedId = 'subtotal' | 'total';
+type ComputedId = 'subtotal' | 'freeShipping' | 'total';
 type ConsumerId = 'template' | 'effect';
 export type NodeId = SourceId | ComputedId | ConsumerId;
 
@@ -38,23 +38,34 @@ interface LogEntry {
   readonly text: string;
 }
 
+/** Samma regler som i lektionens kodexempel (cart.ts). */
+export const FREE_SHIPPING_FROM = 300;
+export const SHIPPING = 49;
+
 const NODE_WIDTH = 170;
 const NODE_HEIGHT = 72;
 
 const NODES: readonly GraphNode[] = [
-  { id: 'price', kind: 'signal', label: 'price', x: 100, y: 50 },
-  { id: 'quantity', kind: 'signal', label: 'quantity', x: 100, y: 150 },
-  { id: 'discount', kind: 'signal', label: 'discount', x: 100, y: 270 },
-  { id: 'subtotal', kind: 'computed', label: 'subtotal', x: 330, y: 100 },
-  { id: 'total', kind: 'computed', label: 'total', x: 560, y: 190 },
-  { id: 'template', kind: 'consumer', label: 'mallen', x: 795, y: 110 },
-  { id: 'effect', kind: 'consumer', label: 'effect()', x: 795, y: 270 },
+  { id: 'price', kind: 'signal', label: 'price', x: 95, y: 50 },
+  { id: 'quantity', kind: 'signal', label: 'quantity', x: 95, y: 160 },
+  { id: 'discount', kind: 'signal', label: 'discount', x: 95, y: 290 },
+  { id: 'subtotal', kind: 'computed', label: 'subtotal', x: 315, y: 105 },
+  { id: 'freeShipping', kind: 'computed', label: 'freeShipping', x: 535, y: 45 },
+  { id: 'total', kind: 'computed', label: 'total', x: 755, y: 185 },
+  { id: 'template', kind: 'consumer', label: 'mallen', x: 975, y: 110 },
+  { id: 'effect', kind: 'consumer', label: 'effect()', x: 975, y: 280 },
 ];
 
+/**
+ * Kanterna. subtotal når total både direkt och via freeShipping (en "diamant"), vilket visar att
+ * total aldrig räknas om med ett nytt subtotal och ett gammalt freeShipping (glitch-freedom).
+ */
 const EDGES: readonly (readonly [NodeId, NodeId])[] = [
   ['price', 'subtotal'],
   ['quantity', 'subtotal'],
+  ['subtotal', 'freeShipping'],
   ['subtotal', 'total'],
+  ['freeShipping', 'total'],
   ['discount', 'total'],
   ['total', 'template'],
   ['total', 'effect'],
@@ -62,8 +73,8 @@ const EDGES: readonly (readonly [NodeId, NodeId])[] = [
 
 /** Vilka computed-noder som blir inaktuella när en källa ändras. */
 const DOWNSTREAM: Readonly<Record<SourceId, readonly ComputedId[]>> = {
-  price: ['subtotal', 'total'],
-  quantity: ['subtotal', 'total'],
+  price: ['subtotal', 'freeShipping', 'total'],
+  quantity: ['subtotal', 'freeShipping', 'total'],
   discount: ['total'],
 };
 
@@ -72,10 +83,24 @@ const EMPTY_PULSES: Readonly<Record<NodeId, number>> = {
   quantity: 0,
   discount: 0,
   subtotal: 0,
+  freeShipping: 0,
   total: 0,
   template: 0,
   effect: 0,
 };
+
+/**
+ * Övningsmål som grafen kan kontrollera:
+ * - `total-only`: få total att räknas om utan att subtotal räknas om
+ * - `skip-effect`: få effecten att bli notifierad men hoppa över sin körning
+ */
+export type GraphGoal = 'total-only' | 'skip-effect';
+
+const COMPUTED_IDS: readonly ComputedId[] = ['subtotal', 'freeShipping', 'total'];
+
+function isComputed(id: NodeId): id is ComputedId {
+  return (COMPUTED_IDS as readonly NodeId[]).includes(id);
+}
 
 /**
  * Interaktiv visualisering av en signalgraf. Grafen drivs av riktiga Angular-signaler; varje
@@ -90,11 +115,12 @@ const EMPTY_PULSES: Readonly<Record<NodeId, number>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SignalGraph implements OnDestroy {
-  /**
-   * Sätts när grafen används som övning (av lektionssidan). Målet är att få total att räknas
-   * om utan att subtotal räknas om.
-   */
+  /** Sätts när grafen används som övning (av lektionssidan via en övningskomponent). */
   readonly exerciseId = input<string>();
+  /** Vilket mål övningen har. Används bara tillsammans med `exerciseId`. */
+  readonly goal = input<GraphGoal>('total-only');
+  /** Visa effect()-noden och dess reglage. Lektionen om signal()/computed() döljer den. */
+  readonly showEffect = input(true);
 
   private readonly injector = inject(Injector);
   private readonly progress = inject(ProgressService);
@@ -102,7 +128,9 @@ export class SignalGraph implements OnDestroy {
   /** Om övningens mål har nåtts. */
   protected readonly goalReached = signal(false);
 
-  protected readonly nodes = NODES;
+  protected readonly nodes = computed(() =>
+    this.showEffect() ? NODES : NODES.filter((n) => n.id !== 'effect'),
+  );
   protected readonly nodeWidth = NODE_WIDTH;
   protected readonly nodeHeight = NODE_HEIGHT;
 
@@ -117,7 +145,7 @@ export class SignalGraph implements OnDestroy {
    * Att computed nedan pushar hit är bara instrumentering för visualiseringen, inget mönster att
    * följa: computed ska vara fri från sidoeffekter.
    */
-  private pendingRecomputes: { id: ComputedId; value: number }[] = [];
+  private pendingRecomputes: { id: ComputedId; value: number | boolean; detail?: string }[] = [];
 
   private readonly subtotal = computed(() => {
     const value = this.price() * this.quantity();
@@ -125,9 +153,22 @@ export class SignalGraph implements OnDestroy {
     return value;
   });
 
+  private readonly freeShipping = computed(() => {
+    const value = this.subtotal() >= FREE_SHIPPING_FROM;
+    this.pendingRecomputes.push({ id: 'freeShipping', value });
+    return value;
+  });
+
   private readonly total = computed(() => {
-    const value = this.discount() ? this.subtotal() * 0.9 : this.subtotal();
-    this.pendingRecomputes.push({ id: 'total', value });
+    const subtotal = this.subtotal();
+    const freeShipping = this.freeShipping();
+    const afterDiscount = this.discount() ? subtotal * 0.9 : subtotal;
+    const value = afterDiscount + (freeShipping ? 0 : SHIPPING);
+    this.pendingRecomputes.push({
+      id: 'total',
+      value,
+      detail: `läste subtotal = ${formatNumber(subtotal)}, freeShipping = ${freeShipping}`,
+    });
     return value;
   });
 
@@ -139,8 +180,9 @@ export class SignalGraph implements OnDestroy {
   protected readonly effectActive = signal(false);
 
   /** Senast kända värde för varje computed. */
-  protected readonly cached = signal<Readonly<Record<ComputedId, number | null>>>({
+  protected readonly cached = signal<Readonly<Record<ComputedId, number | boolean | null>>>({
     subtotal: null,
+    freeShipping: null,
     total: null,
   });
   /** Värdet som "mallen" senast visade. */
@@ -148,6 +190,7 @@ export class SignalGraph implements OnDestroy {
   protected readonly dirty = signal<ReadonlySet<ComputedId>>(new Set());
   protected readonly counts = signal<Readonly<Record<ComputedId | 'effect', number>>>({
     subtotal: 0,
+    freeShipping: 0,
     total: 0,
     effect: 0,
   });
@@ -156,12 +199,12 @@ export class SignalGraph implements OnDestroy {
   private nextLogId = 0;
 
   protected readonly edges = computed(() =>
-    EDGES.map(([from, to]) => {
+    EDGES.filter(([, to]) => this.showEffect() || to !== 'effect').map(([from, to]) => {
       const a = this.node(from);
       const b = this.node(to);
       const inactive =
         (to === 'template' && !this.templateReads()) || (to === 'effect' && !this.effectActive());
-      const stale = (to === 'subtotal' || to === 'total') && this.dirty().has(to);
+      const stale = isComputed(to) && this.dirty().has(to);
       const x1 = a.x + NODE_WIDTH / 2;
       const x2 = b.x - NODE_WIDTH / 2 - 6;
       const mid = (x1 + x2) / 2;
@@ -244,7 +287,7 @@ export class SignalGraph implements OnDestroy {
     this.quantity.set(2);
     this.discount.set(false);
     this.templateReads.set(true);
-    this.counts.set({ subtotal: 0, total: 0, effect: 0 });
+    this.counts.set({ subtotal: 0, freeShipping: 0, total: 0, effect: 0 });
     this.log.set([]);
     this.readTotal('Återställt. Mallen läser total()');
   }
@@ -252,7 +295,7 @@ export class SignalGraph implements OnDestroy {
   // --- Hjälpare för mallen --------------------------------------------------
 
   protected isDirty(id: NodeId): boolean {
-    return (id === 'subtotal' || id === 'total') && this.dirty().has(id);
+    return isComputed(id) && this.dirty().has(id);
   }
 
   protected isInactive(id: NodeId): boolean {
@@ -272,7 +315,12 @@ export class SignalGraph implements OnDestroy {
       case 'subtotal':
       case 'total': {
         const value = this.cached()[id];
-        return value === null ? 'ej beräknad' : `${formatNumber(value)} kr`;
+        return value === null ? 'ej beräknad' : `${formatNumber(value as number)} kr`;
+      }
+      case 'freeShipping': {
+        const value = this.cached().freeShipping;
+        if (value === null) return 'ej beräknad';
+        return value ? 'ja, ingen frakt' : `nej, +${SHIPPING} kr`;
       }
       case 'template':
         if (!this.templateReads()) return 'läser inte total';
@@ -286,8 +334,10 @@ export class SignalGraph implements OnDestroy {
     switch (id) {
       case 'subtotal':
         return `price × quantity · ${this.counts().subtotal} ggr`;
+      case 'freeShipping':
+        return `subtotal ≥ ${FREE_SHIPPING_FROM} · ${this.counts().freeShipping} ggr`;
       case 'total':
-        return `−10 % vid rabatt · ${this.counts().total} ggr`;
+        return `rabatt, frakt · ${this.counts().total} ggr`;
       case 'template':
         return '{{ total() }}';
       case 'effect':
@@ -341,6 +391,7 @@ export class SignalGraph implements OnDestroy {
         if (!this.effectActive() || this.counts().effect !== runsBefore) return;
         this.flushRecomputes(this.dirty());
         this.addLog('effect', 'effect() kördes inte: total fick samma värde');
+        this.reachGoal('skip-effect');
       },
       { injector: this.injector },
     );
@@ -368,11 +419,12 @@ export class SignalGraph implements OnDestroy {
   private flushRecomputes(wasDirty: ReadonlySet<ComputedId>): void {
     const done = this.pendingRecomputes;
     this.pendingRecomputes = [];
-    for (const { id, value } of done) {
+    for (const { id, value, detail } of done) {
       this.counts.update((c) => ({ ...c, [id]: c[id] + 1 }));
       this.cached.update((c) => ({ ...c, [id]: value }));
       this.pulse(id);
-      this.addLog('recompute', `${id} räknades om → ${formatNumber(value)}`);
+      const shown = typeof value === 'boolean' ? String(value) : formatNumber(value);
+      this.addLog('recompute', `${id} räknades om → ${shown}${detail ? ` (${detail})` : ''}`);
     }
     for (const id of wasDirty) {
       if (!done.some((r) => r.id === id)) {
@@ -384,12 +436,16 @@ export class SignalGraph implements OnDestroy {
   }
 
   private checkExerciseGoal(recomputed: readonly ComputedId[]): void {
-    const id = this.exerciseId();
-    if (!id || this.goalReached()) return;
     if (recomputed.includes('total') && !recomputed.includes('subtotal')) {
-      this.goalReached.set(true);
-      this.progress.completeExercise(id);
+      this.reachGoal('total-only');
     }
+  }
+
+  private reachGoal(goal: GraphGoal): void {
+    const id = this.exerciseId();
+    if (!id || this.goal() !== goal || this.goalReached()) return;
+    this.goalReached.set(true);
+    this.progress.completeExercise(id);
   }
 
   private pulse(id: NodeId): void {

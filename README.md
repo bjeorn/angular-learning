@@ -90,26 +90,29 @@ dem. Lektionernas innehåll och komponenter laddas först när man öppnar lekti
 
 ### Lägga till en lektion
 
-1. Skriv innehållet som ett `Lesson`-objekt, t.ex. `chapters/signals/lessons/grunder.ts`
+1. Skriv innehållet som ett `Lesson`-objekt, t.ex. `chapters/signals/lessons/signal-och-computed.ts`
    som exporterar `export const lesson: Lesson = { ... }`. Lektionen följer
-   [lektionsmallen](#lektionsmallen). `chapters/signals/lessons/grunder.ts` använder alla delar.
+   [lektionsmallen](#lektionsmallen). `chapters/signals/lessons/signal-och-computed.ts` använder
+   alla delar.
 2. Registrera den i kapitlets `lessons` i `chapters/signals/signals.chapter.ts`:
 
    ```ts
    {
-     id: 'grunder',
-     title: 'Grunderna i signals',
-     summary: 'signal(), computed() och effect().',
+     id: 'signal-och-computed',
+     title: 'signal() och computed()',
+     summary: 'Skrivbara och härledda signaler.',
      level: 'grund',
-     estimatedMinutes: 15,
-     load: () => import('./lessons/grunder').then((m) => m.lesson),
+     estimatedMinutes: 20,
+     load: () => import('./lessons/signal-och-computed').then((m) => m.lesson),
    }
    ```
 
 3. Interaktiva delar (visualiseringar och övningar) är vanliga standalone-komponenter som
    anges med en loader, t.ex. `component: () => import('./viz/graf').then((m) => m.Graf)`.
    En övningskomponent kan deklarera `exerciseId = input<string>()` och anropa
-   `inject(ProgressService).completeExercise(id)` när den är löst.
+   `inject(ProgressService).completeExercise(id)` när den är löst. Behöver samma komponent
+   användas med olika mål, gör ett litet omslag per övning (se
+   `chapters/signals/lessons/signalgraf/graph-exercises.ts`).
 
 ### Lektionsmallen
 

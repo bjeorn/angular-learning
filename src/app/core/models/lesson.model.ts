@@ -26,7 +26,7 @@ export interface Chapter {
 
 /** Lektionens metadata plus en loader för själva innehållet. */
 export interface LessonRef {
-  /** URL-segment inom kapitlet, t.ex. `grunder` -> `/kapitel/signals/grunder`. */
+  /** URL-segment inom kapitlet, t.ex. `effect` -> `/kapitel/signals/effect`. */
   readonly id: string;
   readonly title: string;
   readonly summary: string;

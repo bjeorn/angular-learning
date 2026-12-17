@@ -22,6 +22,6 @@ describe('App', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('mat-toolbar')?.textContent).toContain('Angular Learning');
     expect(el.querySelector('app-theme-toggle button')).toBeTruthy();
-    expect(el.querySelector('mat-sidenav')?.textContent).toContain('Signals');
+    expect(el.querySelector('mat-sidenav')?.textContent).toContain('Signaler');
   });
 });
