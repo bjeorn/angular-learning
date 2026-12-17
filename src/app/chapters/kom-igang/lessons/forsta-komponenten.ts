@@ -126,6 +126,15 @@ export class Counter {
     },
     {
       kind: 'callout',
+      tone: 'info',
+      title: 'Mer om mallar senare',
+      text:
+        'Här räcker det att <code>{{ }}</code> skriver ut ett värde och att <code>(click)</code> ' +
+        'reagerar på ett klick. Bindningar, <code>@if</code>, <code>@for</code> och resten av ' +
+        'mallsyntaxen går kapitlet <strong>Mallar och kontrollflöde</strong> igenom.',
+    },
+    {
+      kind: 'callout',
       tone: 'tip',
       title: 'Varför protected?',
       text:
