@@ -108,6 +108,15 @@ export class Cart {
       ],
     },
     {
+      kind: 'callout',
+      tone: 'info',
+      title: 'Mallsyntaxen',
+      text:
+        'Mallen använder <code>{{ }}</code>, <code>(click)</code> och villkorsuttrycket ' +
+        '<code>a ? b : c</code>, som i lektionen Din första komponent. Allt om mallar finns i ' +
+        'kapitlet <strong>Mallar och kontrollflöde</strong>; här ligger fokus på signalerna.',
+    },
+    {
       kind: 'explanation',
       title: 'Aldrig en blandning av gammalt och nytt',
       paragraphs: [
