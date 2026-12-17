@@ -5,19 +5,13 @@
   }
 
   <ng-template #codeBlock let-file>
-    <div class="code">
-      <button
-        matIconButton
-        type="button"
-        class="copy"
-        (click)="copy(file)"
-        [matTooltip]="'Kopiera ' + file.name"
-        [attr.aria-label]="'Kopiera ' + file.name"
-      >
-        <mat-icon>content_copy</mat-icon>
-      </button>
-      <pre [attr.data-language]="file.language"><code>{{ file.code }}</code></pre>
-    </div>
+    <app-code-block
+      [code]="file.code"
+      [language]="file.language"
+      [name]="file.name"
+      [markedLines]="markedLines(file)"
+      [activeLines]="activeLines(file)"
+    />
   </ng-template>
 
   @if (section().files.length > 1) {
@@ -36,13 +30,15 @@
   @if (section().notes?.length) {
     <dl class="notes">
       @for (note of section().notes; track $index) {
-        <dt>
-          @if (note.file) {
-            {{ note.file }},
-          }
-          rad {{ note.lines }}
-        </dt>
-        <dd [innerHTML]="note.text"></dd>
+        <div class="note" (mouseenter)="activeNote.set(note)" (mouseleave)="activeNote.set(null)">
+          <dt>
+            @if (note.file) {
+              {{ note.file }},
+            }
+            rad {{ note.lines }}
+          </dt>
+          <dd [innerHTML]="note.text"></dd>
+        </div>
       }
     </dl>
   }

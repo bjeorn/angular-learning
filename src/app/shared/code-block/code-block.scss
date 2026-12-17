@@ -1,0 +1,92 @@
+:host {
+  display: block;
+}
+
+.code-block {
+  position: relative;
+  --code-bg: var(--mat-sys-surface-container-low);
+  --code-fg: var(--mat-sys-on-surface);
+}
+
+.copy {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  // Egen bakgrund så att knappen inte blandas ihop med långa rader under den.
+  background: var(--code-bg);
+}
+
+pre {
+  margin: 0;
+  padding: 12px 0;
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-small);
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font:
+    0.875rem/1.5 'Roboto Mono',
+    ui-monospace,
+    monospace;
+}
+
+// Varje rad är en flexrad: radnumret (::before) plus färgade bitar. Flex gör att
+// mellanrummen i mallen inte syns, medan bitarna själva behåller sina mellanslag.
+code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  counter-reset: line;
+  font: inherit;
+  white-space: normal;
+}
+
+.line {
+  display: flex;
+  min-height: 1.5em;
+  padding-right: 48px;
+
+  &::before {
+    counter-increment: line;
+    content: counter(line);
+    // Tom alternativtext: skärmläsare läser inte upp radnumren.
+    content: counter(line) / '';
+    position: sticky;
+    left: 0;
+    flex: none;
+    box-sizing: content-box;
+    width: var(--gutter-width, 2ch);
+    padding: 0 12px 0 16px;
+    margin-right: 12px;
+    text-align: right;
+    color: var(--mat-sys-on-surface-variant);
+    background: var(--code-bg);
+    border-right: 1px solid var(--mat-sys-outline-variant);
+    user-select: none;
+  }
+
+  > span {
+    white-space: pre;
+    color: light-dark(var(--shiki-light, var(--code-fg)), var(--shiki-dark, var(--code-fg)));
+  }
+
+  // Rader med en förklaring får en diskret markering i marginalen.
+  &.marked::before {
+    color: var(--mat-sys-primary);
+    box-shadow: inset 3px 0 var(--mat-sys-primary);
+  }
+
+  // Raderna för förklaringen man pekar på lyfts fram över hela bredden.
+  &.active {
+    background: color-mix(in srgb, var(--mat-sys-primary) 16%, transparent);
+
+    &::before {
+      background: color-mix(in srgb, var(--mat-sys-primary) 16%, var(--code-bg));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color 120ms;
+  }
+}

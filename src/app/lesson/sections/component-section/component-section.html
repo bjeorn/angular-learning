@@ -46,7 +46,7 @@
       @if (showSolution() && ex.solution) {
         @for (file of ex.solution; track file.name) {
           <div class="filename">{{ file.name }}</div>
-          <pre><code>{{ file.code }}</code></pre>
+          <app-code-block [code]="file.code" [language]="file.language" [name]="file.name" />
         }
       }
     }

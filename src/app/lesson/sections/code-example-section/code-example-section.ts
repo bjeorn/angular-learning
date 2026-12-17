@@ -1,17 +1,17 @@
-import { Clipboard } from '@angular/cdk/clipboard';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { CodeExampleSection as CodeExample, CodeFile } from '../../../core/models/lesson.model';
+import {
+  CodeExampleSection as CodeExample,
+  CodeFile,
+  CodeNote,
+} from '../../../core/models/lesson.model';
+import { CodeBlock } from '../../../shared/code-block/code-block';
 
 /** Ett kodexempel med en flik per fil, kopieringsknapp och radförklaringar. */
 @Component({
   selector: 'app-code-example-section',
-  imports: [NgTemplateOutlet, MatButtonModule, MatIconModule, MatTabsModule, MatTooltipModule],
+  imports: [NgTemplateOutlet, MatTabsModule, CodeBlock],
   templateUrl: './code-example-section.html',
   styleUrl: './code-example-section.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,13 +19,25 @@ import { CodeExampleSection as CodeExample, CodeFile } from '../../../core/model
 export class CodeExampleSection {
   readonly section = input.required<CodeExample>();
 
-  private readonly clipboard = inject(Clipboard);
-  private readonly snackBar = inject(MatSnackBar);
+  /** Radförklaringen som muspekaren står på. Dess rader lyfts fram i koden. */
+  protected readonly activeNote = signal<CodeNote | null>(null);
 
-  protected copy(file: CodeFile): void {
-    const ok = this.clipboard.copy(file.code);
-    this.snackBar.open(ok ? `${file.name} kopierad` : 'Kunde inte kopiera', undefined, {
-      duration: 2000,
-    });
+  /**
+   * Raderna som förklaras i `notes` markeras i koden. En förklaring utan `file` gäller
+   * den första filen.
+   */
+  protected markedLines(file: CodeFile): string[] {
+    return (this.section().notes ?? [])
+      .filter((note) => this.belongsTo(note, file))
+      .map((note) => note.lines);
+  }
+
+  protected activeLines(file: CodeFile): string[] {
+    const note = this.activeNote();
+    return note && this.belongsTo(note, file) ? [note.lines] : [];
+  }
+
+  private belongsTo(note: CodeNote, file: CodeFile): boolean {
+    return (note.file ?? this.section().files[0]?.name) === file.name;
   }
 }

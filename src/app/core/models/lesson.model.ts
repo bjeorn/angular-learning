@@ -198,6 +198,8 @@ export interface QuizQuestion {
   readonly prompt: RichText;
   /** Valfri kodsnutt som frågan handlar om. */
   readonly code?: string;
+  /** Språk för `code`. Standard är `typescript`. */
+  readonly codeLanguage?: CodeLanguage;
   readonly options: readonly QuizOption[];
   /** `id` för de rätta alternativen. */
   readonly correct: readonly string[];
