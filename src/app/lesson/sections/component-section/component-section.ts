@@ -15,6 +15,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ExerciseSection, VisualizationSection } from '../../../core/models/lesson.model';
 import { ProgressService } from '../../../core/progress/progress';
+import { CodeBlock } from '../../../shared/code-block/code-block';
 
 /**
  * Värd för sektioner som består av en lazy-laddad komponent: visualiseringar och övningar.
@@ -30,6 +31,7 @@ import { ProgressService } from '../../../core/progress/progress';
     MatExpansionModule,
     MatIconModule,
     MatProgressSpinnerModule,
+    CodeBlock,
   ],
   templateUrl: './component-section.html',
   styleUrl: './component-section.scss',
