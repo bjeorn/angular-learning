@@ -6,5 +6,14 @@ export const SIGNALS: Chapter = {
   title: 'Signals',
   icon: 'bolt',
   summary: 'signal(), computed(), effect() och linkedSignal(): Angulars reaktiva grund.',
-  lessons: [],
+  lessons: [
+    {
+      id: 'grunder',
+      title: 'Grunderna i signals',
+      summary: 'signal(), computed() och effect(), med en levande graf att experimentera med.',
+      level: 'grund',
+      estimatedMinutes: 20,
+      load: () => import('./lessons/grunder').then((m) => m.lesson),
+    },
+  ],
 };

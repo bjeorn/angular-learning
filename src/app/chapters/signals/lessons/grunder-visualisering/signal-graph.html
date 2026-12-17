@@ -1,0 +1,139 @@
+@if (exerciseId() && goalReached()) {
+  <div class="goal" role="status">
+    <mat-icon>check_circle</mat-icon>
+    <span>
+      Snyggt! <code>total</code> räknades om medan <code>subtotal</code> fick behålla sitt cachade
+      värde, eftersom <code>discount</code> bara är ett beroende till <code>total</code>.
+    </span>
+  </div>
+}
+
+<div class="graph-wrapper">
+  <svg
+    class="graph"
+    viewBox="0 0 890 320"
+    role="img"
+    aria-label="Signalgraf: price och quantity ger subtotal, subtotal och discount ger total, som läses av mallen och en effect"
+  >
+    <defs>
+      <marker
+        id="signal-graph-arrow"
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto-start-reverse"
+      >
+        <path d="M 0 0 L 10 5 L 0 10 z" class="arrow-head" />
+      </marker>
+    </defs>
+
+    @for (edge of edges(); track edge.key) {
+      <path
+        class="edge"
+        [class.inactive]="edge.inactive"
+        [class.stale]="edge.stale"
+        [attr.d]="edge.d"
+        marker-end="url(#signal-graph-arrow)"
+      />
+    }
+
+    @for (node of nodes; track node.id) {
+      <g
+        class="node"
+        [class]="node.kind"
+        [class.dirty]="isDirty(node.id)"
+        [class.inactive]="isInactive(node.id)"
+        [attr.transform]="
+          'translate(' + (node.x - nodeWidth / 2) + ' ' + (node.y - nodeHeight / 2) + ')'
+        "
+      >
+        <rect
+          class="pulse"
+          [appPulse]="pulses()[node.id]"
+          [attr.width]="nodeWidth"
+          [attr.height]="nodeHeight"
+          rx="14"
+        />
+        <rect class="box" [attr.width]="nodeWidth" [attr.height]="nodeHeight" rx="14" />
+        <text class="label" x="12" y="21">{{ node.label }}</text>
+        @if (isDirty(node.id)) {
+          <text class="dirty-tag" [attr.x]="nodeWidth - 10" y="21" text-anchor="end">
+            inaktuell
+          </text>
+        }
+        <text class="value" x="12" y="44">{{ valueText(node.id) }}</text>
+        <text class="sub" x="12" y="62">{{ subText(node.id) }}</text>
+      </g>
+    }
+  </svg>
+
+  <div class="legend" aria-hidden="true">
+    <span class="chip signal">signal()</span>
+    <span class="chip computed">computed()</span>
+    <span class="chip consumer">konsument</span>
+    <span class="chip dirty">inaktuell (dirty)</span>
+  </div>
+</div>
+
+<div class="controls">
+  <fieldset>
+    <legend>Skriv till signaler</legend>
+    <div class="row">
+      <span class="name">price</span>
+      <button matIconButton aria-label="Sänk priset" (click)="changePrice(-10)">
+        <mat-icon>remove</mat-icon>
+      </button>
+      <button matIconButton aria-label="Höj priset" (click)="changePrice(10)">
+        <mat-icon>add</mat-icon>
+      </button>
+      <button matButton (click)="setSamePrice()">Sätt samma värde</button>
+    </div>
+    <div class="row">
+      <span class="name">quantity</span>
+      <button matIconButton aria-label="Minska antal" (click)="changeQuantity(-1)">
+        <mat-icon>remove</mat-icon>
+      </button>
+      <button matIconButton aria-label="Öka antal" (click)="changeQuantity(1)">
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+    <div class="row">
+      <span class="name">discount</span>
+      <button matButton="tonal" (click)="toggleDiscount()">
+        {{ discount() ? 'Stäng av rabatt' : 'Slå på rabatt' }}
+      </button>
+    </div>
+    <div class="row">
+      <button matButton="tonal" (click)="halvePriceDoubleQuantity()">
+        Halvera pris, dubbla antal
+      </button>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Vem läser total?</legend>
+    <mat-slide-toggle [checked]="templateReads()" (change)="setTemplateReads($event.checked)">
+      Mallen visar <code ngNonBindable>{{ total() }}</code>
+    </mat-slide-toggle>
+    <mat-slide-toggle [checked]="effectActive()" (change)="setEffectActive($event.checked)">
+      En effect() loggar total
+    </mat-slide-toggle>
+    <div class="row">
+      <button matButton="outlined" (click)="readNow()">Läs total() nu</button>
+      <button matButton (click)="reset()">Återställ</button>
+    </div>
+  </fieldset>
+</div>
+
+<section class="log" aria-label="Händelselogg">
+  <h3>Vad hände? <span class="hint">(senaste överst)</span></h3>
+  <ol aria-live="polite">
+    @for (entry of log(); track entry.id) {
+      <li [class]="entry.kind">{{ entry.text }}</li>
+    } @empty {
+      <li class="empty">Klicka på en knapp ovan.</li>
+    }
+  </ol>
+</section>
