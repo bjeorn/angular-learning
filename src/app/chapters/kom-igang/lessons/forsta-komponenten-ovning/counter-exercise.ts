@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { ProgressService } from '../../../../core/progress/progress';
 
@@ -12,7 +12,6 @@ import { ProgressService } from '../../../../core/progress/progress';
     </p>
     <button matButton="tonal" type="button" (click)="increment()">+1</button>
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CounterExercise {
   /** Sätts av lektionssidan (ComponentSection). */
@@ -22,14 +21,10 @@ export class CounterExercise {
   protected readonly count = signal(0);
   private readonly progress = inject(ProgressService);
 
-  constructor() {
-    effect(() => {
-      const id = this.exerciseId();
-      if (id && this.count() >= this.goal) this.progress.completeExercise(id);
-    });
-  }
-
   protected increment(): void {
     this.count.update((n) => n + 1);
+    // Målet kontrolleras här i stället för i en effect(): effects ska inte sprida tillstånd.
+    const id = this.exerciseId();
+    if (id && this.count() >= this.goal) this.progress.completeExercise(id);
   }
 }
