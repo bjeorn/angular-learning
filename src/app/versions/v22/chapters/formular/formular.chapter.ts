@@ -4,7 +4,8 @@ export const FORMS: Chapter = {
   id: 'formular',
   title: 'Formulär',
   icon: 'edit_note',
-  summary: 'Signal Forms: modell, fälttillstånd, validering, inskickning och egna kontroller.',
+  summary:
+    'Signal Forms från grunden till migrering från reactive forms, listor, Material och tester.',
   lessons: [
     {
       id: 'signal-forms',
@@ -29,6 +30,39 @@ export const FORMS: Chapter = {
       level: 'fördjupning',
       estimatedMinutes: 20,
       load: () => import('./lessons/skicka-och-egna-kontroller').then((m) => m.lesson),
+    },
+    {
+      id: 'fran-reactive-forms',
+      title: 'Från reactive forms till Signal Forms',
+      summary:
+        'API för API, skillnaderna som ger buggar och stegvis migrering med compat-API:erna.',
+      level: 'fördjupning',
+      estimatedMinutes: 25,
+      load: () => import('./lessons/fran-reactive-forms').then((m) => m.lesson),
+    },
+    {
+      id: 'listor-och-underformular',
+      title: 'Listor och nästlade formulär',
+      summary: 'Rader med applyEach, underformulär som komponenter och återanvändbara scheman.',
+      level: 'fördjupning',
+      estimatedMinutes: 25,
+      load: () => import('./lessons/listor-och-underformular').then((m) => m.lesson),
+    },
+    {
+      id: 'material-formular',
+      title: 'Signal Forms med Angular Material',
+      summary: 'mat-form-field och felvisning, ErrorStateMatcher, datepicker och stepper.',
+      level: 'fördjupning',
+      estimatedMinutes: 25,
+      load: () => import('./lessons/material-formular').then((m) => m.lesson),
+    },
+    {
+      id: 'designa-och-testa',
+      title: 'Designa och testa formulär',
+      summary: 'Formulärmodell och domänmodell, metadata, osparade ändringar och tester.',
+      level: 'avancerad',
+      estimatedMinutes: 25,
+      load: () => import('./lessons/designa-och-testa').then((m) => m.lesson),
     },
   ],
 };

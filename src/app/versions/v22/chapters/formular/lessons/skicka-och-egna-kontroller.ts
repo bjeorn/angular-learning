@@ -279,7 +279,8 @@ export class Recension {
         '<code>provideSignalFormsConfig({ classes: NG_STATUS_CLASSES })</code> slår på dem om ' +
         'befintlig CSS bygger på dem. <code>provideSignalFormsConfig</code> importeras från ' +
         '<code>@angular/forms/signals</code> och <code>NG_STATUS_CLASSES</code> från ' +
-        '<code>@angular/forms/signals/compat</code>.',
+        '<code>@angular/forms/signals/compat</code>. Nästa lektion, Från reactive forms till ' +
+        'Signal Forms, går igenom migreringen i detalj.',
     },
   ],
   pitfalls: [
