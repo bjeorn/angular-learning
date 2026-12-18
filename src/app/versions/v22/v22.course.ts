@@ -2,6 +2,7 @@ import { CourseVersion } from '../../core/models/course.model';
 import { Chapter } from '../../core/models/lesson.model';
 import { DEPENDENCY_INJECTION } from './chapters/dependency-injection/dependency-injection.chapter';
 import { FORMS } from './chapters/formular/formular.chapter';
+import { HTTP } from './chapters/http/http.chapter';
 import { COMPONENTS } from './chapters/komponenter/komponenter.chapter';
 import { MODERN_ANGULAR } from './chapters/modern-angular/modern-angular.chapter';
 import { ROUTING } from './chapters/routing/routing.chapter';
@@ -33,12 +34,7 @@ export const V22: CourseVersion = {
     DEPENDENCY_INJECTION,
     ROUTING,
     FORMS,
-    upcoming(
-      'http',
-      'HTTP och data',
-      'cloud_download',
-      'HttpClient, resource() och httpResource().',
-    ),
+    HTTP,
     upcoming(
       'material',
       'Angular Material (M3)',
