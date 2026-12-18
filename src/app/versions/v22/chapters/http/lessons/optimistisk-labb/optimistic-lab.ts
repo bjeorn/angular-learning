@@ -92,9 +92,9 @@ interface Handelse {
       <p class="goal" role="status">
         <mat-icon aria-hidden="true">check_circle</mat-icon>
         <span>
-          Ändringen syntes direkt och ställdes tillbaka när servern svarade med fel. Det är en optimistisk
-          uppdatering: <code>update()</code> sätter status <code>local</code>, och vid fel ställer
-          du tillbaka just den uppgiften.
+          Ändringen syntes direkt och ställdes tillbaka när servern svarade med fel. Det är en
+          optimistisk uppdatering: <code>update()</code> sätter status <code>local</code>, och vid
+          fel ställer du tillbaka just den uppgiften.
         </span>
       </p>
     }
