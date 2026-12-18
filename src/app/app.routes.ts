@@ -15,6 +15,11 @@ function versionRoute(version: CourseVersion): Route {
         title: version.label,
         loadComponent: () => import('./pages/home/home').then((m) => m.Home),
       },
+      {
+        path: 'ordlista',
+        title: `Ordlista – ${version.label}`,
+        loadComponent: () => import('./pages/glossary/glossary').then((m) => m.Glossary),
+      },
       // /<version>/kapitel/<kapitel>/<lektion>
       ...version.chapters.map((chapter) => ({
         path: `kapitel/${chapter.id}`,

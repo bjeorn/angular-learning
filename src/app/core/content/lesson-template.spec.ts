@@ -1,4 +1,5 @@
 import { Lesson } from '../models/lesson.model';
+import { findTerm } from './glossary';
 import { VERSIONS } from './versions';
 
 /** Värdar som räknas som officiell dokumentation under "Läs mer". */
@@ -81,6 +82,15 @@ describe('Lektionsmallen', () => {
         }
         const urls = lesson.readMore.map((l) => l.url);
         expect(new Set(urls).size).toBe(urls.length);
+      });
+
+      it('markerar bara termer som finns i ordlistan', () => {
+        // JSON.stringify tar med all text i lektionen; funktioner (komponentladdare) hoppas över.
+        const text = JSON.stringify(lesson);
+        for (const match of text.matchAll(/<dfn(?: title=\\"([^"\\]*)\\")?>([^<]*)<\/dfn>/g)) {
+          const key = match[1] ?? match[2];
+          expect(findTerm(key), `<dfn> utan post i ordlistan: ${key}`).toBeDefined();
+        }
       });
     });
   }
