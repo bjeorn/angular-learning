@@ -55,3 +55,64 @@ code {
   border-radius: 4px;
   background: var(--mat-sys-surface-container-high);
 }
+
+// Termer i lektionstext: <dfn> med den engelska termen i en tooltip (se TermsDirective).
+// Ligger globalt av samma skäl som code ovan.
+dfn.term {
+  font-style: normal;
+}
+
+dfn.term[aria-describedby] {
+  position: relative;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  &:hover > .term-tip,
+  &:focus > .term-tip {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  &.tip-dismissed > .term-tip {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+.term-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--mat-sys-inverse-surface);
+  color: var(--mat-sys-inverse-on-surface);
+  font: var(--mat-sys-body-small);
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 120ms;
+  user-select: none;
+
+  // Täcker glappet ned till termen så att tooltipen går att hålla muspekaren över.
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 6px;
+  }
+}
+
+.term-tip-label {
+  opacity: 0.8;
+}

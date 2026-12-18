@@ -8,7 +8,7 @@ export const DEPENDENCY_INJECTION: Chapter = {
   lessons: [
     {
       id: 'tjanster',
-      title: '@Service, inject() och injection context',
+      title: '@Service, inject() och injektionskontext',
       summary: 'Tjänster i Angular 22, var inject() fungerar och lata tjänster med injectAsync().',
       level: 'grund',
       estimatedMinutes: 20,

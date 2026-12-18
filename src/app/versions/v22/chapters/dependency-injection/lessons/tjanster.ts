@@ -1,18 +1,19 @@
 import { Lesson } from '../../../../../core/models/lesson.model';
 
-/** Första lektionen om dependency injection: @Service, inject() och injection context. */
+/** Första lektionen om dependency injection: @Service, inject() och injektionskontext. */
 export const lesson: Lesson = {
   id: 'tjanster',
-  title: '@Service, inject() och injection context',
+  title: '@Service, inject() och injektionskontext',
   intro:
-    'Angular 22 har en ny dekorator för tjänster: <strong><code>@Service()</code></strong>, en ' +
+    'Angular 22 har en ny dekorator för <dfn title="tjänst">tjänster</dfn>: ' +
+    '<strong><code>@Service()</code></strong>, en ' +
     "kortform för <code>@Injectable({ providedIn: 'root' })</code> som bara använder " +
     '<code>inject()</code>. Lektionen visar hur du skriver och hämtar tjänster i dag, var ' +
     '<code>inject()</code> fungerar och hur du laddar en tung tjänst först när den behövs med ' +
     '<code>injectAsync()</code>.',
   objectives: [
     'Skriva en tjänst med @Service() och välja när @Injectable() behövs',
-    'Hämta beroenden med inject() och förklara vad en injection context är',
+    'Hämta beroenden med inject() och förklara vad en injektionskontext är',
     'Byta implementation med factory och skapa en tjänst utan automatisk provider',
     'Ladda en tjänst lat med injectAsync()',
   ],
@@ -73,7 +74,8 @@ export class CartStore {
           file: 'nu.ts',
           lines: '6',
           text:
-            'Beroenden hämtas med <code>inject()</code> i fält. <code>@Service</code> stöder inte ' +
+            '<dfn title="beroende">Beroenden</dfn> hämtas med <code>inject()</code> i fält. ' +
+            '<code>@Service</code> stöder inte ' +
             'injektion via konstruktorn.',
         },
         {
@@ -93,8 +95,8 @@ export class CartStore {
           'och som hämtar sina beroenden med <code>inject()</code>. Det är det vanligaste fallet.',
         'Behåll <code>@Injectable()</code> när du behöver konstruktorinjektion, ' +
           '<code>useClass</code>, <code>useValue</code>, <code>useExisting</code> eller ' +
-          '<code>useFactory</code> i dekoratorn, eller ett annat scope än roten, till exempel ' +
-          "<code>providedIn: 'platform'</code>. En klass med bara <code>@Injectable()</code> " +
+          '<code>useFactory</code> i dekoratorn, eller en annan <dfn>räckvidd</dfn> än roten, ' +
+          "till exempel <code>providedIn: 'platform'</code>. En klass med bara <code>@Injectable()</code> " +
           'utan <code>providedIn</code> måste läggas i en <code>providers</code>-lista för att ' +
           'kunna injiceras.',
       ],
@@ -103,8 +105,8 @@ export class CartStore {
       kind: 'code',
       title: 'Byta implementation och välja provider själv',
       description:
-        '<code>factory</code> styr hur instansen skapas och körs i en injection context, så den ' +
-        'kan använda <code>inject()</code>. Med <code>autoProvided: false</code> läggs tjänsten ' +
+        '<code>factory</code> styr hur instansen skapas och körs i en ' +
+        '<dfn>injektionskontext</dfn>, så den kan använda <code>inject()</code>. Med <code>autoProvided: false</code> läggs tjänsten ' +
         'inte i roten, och du lägger den själv där den ska finnas.',
       files: [
         {
@@ -170,20 +172,21 @@ export class Wizard {}`,
     },
     {
       kind: 'explanation',
-      title: 'Injection context: var inject() fungerar',
+      title: 'Injektionskontext: var inject() fungerar',
       paragraphs: [
-        '<code>inject()</code> behöver veta vilken injektor som gäller just nu. Det vet den bara ' +
-          'i en <em>injection context</em>: i fältinitierare och konstruktorn i en klass som ' +
+        '<code>inject()</code> behöver veta vilken <dfn>injektor</dfn> som gäller just nu. Det vet ' +
+          'den bara i en injektionskontext: i fältinitierare och konstruktorn i en klass som ' +
           'Angular skapar (komponenter, direktiv, pipes, tjänster), i factory-funktioner för ' +
           'providers och tokens, och i funktioner som Angular kör i en sådan kontext, till ' +
           'exempel guards och resolvers i routern.',
-        'I en metod, en livscykelmetod som <code>ngOnInit</code>, en <code>setTimeout</code> ' +
-          'eller efter en <code>await</code> finns ingen injection context. Där ger ' +
+        'I en metod, en <dfn>livscykelmetod</dfn> som <code>ngOnInit</code>, en ' +
+          '<code>setTimeout</code> eller efter en <code>await</code> finns ingen ' +
+          'injektionskontext. Där ger ' +
           '<code>inject()</code> felet <code>NG0203</code>. Hämta beroendet i ett fält i stället, ' +
           'eller spara en <code>Injector</code> och använd <code>runInInjectionContext()</code>.',
         'Samma regel gäller funktioner som bygger på <code>inject()</code>. ' +
-          '<code>effect()</code> och <code>afterNextRender()</code> behöver en injection context ' +
-          'om du inte skickar med <code>{ injector }</code> i options, och ' +
+          '<code>effect()</code> och <code>afterNextRender()</code> behöver en injektionskontext ' +
+          'om du inte skickar med <code>{ injector }</code> som andra argument, och ' +
           '<code>takeUntilDestroyed()</code> behöver det om du inte skickar en ' +
           '<code>DestroyRef</code>.',
       ],
@@ -193,7 +196,7 @@ export class Wizard {}`,
       title: 'Egna inject-funktioner',
       description:
         'Eftersom <code>inject()</code> fungerar i vilken funktion som helst som anropas i en ' +
-        'injection context kan du samla återkommande logik i en funktion. ' +
+        'injektionskontext kan du samla återkommande logik i en funktion. ' +
         '<code>assertInInjectionContext</code> ger ett tydligt fel om den anropas på fel ställe.',
       files: [
         {
@@ -231,7 +234,7 @@ export class ProductPage {
         },
         {
           lines: '12',
-          text: 'Ett fält i komponenten är en injection context.',
+          text: 'Ett fält i komponenten initieras i en injektionskontext.',
         },
       ],
     },
@@ -239,8 +242,9 @@ export class ProductPage {
       kind: 'code',
       title: 'Ladda en tjänst först när den behövs',
       description:
-        '<code>injectAsync()</code> (nytt i Angular 22) delar ut tjänsten i en egen JavaScript-fil ' +
-        'som hämtas första gången du frågar efter den. Tjänsten måste ha en automatisk ' +
+        'Med <code>injectAsync()</code> (nytt i Angular 22) lägger bundlern tjänsten i en egen ' +
+        'JavaScript-fil som hämtas första gången du frågar efter den. Tjänsten måste ha en ' +
+        'automatisk ' +
         "provider, med <code>@Service()</code> eller <code>providedIn: 'root'</code>.",
       files: [
         {
@@ -291,7 +295,7 @@ export class Report {
       kind: 'code',
       title: 'Anropa inject() i en metod',
       description:
-        'En metod körs inte i en injection context, så <code>inject()</code> ger ' +
+        'En metod körs inte i en injektionskontext, så <code>inject()</code> ger ' +
         '<code>NG0203</code>. Hämta beroendet i ett fält.',
       files: [
         {
@@ -413,12 +417,54 @@ export class PriceFormatter {
       'Ladda tjänster som drar in stora bibliotek med <code>injectAsync()</code>',
     ],
     dont: [
-      'Anropa <code>inject()</code> i metoder, livscykelmetoder eller callbacks',
+      'Anropa <code>inject()</code> i metoder, livscykelmetoder eller funktioner som körs senare',
       'Lägg en rot-tjänst i en komponents <code>providers</code> om du inte vill ha en egen ' +
         'instans',
       'Använd konstruktorinjektion i ny kod',
     ],
   },
+  exercises: [
+    {
+      kind: 'exercise',
+      id: 'valj-tjanst',
+      title: 'Välj rätt sorts tjänst',
+      instructions:
+        'Fyra situationer, fyra sätt att göra en tjänst tillgänglig. Välj det som passar bäst i ' +
+        'varje situation. Du får veta direkt vad ditt val leder till. Få alla fyra rätt.',
+      component: () => import('./tjanster-labb/service-choice-lab').then((m) => m.ServiceChoiceLab),
+      hints: [
+        'Ska alla dela samma instans, eller ska varje vy ha en egen?',
+        'Vilket val gör att koden inte laddas förrän någon behöver den?',
+        '<code>@Service</code> stöder bara <code>inject()</code>.',
+      ],
+      solution: [
+        {
+          name: 'losning.ts',
+          language: 'typescript',
+          code: `// 1. Varukorgen: en instans i roten.
+@Service()
+export class CartStore {}
+
+// 2. Utkastet: en instans per redigeringsvy.
+@Service({ autoProvided: false })
+export class Draft {}
+@Component({ selector: 'app-editor', providers: [Draft] })
+export class Editor {}
+
+// 3. Exportören: laddas först när den behövs.
+private readonly exporter = injectAsync(() =>
+  import('./excel-exporter').then((m) => m.ExcelExporter),
+);
+
+// 4. Den äldre tjänsten: konstruktorinjektion kräver @Injectable.
+@Injectable({ providedIn: 'root' })
+export class LegacyApi {
+  constructor(private http: HttpClient) {}
+}`,
+        },
+      ],
+    },
+  ],
   quiz: {
     id: 'quiz',
     questions: [
@@ -449,7 +495,7 @@ export class PriceFormatter {
         ],
         correct: ['a', 'b', 'd'],
         explanation:
-          'Fältinitierare, konstruktorer och factory-funktioner körs i en injection context. ' +
+          'Fältinitierare, konstruktorer och factory-funktioner körs i en injektionskontext. ' +
           'Livscykelmetoder och händelsehanterare gör det inte.',
       },
       {
@@ -464,7 +510,7 @@ export class PriceFormatter {
         correct: ['a'],
         explanation:
           '<code>@Service</code> stöder bara <code>inject()</code>. Det behövs också för ' +
-          '<code>useClass</code> m.fl. och andra scopes än roten.',
+          '<code>useClass</code> m.fl. och andra räckvidder än roten.',
       },
       {
         id: 'providers-rot',
@@ -504,7 +550,7 @@ export class PriceFormatter {
   summary: [
     '<code>@Service()</code> (Angular 22) är en rot-tjänst som använder <code>inject()</code>. ' +
       'Behåll <code>@Injectable()</code> för konstruktorinjektion och avancerade providers.',
-    '<code>inject()</code> fungerar bara i en injection context: fält, konstruktor och ' +
+    '<code>inject()</code> fungerar bara i en injektionskontext: fält, konstruktor och ' +
       'factory-funktioner.',
     '<code>factory</code> byter implementation; <code>autoProvided: false</code> låter dig ' +
       'välja var tjänsten finns.',

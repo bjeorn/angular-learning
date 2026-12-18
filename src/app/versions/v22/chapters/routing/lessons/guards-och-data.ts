@@ -78,7 +78,7 @@ export const osparatGuard: CanDeactivateFn<{ harOsparat(): boolean }> = (compone
         {
           lines: '1',
           text:
-            'Guards är vanliga funktioner. De körs i ett injection context, så ' +
+            'Guards är vanliga funktioner. De körs i en <dfn>injektionskontext</dfn>, så ' +
             '<code>inject()</code> fungerar direkt.',
         },
         {
@@ -105,6 +105,14 @@ export const osparatGuard: CanDeactivateFn<{ harOsparat(): boolean }> = (compone
           text:
             'Är användaren inte admin går routern vidare till nästa <code>admin</code>-route. ' +
             'Adminkoden laddas aldrig ner.',
+        },
+        {
+          file: 'app.routes.ts',
+          lines: '4',
+          text:
+            '<code>canActivate</code> körs först när routen har matchat, och för att matcha ' +
+            'hämtar routern <code>loadChildren</code>. Kontokoden laddas alltså ner även för den ' +
+            'som inte är inloggad. Det gör inget här, men se Vanliga misstag.',
         },
       ],
     },
@@ -227,7 +235,7 @@ export const osparatGuard: CanDeactivateFn<{ harOsparat(): boolean }> = (compone
         'Route-resources kom i Angular 22.2 och är i developer preview. I stället för ' +
           '<code>resolve</code> ger du routen en funktion <code>resources</code> som ' +
           'returnerar <code>resource()</code>-objekt. Funktionen får routens parametrar som ' +
-          'signaler och körs i ett injection context.',
+          'signaler och körs i en injektionskontext.',
         'Alla nivåer startar samtidigt, så navigeringen tar bara så lång tid som den ' +
           'långsammaste. Som standard väntar routern på varje resource och binder dess värde ' +
           'till inputen. Lindar du en resource i <code>nonBlocking()</code> visas sidan direkt, ' +
@@ -283,6 +291,8 @@ export const osparatGuard: CanDeactivateFn<{ harOsparat(): boolean }> = (compone
       @for (recension of recensioner().value(); track recension.id) {
         <app-recension [recension]="recension" />
       }
+    } @else if (recensioner().error()) {
+      <p>Recensionerna kunde inte hämtas.</p>
     }
   \`,
 })
@@ -301,7 +311,7 @@ export default class Produktsida {
         {
           file: 'app.routes.ts',
           lines: '5',
-          text: 'Funktionen körs i ett injection context, så <code>inject()</code> fungerar.',
+          text: 'Funktionen körs i en injektionskontext, så <code>inject()</code> fungerar.',
         },
         {
           file: 'app.routes.ts',
@@ -324,7 +334,14 @@ export default class Produktsida {
         },
         {
           file: 'produktsida.ts',
-          lines: '15-16',
+          lines: '5-13',
+          text:
+            'En <code>nonBlocking</code>-resource kan fortfarande misslyckas. Visa laddning, ' +
+            'värde och fel, annars blir sidan bara tom när hämtningen går fel.',
+        },
+        {
+          file: 'produktsida.ts',
+          lines: '17-18',
           text:
             'En blockerande resource ger värdet, <code>Produkt</code>. En ' +
             '<code>nonBlocking</code> ger <code>Resource&lt;Recension[]&gt;</code>.',
@@ -345,7 +362,8 @@ export default class Produktsida {
       tone: 'info',
       title: 'Felgränser för routes',
       text:
-        'Angular 22.3 har felgränser för routes, i developer preview. Med ' +
+        'Angular 22.3 har <dfn title="felgräns">felgränser</dfn> för routes, i developer ' +
+        'preview. Med ' +
         '<code>withErrorBoundaries()</code> i <code>provideRouter</code> kan en route få ett ' +
         '<code>errorComponent</code> som visas i stället för sidan om den kastar ett fel när ' +
         'den skapas eller renderas. Resten av appen fungerar som vanligt. Fel i guards och ' +
@@ -353,6 +371,16 @@ export default class Produktsida {
     },
   ],
   pitfalls: [
+    {
+      kind: 'callout',
+      tone: 'warning',
+      title: 'Tro att canActivate hindrar nedladdningen',
+      text:
+        'Routern måste ladda en <code>loadChildren</code> för att se om något av barnen ' +
+        'matchar, och det sker innan <code>canActivate</code> körs. Koden bakom routen laddas ' +
+        'alltså ner även när guarden säger nej. <code>canMatch</code> körs under matchningen, ' +
+        'innan något laddas, så med den laddas koden bara ner för den som får komma in.',
+    },
     {
       kind: 'code',
       title: 'Returnera false och navigera själv',

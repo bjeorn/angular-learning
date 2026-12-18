@@ -6,8 +6,9 @@ export const lesson: Lesson = {
   title: 'Bindningar, @let och pipes',
   intro:
     'Du kan redan <code>{{ }}</code>, <code>[egenskap]</code> och <code>(event)</code>. Den här ' +
-    'lektionen tar upp det som ofta blir fel eller har ändrats: egenskap eller attribut, klass- ' +
-    'och stilbindningar, vad ett malluttryck får innehålla i Angular 22, lokala variabler med ' +
+    'lektionen tar upp det som ofta blir fel eller har ändrats: egenskap eller attribut, ' +
+    '<dfn title="bindning">bindningar</dfn> av klasser och stilar, vad ett malluttryck får ' +
+    'innehålla i Angular 22, lokala variabler med ' +
     '<code>@let</code> och när en pipe är rätt verktyg.',
   objectives: [
     'Välja mellan egenskapsbindning och attributbindning',
@@ -155,8 +156,8 @@ export class Chip {
       title: 'Lokala variabler med @let',
       description:
         '<code>@let</code> deklarerar en skrivskyddad variabel i mallen. Den hålls uppdaterad ' +
-        'med uttrycket, som en bindning, och gäller i den vy där den står och i vyerna inuti. ' +
-        'Den kan inte tilldelas om.',
+        'med uttrycket, som en bindning, och gäller i den <dfn>vy</dfn> där den står och i ' +
+        'vyerna inuti. Det är variabelns <dfn>räckvidd</dfn>. Den kan inte tilldelas om.',
       files: [
         {
           name: 'profile.html',
@@ -186,9 +187,7 @@ export class Chip {
         },
         {
           lines: '7',
-          text:
-            'Ett <code>@if</code> skapar en ny vy. <code>@let</code> inuti den syns inte utanför, ' +
-            'eftersom deklarationen inte lyfts upp som <code>var</code> i JavaScript.',
+          text: 'Ett <code>@if</code> skapar en ny vy. <code>@let</code> inuti den syns inte utanför.',
         },
         {
           lines: '14',
@@ -275,7 +274,8 @@ export class InitialsPipe implements PipeTransform {
           lines: '11',
           text:
             'Pipes är <em>rena</em> som standard: <code>transform</code> körs bara när indatat ' +
-            'byts ut (nytt primitivt värde eller ny referens), inte vid varje change detection.',
+            'byts ut (nytt primitivt värde eller ny referens), inte vid varje ' +
+            '<dfn>ändringsdetektering</dfn>.',
         },
       ],
     },
@@ -370,7 +370,7 @@ protected activate(): void {
       title: 'Logik i mallen i stället för i klassen',
       description:
         'Pilfunktioner och spridning i mallen är tillåtna, men långa uttryck räknas om vid ' +
-        'varje change detection av komponenten och går inte att testa för sig. En ' +
+        'varje ändringsdetektering av komponenten och går inte att testa för sig. En ' +
         '<code>computed</code> räknas bara om när signalerna ändras.',
       files: [
         {
@@ -412,6 +412,39 @@ protected activate(): void {
       'Injicera en pipe i en tjänst: använd funktionen bakom den',
     ],
   },
+  exercises: [
+    {
+      kind: 'exercise',
+      id: 'uttryck',
+      title: 'Förutsäg vad mallen visar',
+      instructions:
+        'Du får sex malluttryck och värdena i komponenten. Välj vad mallen visar för varje ' +
+        'uttryck. Efter varje svar får du en förklaring eller ett tips. Uttrycken handlar om ' +
+        '<code>?.</code> i Angular 22, <code>??</code>, <code>==</code> mot <code>===</code>, ' +
+        'pipes tillsammans med <code>?:</code> och pilfunktioner i mallen. Övningen är klar när ' +
+        'alla sex har fått rätt svar.',
+      component: () => import('./uttryck-labb/expression-lab').then((m) => m.ExpressionLab),
+      hints: [
+        'Sedan Angular 22 ger <code>a?.b</code> <code>undefined</code> när <code>a</code> är ' +
+          '<code>null</code>, precis som i JavaScript.',
+        'Pipe-operatorn binder hårdare än <code>?:</code>.',
+        'Pilfunktioner med ett uttryck som kropp är tillåtna, men en pipe får inte stå inuti en ' +
+          'pilfunktion.',
+      ],
+      solution: [
+        {
+          name: 'losning.txt',
+          language: 'bash',
+          code: `# 1. user?.name ?? 'Okänd'                    -> Okänd
+# 2. user?.address === null ? ... : ...        -> Finns (undefined === null är falskt)
+# 3. user?.address == null ? ... : ...         -> Saknas (== null fångar även undefined)
+# 4. paid ? 'Betald' : 'Obetald' | uppercase   -> Betald (pipen gäller bara 'Obetald')
+# 5. items.filter((i) => i.done).length        -> 2
+# 6. items.map((i) => i.name | uppercase)      -> kompileringsfel (pipe i pilfunktion)`,
+        },
+      ],
+    },
+  ],
   quiz: {
     id: 'quiz',
     questions: [
@@ -516,7 +549,7 @@ protected activate(): void {
         options: [
           { id: 'a', text: 'När <code>cart()</code> returnerar ett nytt objekt' },
           { id: 'b', text: 'När någon lägger till en vara med <code>cart().items.push(…)</code>' },
-          { id: 'c', text: 'Vid varje change detection av komponenten' },
+          { id: 'c', text: 'Vid varje ändringsdetektering av komponenten' },
         ],
         correct: ['a'],
         explanation:

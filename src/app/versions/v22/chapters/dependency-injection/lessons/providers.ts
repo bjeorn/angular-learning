@@ -5,7 +5,8 @@ export const lesson: Lesson = {
   id: 'providers',
   title: 'Providers och InjectionToken',
   intro:
-    'En <em>provider</em> talar om för en injektor vad den ska ge ut när någon frågar efter en ' +
+    'En <em>provider</em> talar om för en <dfn>injektor</dfn> vad den ska ge ut när någon ' +
+    'frågar efter en ' +
     'nyckel. Oftast är nyckeln en klass och svaret en instans av den, men nyckeln kan också ' +
     'vara en <code>InjectionToken</code> och svaret ett värde, en funktion eller en annan klass. ' +
     'Lektionen går igenom de fyra sätten att skriva en provider, tokens för allt som inte är ' +
@@ -87,12 +88,14 @@ export class Shipping {
           lines: '11-13',
           text:
             'En funktion som token gör det lätt att styra tiden i tester, utan att ändra ' +
-            'tjänsten.',
+            '<dfn title="tjänst">tjänsten</dfn>.',
         },
         {
           file: 'tokens.ts',
           lines: '16',
-          text: 'Factoryn körs i en injection context och kan använda <code>inject()</code>.',
+          text:
+            'Factoryn körs i en <dfn>injektionskontext</dfn> och kan använda ' +
+            '<code>inject()</code>.',
         },
       ],
     },
@@ -342,7 +345,7 @@ const url = inject(API_URL);`,
           language: 'typescript',
           code: `providers: [
   NotificationStore,
-  { provide: MESSAGE_SINK, useClass: NotificationStore }, // en andra store
+  { provide: MESSAGE_SINK, useClass: NotificationStore }, // en andra instans
 ];`,
         },
         {
@@ -350,7 +353,7 @@ const url = inject(API_URL);`,
           language: 'typescript',
           code: `providers: [
   NotificationStore,
-  { provide: MESSAGE_SINK, useExisting: NotificationStore }, // samma store
+  { provide: MESSAGE_SINK, useExisting: NotificationStore }, // samma instans
 ];`,
         },
       ],
@@ -399,6 +402,39 @@ const url = inject(API_URL);`,
         'token så att de går att byta i tester',
     ],
   },
+  exercises: [
+    {
+      kind: 'exercise',
+      id: 'alias-och-multi',
+      title: 'Ett alias och en lista',
+      instructions:
+        'Listan med providers läggs i en riktig injektor varje gång du ändrar den, och tabellen ' +
+        'visar vad <code>inject()</code> ger. Numret efter <code>ConsoleLogger</code> visar vilken ' +
+        'instans det är. Få <code>inject(AuditLogger)</code> att ge samma instans som ' +
+        '<code>inject(ConsoleLogger)</code>, och <code>inject(SEARCH_SOURCES)</code> att ge båda ' +
+        'sökkällorna. Prova också vad som händer när bara den ena har <code>multi: true</code>.',
+      component: () => import('./providers-labb/provider-lab').then((m) => m.ProviderLab),
+      hints: [
+        'Tre av de fyra sätten skapar en ny <code>ConsoleLogger</code>. Vilket pekar på den som ' +
+          'redan finns?',
+        'Utan <code>multi</code> vinner den sista providern för en token.',
+      ],
+      solution: [
+        {
+          name: 'app.config.ts',
+          language: 'typescript',
+          code: `providers: [
+  ConsoleLogger,
+  { provide: AuditLogger, useExisting: ConsoleLogger },
+  { provide: SEARCH_SOURCES, useClass: ProductSearch, multi: true },
+  { provide: SEARCH_SOURCES, useClass: HelpArticleSearch, multi: true },
+]
+// inject(AuditLogger) === inject(ConsoleLogger)
+// inject(SEARCH_SOURCES): [ProductSearch, HelpArticleSearch]`,
+        },
+      ],
+    },
+  ],
   quiz: {
     id: 'quiz',
     questions: [

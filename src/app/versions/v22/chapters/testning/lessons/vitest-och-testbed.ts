@@ -23,8 +23,10 @@ export const lesson: Lesson = {
       title: 'Vitest som standard',
       paragraphs: [
         '<code>ng test</code> bygger projektet och kör Vitest. Testerna körs i Node med ' +
-          '<code>jsdom</code> som låtsad DOM, vilket är snabbt. Behövs en riktig webbläsare ' +
-          'finns <code>--browsers=chromiumHeadless</code> med Playwright installerat.',
+          '<code>jsdom</code> som låtsad DOM, vilket är snabbt. Är <code>happy-dom</code> ' +
+          'installerat används det i stället. Behövs en riktig webbläsare finns ' +
+          '<code>--browsers=chromiumHeadless</code>, som kräver paketen ' +
+          '<code>@vitest/browser-playwright</code> och <code>playwright</code>.',
         '<code>describe</code>, <code>it</code>, <code>expect</code> och <code>vi</code> ' +
           'finns globalt. <code>vi.fn()</code> ersätter Jasmines <code>createSpy</code>, och ' +
           'matchare som <code>toHaveBeenCalledExactlyOnceWith()</code> finns inbyggda.',
@@ -156,8 +158,9 @@ describe('Kassa', () => {
           lines: '8',
           text:
             '<code>createComponent()</code> skapar bara elementen: statiska element finns, men ' +
-            'bindningar är tomma och innehåll i <code>@if</code> och <code>@for</code> saknas. ' +
-            '<code>whenStable()</code> väntar tills change detection har körts och allt som ' +
+            '<dfn title="bindning">bindningar</dfn> är tomma och innehåll i <code>@if</code> ' +
+            'och <code>@for</code> saknas. <code>whenStable()</code> väntar tills ' +
+            '<dfn>ändringsdetektering</dfn> har körts och allt som ' +
             'pågår är klart.',
         },
         {
@@ -228,7 +231,7 @@ describe('Kassa', () => {
       text:
         '<code>fixture.detectChanges()</code> finns kvar, men <code>whenStable()</code> är ' +
         'rekommenderat eftersom det också väntar på det som pågår. <code>fakeAsync</code> ' +
-        'kräver zone.js och rekommenderas inte längre. Använd Vitests falska timers, som i ' +
+        'kräver zone.js och rekommenderas inte längre. Använd Vitests <dfn>falska timers</dfn>, som i ' +
         'nästa lektion.',
     },
   ],
@@ -310,7 +313,7 @@ expect(el.querySelector('.pris')!.textContent).toContain('270 kr');`,
     ],
     dont: [
       'Konfigurera TestBed efter <code>createComponent()</code>.',
-      'Använda <code>fakeAsync</code> i en zoneless app.',
+      'Använda <code>fakeAsync</code> i en <dfn>zonlös</dfn> app.',
       'Använda <code>as any</code> för att nå skyddade fält.',
       'Skriva tester som bara kontrollerar att komponenten kan skapas.',
     ],
@@ -346,8 +349,8 @@ expect(el.querySelector('.pris')!.textContent).toContain('270 kr');`,
         correct: ['c'],
         explanation:
           'Elementen skapas direkt, men bindningar och innehåll i <code>@if</code> och ' +
-          '<code>@for</code> kommer först med change detection. Det väntar, så att du hinner ' +
-          'sätta inputs och ändra tillstånd före första change detection.',
+          '<code>@for</code> kommer först med ändringsdetektering. Den väntar, så att du ' +
+          'hinner sätta inputs och ändra tillstånd före första ändringsdetekteringen.',
       },
       {
         id: 'input',
@@ -393,7 +396,7 @@ expect(el.querySelector('.pris')!.textContent).toContain('270 kr');`,
       {
         id: 'fake',
         type: 'single',
-        prompt: 'Vad ersätter <code>fakeAsync</code> i en zoneless app med Vitest?',
+        prompt: 'Vad ersätter <code>fakeAsync</code> i en zonlös app med Vitest?',
         options: [
           { id: 'a', text: 'Vitests falska timers, <code>vi.useFakeTimers()</code>' },
           { id: 'b', text: '<code>waitForAsync</code>' },
@@ -406,7 +409,7 @@ expect(el.querySelector('.pris')!.textContent).toContain('270 kr');`,
     ],
   },
   summary: [
-    'Angular 22 testar med Vitest och jsdom via <code>ng test</code>.',
+    'Angular 22 testar med Vitest och jsdom (eller happy-dom) via <code>ng test</code>.',
     'Tjänster testas med <code>TestBed.inject()</code> och ersatta beroenden med ' +
       '<code>vi.fn()</code>.',
     'Bindningar och <code>@if</code>-innehåll syns först efter ' +

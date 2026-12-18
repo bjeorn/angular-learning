@@ -82,6 +82,17 @@
         <mat-icon aria-hidden="true">home</mat-icon>
         <span>Översikt</span>
       </a>
+      <a
+        class="nav-link overview-link"
+        matRipple
+        [routerLink]="[...course.chapterLink(), 'ordlista']"
+        routerLinkActive="current"
+        ariaCurrentWhenActive="page"
+        (click)="closeOnHandset(sidenav)"
+      >
+        <mat-icon aria-hidden="true">translate</mat-icon>
+        <span>Ordlista</span>
+      </a>
 
       <h2 class="nav-heading" id="nav-chapters">Kapitel</h2>
       <ol class="chapter-list" aria-labelledby="nav-chapters">

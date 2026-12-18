@@ -6,10 +6,10 @@ export const lesson: Lesson = {
   title: 'Skicka in, serverfel och egna kontroller',
   intro:
     'Ett formulär är inte klart förrän datan har skickats och servern har svarat. Signal Forms ' +
-    'har en färdig gång för det: alla fält markeras, valideringen kontrolleras, din funktion ' +
-    'körs och fel från servern hamnar vid rätt fält. Lektionen visar också hur du gör en egen ' +
-    'kontroll som fungerar med <code>[formField]</code> och hur Signal Forms och reactive ' +
-    'forms kan blandas.',
+    'har en färdig gång för det: alla interaktiva fält markeras som <dfn title="rörd">rörda</dfn>, ' +
+    'valideringen kontrolleras, din funktion körs och fel från servern hamnar vid rätt fält. ' +
+    'Lektionen visar också hur du gör en egen kontroll som fungerar med ' +
+    '<code>[formField]</code> och hur Signal Forms och reactive forms kan blandas.',
   objectives: [
     'Skicka in ett formulär med FormRoot och en submission-funktion',
     'Visa att inskickning pågår och hindra dubbla inskickningar',
@@ -21,8 +21,9 @@ export const lesson: Lesson = {
       kind: 'explanation',
       title: 'Vad submit() gör',
       paragraphs: [
-        'Inskickningen går i fyra steg. Först markeras alla fält som kan användas som ' +
-          '<code>touched</code>, så att felen syns. Finns det fel stannar det där. Annars körs ' +
+        'Inskickningen går i fyra steg. Först markeras alla interaktiva fält som ' +
+          '<code>touched</code>, så att felen syns. Dolda, inaktiverade och skrivskyddade fält ' +
+          'hoppas över. Finns det fel stannar det där. Annars körs ' +
           'din <code>action</code> med formuläret, och <code>submitting()</code> är sant så ' +
           'länge den håller på. Returnerar den fel läggs de på fälten de pekar ut.',
         'Direktivet <code>FormRoot</code> kopplar ihop det med ett ' +
@@ -164,7 +165,9 @@ export class SkapaKonto {
         'Vill kontrollen veta mer om fältet lägger du till inputs med samma namn som i ' +
           'fältets tillstånd: <code>disabled</code>, <code>invalid</code>, <code>errors</code>, ' +
           '<code>required</code> och så vidare. <code>[formField]</code> fyller i dem. För att ' +
-          'fältet ska bli <code>touched</code> skickar kontrollen ut <code>touch</code>.',
+          'fältet ska bli <code>touched</code> skickar kontrollen ut <code>touch</code>. Att ' +
+          'fältet blir <code>dirty</code>, <dfn title="ändrad">ändrat</dfn>, sköter <code>[formField]</code> ' +
+          'själv när kontrollen skriver till <code>value</code>.',
       ],
     },
     {
@@ -274,7 +277,9 @@ export class Recension {
         'ligga i en Signal Forms-modell, och <code>SignalFormControl</code> går åt andra hållet. ' +
         'Signal Forms sätter inga klasser som <code>ng-invalid</code>, men ' +
         '<code>provideSignalFormsConfig({ classes: NG_STATUS_CLASSES })</code> slår på dem om ' +
-        'befintlig CSS bygger på dem.',
+        'befintlig CSS bygger på dem. <code>provideSignalFormsConfig</code> importeras från ' +
+        '<code>@angular/forms/signals</code> och <code>NG_STATUS_CLASSES</code> från ' +
+        '<code>@angular/forms/signals/compat</code>.',
     },
   ],
   pitfalls: [
@@ -371,6 +376,42 @@ export class Recension {
       'Skriva om fungerande reactive forms i ett svep. Blanda med <code>compatForm</code>.',
     ],
   },
+  exercises: [
+    {
+      kind: 'exercise',
+      id: 'egen-kontroll',
+      title: 'Koppla in en egen kontroll',
+      instructions:
+        'Betygskontrollen implementerar <code>FormValueControl&lt;number&gt;</code> och är ' +
+        'bunden med <code>[formField]</code>. Kryssrutorna styr vad kontrollen använder: ' +
+        '<code>value</code> krävs alltid, de andra kan du slå på en i taget. Tabellen visar ' +
+        'fältets tillstånd. Lämna först kontrollen med Tab utan <code>touch</code> och se vad ' +
+        'som händer med <code>touched()</code>. Koppla sedan in <code>touch</code>, ' +
+        '<code>invalid</code> och <code>disabled</code> så att fältet blir <code>touched</code>, ' +
+        'kontrollen visar felet själv och spärras när betyget är låst.',
+      component: () =>
+        import('./egen-kontroll-labb/custom-control-lab').then((m) => m.CustomControlLab),
+      hints: [
+        'Klicka på en stjärna: fältet blir <code>dirty</code> redan med bara <code>value</code>.',
+        '<code>touched()</code> ändras bara när kontrollen skickar <code>touch</code>. Flytta ' +
+          'fokus till en stjärna och tryck Tab för att lämna kontrollen.',
+        '<code>[formField]</code> fyller i <code>disabled</code> och <code>invalid</code>, men ' +
+          'det syns bara om kontrollen använder dem i sin mall.',
+      ],
+      solution: [
+        {
+          name: 'betyg.ts',
+          language: 'typescript',
+          code: `export class Betyg implements FormValueControl<number> {
+  readonly value = model(0); // krävs: [formField] binder värdet åt båda hållen
+  readonly disabled = input(false); // fylls i av [formField], används för [disabled] på knapparna
+  readonly invalid = input(false); // fylls i av [formField], används för klassen ogiltig
+  readonly touch = output<void>(); // skickas när fokus lämnar kontrollen
+}`,
+        },
+      ],
+    },
+  ],
   quiz: {
     id: 'quiz',
     questions: [
@@ -381,7 +422,7 @@ export class Recension {
         options: [
           {
             id: 'a',
-            text: 'Alla fält markeras som touched, action körs inte och submit() ger false',
+            text: 'Alla interaktiva fält markeras som touched, action körs inte och submit() ger false',
           },
           { id: 'b', text: 'action körs och får felet som argument' },
           { id: 'c', text: 'Webbläsaren visar sin egen felbubbla' },

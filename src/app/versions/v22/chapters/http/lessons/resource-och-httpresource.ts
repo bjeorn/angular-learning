@@ -21,7 +21,9 @@ export const lesson: Lesson = {
       kind: 'explanation',
       title: 'Två delar: params och loader',
       paragraphs: [
-        'En <code>resource()</code> har en <code>params</code>-funktion som läser signaler, ' +
+        'Du har redan sett <code>resource()</code> i routingkapitlet, där route-resources bygger ' +
+          'på den. Här går vi igenom den på djupet. ' +
+          'En <code>resource()</code> har en <code>params</code>-funktion som läser signaler, ' +
           'som en <code>computed</code>, och en <code>loader</code> som hämtar data för de ' +
           'parametrarna. När parametrarna ändras körs loadern igen, och en hämtning som ' +
           'fortfarande pågår avbryts.',
@@ -82,8 +84,9 @@ export default class ProduktSida {
         {
           lines: '6',
           text:
-            'Komponenten får id:t som input från routern. När det ändras hämtar resurserna ny ' +
-            'data av sig själva.',
+            'Komponenten får id:t som input från routern. Det kräver ' +
+            '<code>withComponentInputBinding()</code> i <code>provideRouter()</code>, som i ' +
+            'routingkapitlet. När id:t ändras hämtar resurserna ny data av sig själva.',
         },
         {
           lines: '8-10',
@@ -139,13 +142,16 @@ export default class ProduktSida {
       description:
         'Använd <code>resource()</code> för allt som returnerar ett Promise, och ' +
         '<code>rxResource()</code> när du redan har en Observable, till exempel från en ' +
-        'befintlig tjänst.',
+        'befintlig <dfn>tjänst</dfn>.',
       files: [
         {
           name: 'lager.ts',
           language: 'typescript',
           code: `protected readonly lager = resource({
-  params: () => (this.valdButik() ? { butik: this.valdButik()!, id: this.id() } : undefined),
+  params: () => {
+    const butik = this.valdButik();
+    return butik ? { butik, id: this.id() } : undefined;
+  },
   loader: ({ params, abortSignal }) => this.lagerKlient.saldo(params, { signal: abortSignal }),
 });
 
@@ -162,23 +168,26 @@ protected readonly leverantor = resource({
       ],
       notes: [
         {
-          lines: '2',
-          text: '<code>undefined</code> ger <code>idle</code>. Ingen butik vald, ingen hämtning.',
+          lines: '2-5',
+          text:
+            '<code>undefined</code> ger <code>idle</code>. Ingen butik vald, ingen hämtning. ' +
+            'Läs signalen en gång till en <code>const</code>, så slipper du läsa den igen med ' +
+            '<code>!</code>.',
         },
         {
-          lines: '3',
+          lines: '6',
           text:
             'Skicka vidare <code>abortSignal</code>, så avbryts anropet när parametrarna ändras ' +
             'innan svaret kommit.',
         },
         {
-          lines: '6-9',
+          lines: '9-12',
           text:
             '<code>rxResource</code> prenumererar själv och avslutar prenumerationen när den ' +
             'inte behövs, vilket avbryter anrop från <code>HttpClient</code>.',
         },
         {
-          lines: '12',
+          lines: '15',
           text:
             '<code>chain()</code> väntar in en annan resurs och tar över dess status: laddar ' +
             'produkten laddar även leverantören, och ett fel sprids vidare.',
@@ -422,7 +431,7 @@ protected readonly leverantor = resource({
       title: 'Async reactivity with resources',
       url: 'https://angular.dev/guide/signals/resource',
       source: 'guide',
-      description: 'resource(), status, avbrott, chain() och snapshots.',
+      description: 'resource(), status, avbrott, chain() och ögonblicksbilder (snapshots).',
     },
     {
       title: 'Reactive data fetching with httpResource',

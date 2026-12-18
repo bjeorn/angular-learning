@@ -5,13 +5,14 @@ export const lesson: Lesson = {
   id: 'injektorhierarkin',
   title: 'Injektorhierarkin',
   intro:
-    'Det finns inte en injektor i en Angular-app utan ett träd av dem. Var en provider ligger ' +
+    'Det finns inte en <dfn>injektor</dfn> i en Angular-app utan ett träd av dem. Var en ' +
+    'provider ligger ' +
     'avgör vem som delar instans med vem. Lektionen visar hur Angular letar upp ett beroende, ' +
     'hur du ger varje del av sidan ett eget tillstånd, skillnaden mellan ' +
     '<code>providers</code> och <code>viewProviders</code> och hur du styr sökningen med ' +
     '<code>optional</code>, <code>self</code>, <code>skipSelf</code> och <code>host</code>.',
   objectives: [
-    'Beskriva de två hierarkierna: element-injektorer och environment-injektorer',
+    'Beskriva de två hierarkierna: elementinjektorer och miljöinjektorer',
     'Förutsäga vilken instans en komponent får utifrån var providers ligger',
     'Ge varje instans av en komponent ett eget tillstånd med providers',
     'Välja mellan providers och viewProviders',
@@ -22,19 +23,19 @@ export const lesson: Lesson = {
       kind: 'explanation',
       title: 'Två hierarkier',
       paragraphs: [
-        '<strong>Environment-injektorer</strong> hör till appen och routes. Rot-injektorn ' +
-          'skapas av <code>bootstrapApplication</code> och innehåller allt med ' +
+        '<strong><dfn title="miljöinjektor">Miljöinjektorer</dfn></strong> hör till appen och ' +
+          'routes. Rot-injektorn skapas av <code>bootstrapApplication</code> och innehåller allt med ' +
           "<code>@Service()</code>, <code>providedIn: 'root'</code> och appens " +
           '<code>providers</code>. Varje route med egna <code>providers</code>, lat eller inte, får ' +
-          'en egen environment-injektor under föräldrarouten, och det gör även en ' +
+          'en egen miljöinjektor under föräldrarouten, och det gör även en ' +
           '<code>loadChildren</code> som laddar en NgModule. Ovanför roten finns plattformsinjektorn och sist ' +
           '<code>NullInjector</code>, som alltid kastar ett fel.',
-        '<strong>Element-injektorer</strong> följer mallarna. Varje element kan ha en, men den ' +
-          'är tom tills en komponent eller ett direktiv på elementet har ' +
+        '<strong><dfn title="elementinjektor">Elementinjektorer</dfn></strong> följer mallarna. ' +
+          'Varje element kan ha en, men den är tom tills en komponent eller ett direktiv på elementet har ' +
           '<code>providers</code>.',
         'När en komponent frågar efter något letar Angular först uppåt bland ' +
-          'element-injektorerna, från komponentens eget element mot roten av mallarna. Hittas ' +
-          'inget går sökningen över till environment-injektorerna, från närmaste route till ' +
+          'elementinjektorerna, från komponentens eget element mot roten av mallarna. Hittas ' +
+          'inget går sökningen över till miljöinjektorerna, från närmaste route till ' +
           'roten. Den första provider som hittas vinner.',
       ],
     },
@@ -94,8 +95,8 @@ export class SaveBar {
           file: 'ticket-draft.ts',
           lines: '3',
           text:
-            '<code>TicketApi</code> finns i roten. Sökningen går genom element-injektorerna och ' +
-            'hittar den bland environment-injektorerna.',
+            '<code>TicketApi</code> finns i roten. Sökningen går genom elementinjektorerna och ' +
+            'hittar den bland miljöinjektorerna.',
         },
         {
           file: 'ticket-editor.ts',
@@ -223,7 +224,7 @@ export class TicketEditor {
       kind: 'code',
       title: 'Injicera en tjänst från vyn i en tjänst i roten',
       description:
-        'En tjänst i roten letar bara bland environment-injektorerna. Den hittar aldrig något ' +
+        'En tjänst i roten letar bara bland miljöinjektorerna. Den hittar aldrig något ' +
         'som ligger i en komponents <code>providers</code>, och får ' +
         '<code>NullInjectorError</code>.',
       files: [
@@ -354,7 +355,7 @@ export class ProvidingPanel {}`,
         ],
         correct: ['a'],
         explanation:
-          'Varje komponentinstans får en egen element-injektor och därmed en egen instans.',
+          'Varje komponentinstans får en egen elementinjektor och därmed en egen instans.',
       },
       {
         id: 'view-providers',
@@ -385,7 +386,7 @@ export class ProvidingPanel {}`,
         ],
         correct: ['a'],
         explanation:
-          'En rot-tjänst skapas av rot-injektorn och letar bara bland environment-injektorerna.',
+          'En rot-tjänst skapas av rot-injektorn och letar bara bland miljöinjektorerna.',
       },
       {
         id: 'skip-self',
@@ -404,8 +405,8 @@ export class ProvidingPanel {}`,
     ],
   },
   summary: [
-    'Element-injektorer följer mallarna, environment-injektorer appen och routes. Sökningen går ' +
-      'först upp genom element-injektorerna, sedan genom environment-injektorerna.',
+    'Elementinjektorer följer mallarna, miljöinjektorer appen och routes. Sökningen går ' +
+      'först upp genom elementinjektorerna, sedan genom miljöinjektorerna.',
     'Närmaste provider vinner. En komponents <code>providers</code> ger en instans per ' +
       'komponentinstans, som delas med barnen.',
     'Projicerat innehåll ser komponentens <code>providers</code> men inte dess ' +
