@@ -3,22 +3,36 @@ import { GLOSSARY } from '../../core/content/glossary';
 import { Glossary } from './glossary';
 
 describe('Glossary', () => {
-  it('visar alla termer och filtrerar på svenska och engelska', async () => {
+  async function render() {
     const fixture = TestBed.createComponent(Glossary);
     await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelectorAll('.entry').length).toBe(GLOSSARY.length);
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  }
 
-    const input = el.querySelector('input')!;
-    input.value = 'change detection';
-    input.dispatchEvent(new Event('input'));
-    await fixture.whenStable();
-    expect(el.querySelectorAll('.entry').length).toBe(1);
-    expect(el.querySelector('dt')?.textContent).toContain('ändringsdetektering');
+  it('visar alla termer i bokstavsordning på engelska', async () => {
+    const { el } = await render();
+    const terms = Array.from(el.querySelectorAll('dt [lang="en"]')).map((t) => t.textContent);
+    expect(terms.length).toBe(GLOSSARY.length);
+    expect(terms).toEqual([...terms].sort((a, b) => a!.localeCompare(b!, 'en')));
   });
 
-  it('har unika svenska termer', () => {
-    const keys = GLOSSARY.map((e) => e.sv.toLowerCase());
+  it('söker i termen, det svenska ordet och förklaringen', async () => {
+    const { fixture, el } = await render();
+    const input = el.querySelector('input')!;
+    for (const [query, expected] of [
+      ['change detection', 'change detection'],
+      ['mall', 'template'],
+    ]) {
+      input.value = query;
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      const terms = Array.from(el.querySelectorAll('dt [lang="en"]')).map((t) => t.textContent);
+      expect(terms).toContain(expected);
+    }
+  });
+
+  it('har unika termer', () => {
+    const keys = GLOSSARY.map((e) => e.term.toLowerCase());
     expect(new Set(keys).size).toBe(keys.length);
   });
 });

@@ -15,7 +15,6 @@ import { ProgressService } from '../../core/progress/progress';
 import { CodeExampleSection } from '../sections/code-example-section/code-example-section';
 import { ComponentSection } from '../sections/component-section/component-section';
 import { QuizSection } from '../sections/quiz-section/quiz-section';
-import { TermsDirective } from '../../shared/terms/terms';
 
 /** Ikon och etikett för länkar under "Läs mer". */
 const SOURCE_ICON: Record<DocSource, string> = {
@@ -56,7 +55,6 @@ const NUMBERED_PARTS: readonly Exclude<LessonPart, 'objectives'>[] = [
     CodeExampleSection,
     ComponentSection,
     QuizSection,
-    TermsDirective,
   ],
   templateUrl: './lesson-page.html',
   styleUrl: './lesson-page.scss',
