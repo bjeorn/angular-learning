@@ -260,8 +260,10 @@ export class TrackColumn {
     @if (goalReached()) {
       <p class="goal" role="status">
         <mat-icon aria-hidden="true">check_circle</mat-icon>
-        Där! Med <code>track $index</code> stannade komponenten kvar på sin plats, och dess
-        anteckning följde inte med frukten.
+        <span>
+          Där! Med <code>track $index</code> stannade komponenten kvar på sin plats, och dess
+          anteckning följde inte med frukten.
+        </span>
       </p>
     }
   `,
@@ -281,7 +283,7 @@ export class TrackColumn {
     }
     .goal {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 6px;
       mat-icon {
         color: var(--mat-sys-primary);

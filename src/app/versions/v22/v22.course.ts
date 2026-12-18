@@ -1,5 +1,6 @@
 import { CourseVersion } from '../../core/models/course.model';
 import { Chapter } from '../../core/models/lesson.model';
+import { COMPONENTS } from './chapters/komponenter/komponenter.chapter';
 import { MODERN_ANGULAR } from './chapters/modern-angular/modern-angular.chapter';
 import { SIGNALS } from './chapters/signals/signals.chapter';
 import { TEMPLATES } from './chapters/templates/templates.chapter';
@@ -25,12 +26,7 @@ export const V22: CourseVersion = {
     MODERN_ANGULAR,
     SIGNALS,
     TEMPLATES,
-    upcoming(
-      'komponenter',
-      'Komponenter i djupet',
-      'widgets',
-      'input(), output(), model(), content projection och livscykel.',
-    ),
+    COMPONENTS,
     upcoming(
       'dependency-injection',
       'Dependency injection',

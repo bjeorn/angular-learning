@@ -76,8 +76,10 @@ import { DeferredCard } from './deferred-card';
     @if (allLoaded()) {
       <p class="goal" role="status">
         <mat-icon aria-hidden="true">check_circle</mat-icon>
-        Alla fyra blocken är laddade. Stäng av <code>unlocked</code> igen: blocket står kvar,
-        <code>when</code> är en engångstrigger.
+        <span>
+          Alla fyra blocken är laddade. Stäng av <code>unlocked</code> igen: blocket står kvar,
+          <code>when</code> är en engångstrigger.
+        </span>
       </p>
     }
   `,
@@ -132,7 +134,7 @@ import { DeferredCard } from './deferred-card';
     }
     .goal {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 6px;
       mat-icon {
         color: var(--mat-sys-primary);
