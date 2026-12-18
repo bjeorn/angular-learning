@@ -6,7 +6,8 @@ export const lesson: Lesson = {
   title: 'Vitest och TestBed',
   intro:
     'Nya Angular-projekt testas med Vitest i stället för Karma och Jasmine, och utan zone.js ' +
-    'finns inget <code>fakeAsync</code> eller automatisk change detection i testerna. ' +
+    'finns inget <code>fakeAsync</code>. Renderingen schemaläggs automatiskt även i testerna, ' +
+    'men asynkront, så testet väntar på den med <code>await fixture.whenStable()</code>. ' +
     '<code>TestBed</code> är kvar, men sättet att vänta på renderingen och att sätta inputs ' +
     'har ändrats. Lektionen visar hur ett test för en tjänst och en komponent ser ut i ' +
     'Angular 22.',
@@ -39,8 +40,10 @@ export const lesson: Lesson = {
         {
           name: 'kassa.spec.ts',
           language: 'typescript',
-          code: `describe('Kassa', () => {
-  const moms: Mocked<Moms> = { berakna: vi.fn() };
+          code: `import type { Mocked } from 'vitest';
+
+describe('Kassa', () => {
+  const moms: Mocked<Pick<Moms, 'berakna'>> = { berakna: vi.fn() };
 
   beforeEach(() => {
     moms.berakna.mockReturnValue(25);
@@ -68,25 +71,27 @@ export const lesson: Lesson = {
       ],
       notes: [
         {
-          lines: '2',
+          lines: '1-4',
           text:
-            '<code>Mocked&lt;T&gt;</code> från Vitest kontrollerar att ersättningen har samma ' +
-            'metoder som det riktiga beroendet.',
+            '<code>Mocked&lt;T&gt;</code> importeras som typ från Vitest och kontrollerar att ' +
+            'ersättningens metoder har samma typ som i det riktiga beroendet. ' +
+            '<code>Pick</code> väljer bara de metoder testet använder, så klassen får ha fler ' +
+            'medlemmar.',
         },
         {
-          lines: '6-8',
+          lines: '8-10',
           text:
             'Ersätt bara det som är långsamt eller oförutsägbart. Utan provider används den ' +
             'riktiga tjänsten.',
         },
         {
-          lines: '14',
+          lines: '16',
           text:
             '<code>TestBed.inject()</code> skapar tjänsten i testets injektor, med ' +
             'ersättningarna.',
         },
         {
-          lines: '20-23',
+          lines: '22-25',
           text:
             'Signaler och <code>computed</code> läses direkt. Det är bara effekter som behöver ' +
             '<code>TestBed.tick()</code> för att köras.',
@@ -150,8 +155,10 @@ export const lesson: Lesson = {
         {
           lines: '8',
           text:
-            '<code>createComponent()</code> renderar inte direkt. <code>whenStable()</code> ' +
-            'väntar tills change detection har körts och allt som pågår är klart.',
+            '<code>createComponent()</code> skapar bara elementen: statiska element finns, men ' +
+            'bindningar är tomma och innehåll i <code>@if</code> och <code>@for</code> saknas. ' +
+            '<code>whenStable()</code> väntar tills change detection har körts och allt som ' +
+            'pågår är klart.',
         },
         {
           lines: '17-18',
@@ -230,8 +237,9 @@ export const lesson: Lesson = {
       kind: 'code',
       title: 'Läsa DOM:en innan den har renderats',
       description:
-        '<code>createComponent()</code> renderar inte. Testet hittar tomma element och ' +
-        'misslyckas, eller ännu värre: går igenom av fel anledning.',
+        'Efter <code>createComponent()</code> är bindningarna tomma och innehåll i ' +
+        '<code>@if</code> saknas. Testet hittar tomma element och misslyckas, eller ännu ' +
+        'värre: går igenom av fel anledning.',
       files: [
         {
           name: 'fel.spec.ts',
@@ -335,10 +343,11 @@ expect(el.querySelector('.pris')!.textContent).toContain('270 kr');`,
           { id: 'b', text: 'Inget renderat än, först efter whenStable()' },
           { id: 'c', text: 'Bara element utan bindningar' },
         ],
-        correct: ['b'],
+        correct: ['c'],
         explanation:
-          'Renderingen väntar, så att du hinner sätta inputs och ändra tillstånd före första ' +
-          'change detection.',
+          'Elementen skapas direkt, men bindningar och innehåll i <code>@if</code> och ' +
+          '<code>@for</code> kommer först med change detection. Det väntar, så att du hinner ' +
+          'sätta inputs och ändra tillstånd före första change detection.',
       },
       {
         id: 'input',
@@ -400,7 +409,8 @@ expect(el.querySelector('.pris')!.textContent).toContain('270 kr');`,
     'Angular 22 testar med Vitest och jsdom via <code>ng test</code>.',
     'Tjänster testas med <code>TestBed.inject()</code> och ersatta beroenden med ' +
       '<code>vi.fn()</code>.',
-    'Komponenter renderas först efter <code>await fixture.whenStable()</code>.',
+    'Bindningar och <code>@if</code>-innehåll syns först efter ' +
+      '<code>await fixture.whenStable()</code>.',
     'Inputs sätts med <code>setInput()</code> eller <code>bindings</code>, och användaren ' +
       'simuleras med DOM-händelser.',
   ],

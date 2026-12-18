@@ -59,7 +59,8 @@ export const UPPGIFTER: readonly Uppgift[] = [
         id: 'mat-error',
         kod: "el.querySelector('mat-error')",
         efter: 'sonder',
-        forklaring: 'Det nya namnfältet visar också ett fel, och det kommer först.',
+        forklaring:
+          'Det nya namnfältet före e-post visar också ett fel, så det felet hittas först.',
       },
       {
         id: 'harness',
@@ -107,7 +108,8 @@ export const UPPGIFTER: readonly Uppgift[] = [
   imports: [MatIconModule, MatRadioModule, MatSlideToggleModule],
   template: `
     <mat-slide-toggle [checked]="efter()" (change)="visaEfter($event.checked)">
-      Efter en tänkt uppdatering av Material och en ny Avbryt-knapp
+      Efter en tänkt uppdatering av Material, en ny Avbryt-knapp före Spara och ett nytt namnfält
+      med eget felmeddelande före e-post
     </mat-slide-toggle>
 
     @for (uppgift of uppgifter; track uppgift.id; let i = $index) {
@@ -138,15 +140,15 @@ export const UPPGIFTER: readonly Uppgift[] = [
       </fieldset>
     }
 
-    @if (klar()) {
-      <p class="goal" role="status">
+    <p class="goal" role="status">
+      @if (klar()) {
         <mat-icon aria-hidden="true">check_circle</mat-icon>
         <span>
           Alla tre testerna håller efter ändringen och testar det användaren ser. Harnesses är
           Materials publika API för tester och följer med när DOM:en ändras.
         </span>
-      </p>
-    }
+      }
+    </p>
   `,
   styles: `
     fieldset {

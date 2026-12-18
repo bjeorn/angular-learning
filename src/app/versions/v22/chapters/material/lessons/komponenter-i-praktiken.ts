@@ -41,7 +41,7 @@ export const lesson: Lesson = {
 
 <button matButton="filled" [showProgress]="sparar()" (click)="spara()">
   Spara
-  <mat-progress-spinner progressIndicator mode="indeterminate" diameter="20" tabindex="" />
+  <mat-progress-spinner progressIndicator mode="indeterminate" diameter="20" tabindex="" aria-label="Sparar" />
 </button>`,
         },
       ],
@@ -69,7 +69,8 @@ export const lesson: Lesson = {
           text:
             '<code>showProgress</code> kom i Material 22. Elementet med ' +
             '<code>progressIndicator</code> visas över knappens text medan värdet är ' +
-            '<code>true</code>. <code>tabindex=""</code> håller snurran utanför tabbordningen.',
+            '<code>true</code>. <code>tabindex=""</code> håller snurran utanför tabbordningen ' +
+            'och <code>aria-label</code> ger den ett namn för skärmläsare.',
         },
       ],
     },
@@ -195,7 +196,7 @@ export class Profil {
     <h2 mat-dialog-title>{{ rubrik() }}</h2>
     <mat-dialog-content>{{ text() }}</mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button matButton mat-dialog-close>Avbryt</button>
+      <button matButton [mat-dialog-close]="false">Avbryt</button>
       <button matButton="filled" [mat-dialog-close]="true">Ta bort</button>
     </mat-dialog-actions>
   \`,
@@ -240,7 +241,9 @@ export class Bekrafta {
           lines: '8-9',
           text:
             '<code>mat-dialog-close</code> stänger dialogen och skickar värdet som resultat. ' +
-            'Avbryt ger <code>undefined</code>, liksom Escape och klick utanför.',
+            'Avbryt ger <code>false</code>. Ett <code>mat-dialog-close</code> utan bindning ' +
+            'ger tom sträng, inte <code>undefined</code>. Escape och klick utanför ger ' +
+            '<code>undefined</code>.',
         },
         {
           lines: '14-15',

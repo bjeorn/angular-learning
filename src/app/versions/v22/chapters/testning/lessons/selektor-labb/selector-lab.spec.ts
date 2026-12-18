@@ -22,8 +22,15 @@ describe('SelectorLab', () => {
     };
     const outcomes = () => Array.from(el.querySelectorAll('.utfall')).map((p) => p.classList[1]);
     const done = () => TestBed.inject(ProgressService).completedExercises().has(EXERCISE);
-    return { pick, toggle, outcomes, done };
+    return { el, pick, toggle, outcomes, done };
   }
+
+  it('har målets statusregion i mallen från början', async () => {
+    const { el } = await setup();
+    const goal = el.querySelector('.goal[role="status"]');
+    expect(goal).not.toBeNull();
+    expect(goal!.textContent!.trim()).toBe('');
+  });
 
   it('låter allt gå igenom före ändringen', async () => {
     const { pick, outcomes, done } = await setup();

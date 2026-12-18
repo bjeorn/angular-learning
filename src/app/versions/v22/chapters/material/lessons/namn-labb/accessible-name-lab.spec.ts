@@ -40,8 +40,15 @@ describe('AccessibleNameLab', () => {
     const preview = () =>
       Array.from(el.querySelectorAll('.toolbar button')).map((b) => b.getAttribute('aria-label'));
     const done = () => TestBed.inject(ProgressService).completedExercises().has(EXERCISE);
-    return { choose, said, preview, done };
+    return { el, choose, said, preview, done };
   }
+
+  it('grupperar förhandsvisningen som en namngiven grupp, inte en toolbar', async () => {
+    const { el } = await setup();
+    const rad = el.querySelector('.toolbar')!;
+    expect(rad.getAttribute('role')).toBe('group');
+    expect(rad.getAttribute('aria-label')).toBe('Förhandsvisning');
+  });
 
   it('visar att knapparna saknar namn från början', async () => {
     const { said } = await setup();

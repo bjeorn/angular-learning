@@ -127,8 +127,9 @@ it('lägger till token för det egna API:et', () => {
       title: 'Komponenter med httpResource()',
       description:
         'En resurs startar sitt anrop när Angular kör sina effekter, inte när komponenten ' +
-        'skapas. Och <code>whenStable()</code> väntar på allt som pågår, även ett obesvarat ' +
-        'anrop.',
+        'skapas. Medan resursen laddar räknas den som pågående arbete, så ' +
+        '<code>whenStable()</code> väntar tills anropet har besvarats. Ett vanligt ' +
+        '<code>HttpClient</code>-anrop mot testbackenden räknas däremot inte.',
       files: [
         {
           name: 'produkt.spec.ts',
@@ -167,7 +168,7 @@ it('visar ett fel', async () => {
           lines: '8-9',
           text:
             'Besvara först och vänta sedan. Väntar du före <code>flush()</code> hänger testet, ' +
-            'eftersom anropet räknas som pågående arbete.',
+            'eftersom resursen räknas som pågående arbete medan den laddar.',
         },
       ],
     },
@@ -175,7 +176,7 @@ it('visar ett fel', async () => {
       kind: 'code',
       title: 'Falska timers',
       description:
-        'En sökning med <code>debounced()</code>, ett omförsök med backoff eller en ' +
+        'En sökning med <code>debounced()</code> (experimentell i Angular 22), ett omförsök med backoff eller en ' +
         'notis som försvinner efter fem sekunder ska inte göra testet långsamt. Vitest ' +
         'flyttar klockan åt dig.',
       files: [
@@ -186,6 +187,7 @@ it('visar ett fel', async () => {
 afterEach(() => vi.useRealTimers());
 
 it('söker först när användaren slutat skriva', async () => {
+  TestBed.configureTestingModule({ providers: [provideHttpClientTesting()] });
   const fixture = TestBed.createComponent(Sok);
   const http = TestBed.inject(HttpTestingController);
   await vi.runAllTimersAsync();
@@ -210,25 +212,25 @@ it('söker först när användaren slutat skriva', async () => {
           text: 'Återställ alltid de riktiga timrarna, annars påverkas nästa test.',
         },
         {
-          lines: '7',
+          lines: '8',
           text:
             'Renderingen schemaläggs med en timer, så med falska timers flyttar du klockan i ' +
             'stället för att anropa <code>whenStable()</code>.',
         },
         {
-          lines: '13',
+          lines: '14',
           text:
             'Hundra millisekunder mellan tangenttrycken, kortare än väntetiden i ' +
-            '<code>debounced()</code>.',
+            '<code>debounced()</code>. Funktionen är experimentell och kan ändras.',
         },
         {
-          lines: '15',
+          lines: '16',
           text:
             '<code>expectNone()</code> bekräftar att inget anrop har gjorts medan användaren ' +
             'skriver.',
         },
         {
-          lines: '17-18',
+          lines: '18-19',
           text: 'När väntetiden har gått skickas ett enda anrop, för det sista sökordet.',
         },
       ],
@@ -239,8 +241,10 @@ it('söker först när användaren slutat skriva', async () => {
       kind: 'code',
       title: 'whenStable() före flush()',
       description:
-        'Ett obesvarat anrop är pågående arbete. <code>whenStable()</code> väntar på det, och ' +
-        'testet tar slut på tid utan ett tydligt fel.',
+        'En <code>httpResource()</code> som laddar är pågående arbete. ' +
+        '<code>whenStable()</code> väntar på den, och testet tar slut på tid utan ett tydligt ' +
+        'fel. Ett vanligt <code>HttpClient</code>-anrop mot testbackenden hindrar däremot inte ' +
+        '<code>whenStable()</code>.',
       files: [
         {
           name: 'fel.spec.ts',
@@ -301,7 +305,7 @@ await fixture.whenStable();`,
     ],
     dont: [
       'Ersätta <code>HttpClient</code> med en egen låtsasklient.',
-      'Vänta med <code>whenStable()</code> medan ett anrop är obesvarat.',
+      'Vänta med <code>whenStable()</code> medan en resurs väntar på svar.',
       'Låta tester vänta på riktig tid med <code>setTimeout</code>.',
       'Lägga <code>provideHttpClient()</code> efter <code>provideHttpClientTesting()</code>.',
     ],
@@ -328,14 +332,22 @@ await fixture.whenStable();`,
       {
         id: 'hanger',
         type: 'single',
-        prompt: 'Varför hänger <code>await fixture.whenStable()</code> medan ett anrop väntar?',
+        prompt:
+          'En komponent hämtar data med <code>httpResource()</code>. Varför hänger ' +
+          '<code>await fixture.whenStable()</code> innan anropet har besvarats?',
         options: [
-          { id: 'a', text: 'Ett pågående anrop räknas som arbete som inte är klart' },
-          { id: 'b', text: 'jsdom saknar fetch' },
+          { id: 'a', text: 'En resurs som laddar räknas som arbete som inte är klart' },
+          {
+            id: 'b',
+            text: 'Alla obesvarade <code>HttpClient</code>-anrop räknas som arbete som inte är klart',
+          },
           { id: 'c', text: 'whenStable() väntar alltid fem sekunder' },
         ],
         correct: ['a'],
-        explanation: 'Besvara anropet med <code>flush()</code> först.',
+        explanation:
+          'Resursen räknas som pågående arbete tills den har fått svar. Ett vanligt ' +
+          '<code>HttpClient</code>-anrop mot testbackenden räknas inte, så det hindrar inte ' +
+          '<code>whenStable()</code>. Besvara anropet med <code>flush()</code> först.',
       },
       {
         id: 'ordning',
