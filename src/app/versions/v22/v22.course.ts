@@ -1,6 +1,7 @@
 import { CourseVersion } from '../../core/models/course.model';
 import { Chapter } from '../../core/models/lesson.model';
 import { DEPENDENCY_INJECTION } from './chapters/dependency-injection/dependency-injection.chapter';
+import { FORMS } from './chapters/formular/formular.chapter';
 import { COMPONENTS } from './chapters/komponenter/komponenter.chapter';
 import { MODERN_ANGULAR } from './chapters/modern-angular/modern-angular.chapter';
 import { ROUTING } from './chapters/routing/routing.chapter';
@@ -31,12 +32,7 @@ export const V22: CourseVersion = {
     COMPONENTS,
     DEPENDENCY_INJECTION,
     ROUTING,
-    upcoming(
-      'formular',
-      'Formulär',
-      'edit_note',
-      'Reactive forms, validering och signal-baserade formulär.',
-    ),
+    FORMS,
     upcoming(
       'http',
       'HTTP och data',
