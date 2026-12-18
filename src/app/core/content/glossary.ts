@@ -76,6 +76,10 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
       'Injector knuten till ett element, med providers från komponentens eller direktivets providers.',
   },
   {
+    term: 'elevation',
+    description: 'Hur högt en yta ligger; i M3 level0 till level5 och surface-container-nivåer.',
+  },
+  {
     term: 'environment injector',
     description:
       'Injector för appen eller en route, med providers från t.ex. bootstrapApplication eller route.providers.',
@@ -132,6 +136,10 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
       'Funktion från locatorFor() eller locatorForAll() i en harness som letar upp element eller harnesses varje gång den anropas.',
   },
   {
+    term: 'mixin',
+    description: 'Återanvändbart Sass-block som inkluderas med @include, t.ex. mat.theme().',
+  },
+  {
     term: 'mock',
     description: 'Ersättning för ett beroende i ett test, som kan kontrolleras i efterhand.',
   },
@@ -141,6 +149,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     description: 'Att visa resultatet direkt och rulla tillbaka om servern svarar med fel.',
   },
   { term: 'outlined', description: 'Knapp med kantlinje och utan fyllning, matButton="outlined".' },
+  { term: 'override', description: 'Stödd ändring av en token, t.ex. med mat.button-overrides().' },
   {
     term: 'pending task',
     description: 'Arbete som gör att appen inte räknas som stabil, t.ex. en resurs som laddar.',
@@ -167,6 +176,10 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   { term: 'retry', description: 'Att automatiskt försöka igen när ett anrop misslyckas.' },
   { term: 'route parameter', description: 'Variabel del av sökvägen, t.ex. :id i produkter/:id.' },
   {
+    term: 'schematic',
+    description: 'Kodgenerator som körs med ng generate, t.ex. @angular/material:theme-color.',
+  },
+  {
     term: 'scope',
     description: 'Var något gäller eller syns, t.ex. en variabel i mallen eller en provider.',
   },
@@ -184,6 +197,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     sv: 'tjänst',
     description: 'En klass som delar logik eller tillstånd och injiceras där den behövs.',
   },
+  { term: 'shape', description: 'Temats skala av hörnradier, från corner-none till corner-full.' },
   {
     term: 'signal',
     description:
@@ -195,6 +209,11 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
       'Komponent som importerar sina beroenden själv, utan NgModule. Standard sedan v19.',
   },
   { term: 'state', sv: 'tillstånd', description: 'Data som kan ändras och som vyn visar.' },
+  { term: 'state layer', description: 'Genomskinligt färglager som visar hover, fokus och tryck.' },
+  {
+    term: 'surface container',
+    description: 'En av fem ytnivåer ovanpå surface, från lowest till highest.',
+  },
   { term: 'system variable', description: 'CSS-variabel från temat, t.ex. --mat-sys-primary.' },
   { term: 'template', sv: 'mall', description: 'Komponentens HTML med Angulars template-syntax.' },
   {
@@ -208,11 +227,20 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     description: 'Nyckeln som ett beroende slås upp med, t.ex. en klass eller ett InjectionToken.',
   },
   { term: 'tonal', description: 'Knapp med dämpad fyllning, matButton="tonal".' },
+  { term: 'tonal elevation', description: 'Att visa höjd med ytfärg i stället för skugga.' },
+  {
+    term: 'tonal palette',
+    description: 'Palett med toner från 0 (svart) till 100 (vitt) som color roles hämtar från.',
+  },
   { term: 'touched', description: 'Ett fält som användaren har lämnat (blur).' },
   { term: 'trigger', description: 'Villkoret som startar något, t.ex. on viewport i @defer.' },
   {
     term: 'two-way binding',
     description: 'Bindning åt båda hållen med [(…)], t.ex. mot en model().',
+  },
+  {
+    term: 'type scale',
+    description: 'M3:s typografinivåer: display, headline, title, body och label i tre storlekar.',
   },
   {
     term: 'view',

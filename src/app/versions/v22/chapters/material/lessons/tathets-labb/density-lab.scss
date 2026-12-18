@@ -1,0 +1,55 @@
+@use '@angular/material' as mat;
+
+// En klass per täthet. I en app skriver man mat.theme((density: -1)) för ett område. Här
+// används komponenternas density-mixins, så att bara de tre komponenterna i förhandsvisningen
+// får sina storleks-tokens och stilfilen hålls liten.
+@for $i from 0 through 3 {
+  .d#{$i} {
+    $tathet: mat.define-theme(
+      (
+        density: (
+            scale: -$i,
+          ),
+      )
+    );
+    @include mat.form-field-density($tathet);
+    @include mat.button-density($tathet);
+    @include mat.checkbox-density($tathet);
+  }
+}
+
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--mat-sys-corner-medium);
+  background: var(--mat-sys-surface-container-low);
+  margin: 12px 0;
+  mat-form-field {
+    width: 220px;
+  }
+}
+
+table {
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+th,
+td {
+  text-align: left;
+  padding: 4px 16px 4px 0;
+}
+td.varning {
+  color: var(--mat-sys-error);
+}
+
+.feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+}

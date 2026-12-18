@@ -1,0 +1,60 @@
+<mat-button-toggle-group aria-label="Täthet" [value]="varde()" (change)="valj($event.value)">
+  @for (t of tatheter; track t.varde) {
+    <mat-button-toggle [value]="t.varde">{{ t.varde }}</mat-button-toggle>
+  }
+</mat-button-toggle-group>
+
+<div [class]="klass()">
+  <mat-form-field appearance="fill">
+    <mat-label>Ordernummer</mat-label>
+    <input matInput value="A-1042" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Kund</mat-label>
+    <input matInput value="Lindqvist AB" />
+  </mat-form-field>
+  <mat-checkbox>Expressleverans</mat-checkbox>
+  <button matButton="filled" type="button">Spara</button>
+  <button matButton="outlined" type="button">Avbryt</button>
+</div>
+
+<table>
+  <tbody>
+    <tr>
+      <th scope="row">Knapphöjd</th>
+      <td>{{ vald().knapp }}px</td>
+    </tr>
+    <tr>
+      <th scope="row">Fälthöjd</th>
+      <td>{{ vald().falt }}px</td>
+    </tr>
+    <tr>
+      <th scope="row">Etikett i fyllt fält</th>
+      <td [class.varning]="!vald().etikett">{{ vald().etikett ? 'visas' : 'döljs' }}</td>
+    </tr>
+    <tr>
+      <th scope="row">Touch target 48px</th>
+      <td [class.varning]="!vald().touch">{{ vald().touch ? 'finns' : 'borttagen' }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<pre><code>{{ kod() }}</code></pre>
+
+<p class="feedback" role="status">
+  @if (varde() === 0) {
+    <span>Standardtätheten. Välj ett lägre värde och se vad som ändras.</span>
+  } @else if (vald().etikett && vald().touch) {
+    <mat-icon aria-hidden="true">check_circle</mat-icon>
+    <span>
+      Rätt: {{ varde() }} är den tätaste nivån där inget försvinner. Knapparna är 4px lägre men har
+      kvar sin touch target, och det fyllda fältet visar fortfarande sin etikett.
+    </span>
+  } @else if (!vald().etikett) {
+    <span>
+      Titta på fältet Ordernummer: etiketten är borta, och bara värdet syns. Utan placeholder vet
+      användaren inte vad fältet är. Knapparna har också tappat sin touch target. Gå tillbaka ett
+      steg.
+    </span>
+  }
+</p>
