@@ -103,6 +103,15 @@ describe('RouteOrderLab', () => {
     expect(el.querySelector('.goal')).not.toBeNull();
   });
 
+  it('behåller fokus på routen som flyttas', async () => {
+    const { move } = await setup();
+    await move('Flytta upp produkter/ny');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Flytta upp produkter/ny');
+    for (let i = 0; i < 3; i++) await move('Flytta upp produkter/ny');
+    // Överst är upp-knappen inaktiverad, så fokus går till ner-knappen.
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Flytta ner produkter/ny');
+  });
+
   it('visar allt som HittadesInte om ** flyttas först', async () => {
     const { shown, move } = await setup();
     for (let i = 0; i < 4; i++) await move('Flytta upp **');

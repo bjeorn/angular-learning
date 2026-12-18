@@ -87,7 +87,7 @@ export class ColumnState {
     <span class="node" title="Komponentinstansens nummer">#{{ node }}</span>
     <span class="name">{{ item().name }}</span>
     <input
-      [attr.aria-label]="'Anteckning, rad ' + node"
+      [attr.aria-label]="'Anteckning för ' + item().name + ', rad ' + node"
       placeholder="anteckning"
       [value]="note()"
       (input)="write($any($event.target).value)"
@@ -302,6 +302,7 @@ export class TrackLab {
 
   protected act(action: 'prepend' | 'removeFirst' | 'reverse' | 'reload' | 'reset'): void {
     this.lab[action]();
+    if (action === 'reset') this.goalReached.set(false);
     // Raderna skapas, flyttas eller återanvänds först när listan renderas om.
     afterNextRender(() => this.check(), { injector: this.injector });
   }

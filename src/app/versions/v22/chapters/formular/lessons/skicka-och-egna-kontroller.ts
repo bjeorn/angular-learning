@@ -177,12 +177,11 @@ export class SkapaKonto {
           code: `@Component({
   selector: 'app-betyg',
   template: \`
-    <div role="radiogroup" [attr.aria-invalid]="invalid()" (focusout)="touch.emit()">
+    <div role="group" aria-label="Betyg" [class.ogiltig]="invalid()" (focusout)="touch.emit()">
       @for (n of [1, 2, 3, 4, 5]; track n) {
         <button
           type="button"
-          role="radio"
-          [attr.aria-checked]="n === value()"
+          [attr.aria-pressed]="n === value()"
           [attr.aria-label]="n + ' av 5'"
           [disabled]="disabled()"
           (click)="value.set(n)"
@@ -228,19 +227,25 @@ export class Recension {
             '<code>touched</code> när fokus lämnar en av dem.',
         },
         {
-          lines: '12',
+          lines: '8',
+          text:
+            'Vanliga knappar med <code>aria-pressed</code> visar vilket betyg som är valt. ' +
+            'De nås med Tab, och gruppen får ett namn med <code>aria-label</code>.',
+        },
+        {
+          lines: '11',
           text:
             'Att skriva till <code>value</code> är allt som behövs för att uppdatera fältet och ' +
             'modellen.',
         },
         {
-          lines: '20',
+          lines: '19',
           text:
             'Interfacet kontrollerar att komponenten har rätt form. Det är <code>value</code> ' +
             'som gör den till en kontroll.',
         },
         {
-          lines: '22-24',
+          lines: '21-23',
           text:
             'Valfria delar. <code>[formField]</code> sätter <code>disabled</code> och ' +
             '<code>invalid</code> och lyssnar på <code>touch</code>.',
@@ -419,14 +424,20 @@ export class Recension {
       {
         id: 'kontroll',
         type: 'single',
-        prompt: 'Vad måste en komponent ha för att fungera med <code>[formField]</code>?',
+        prompt:
+          'Vad behöver en ny kontroll för ett textvärde minst, utan ' +
+          '<code>ControlValueAccessor</code>, för att fungera med <code>[formField]</code>?',
         options: [
           { id: 'a', text: 'En <code>value</code> skapad med <code>model()</code>' },
-          { id: 'b', text: 'En <code>ControlValueAccessor</code>' },
+          { id: 'b', text: 'En <code>checked</code> skapad med <code>model()</code>' },
           { id: 'c', text: 'Inputs för både value, errors och touched' },
         ],
         correct: ['a'],
-        explanation: 'Allt annat är valfritt. Av/på-kontroller har <code>checked</code> i stället.',
+        explanation:
+          'En <code>FormValueControl</code> behöver bara <code>value</code>, allt annat är ' +
+          'valfritt. <code>checked</code> hör till <code>FormCheckboxControl</code> för ' +
+          'av/på-värden. Befintliga komponenter med <code>ControlValueAccessor</code> fungerar ' +
+          'också med <code>[formField]</code>.',
       },
       {
         id: 'dubbelklick',

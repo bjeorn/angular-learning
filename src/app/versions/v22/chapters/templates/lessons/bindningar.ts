@@ -444,7 +444,7 @@ protected activate(): void {
             text: 'Ingenting syns: signalen fick samma objekt och notifierar ingen',
           },
           { id: 'b', text: 'Klassen <code>active</code> läggs till' },
-          { id: 'c', text: 'Ett fel kastas eftersom objektet är frusen' },
+          { id: 'c', text: 'Ett fel kastas eftersom objektet är fruset' },
         ],
         correct: ['a'],
         explanation:
@@ -454,7 +454,8 @@ protected activate(): void {
       {
         id: 'let-scope',
         type: 'single',
-        prompt: 'Vad händer på sista raden?',
+        prompt:
+          'Vad händer på sista raden? Komponenten har inget fält som heter <code>total</code>.',
         code: `@if (order(); as o) {
   @let total = o.price * o.qty;
   <p>{{ total }}</p>

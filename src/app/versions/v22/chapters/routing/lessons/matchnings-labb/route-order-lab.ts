@@ -1,4 +1,13 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ProgressService } from '../../../../../../core/progress/progress';
@@ -235,6 +244,8 @@ export class RouteOrderLab {
   readonly exerciseId = input<string>();
 
   private readonly progress = inject(ProgressService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected readonly routes = signal<readonly LabRoute[]>(START_ROUTES);
   protected readonly selectedUrl = signal('/produkter/ny');
@@ -262,6 +273,24 @@ export class RouteOrderLab {
     });
     const id = this.exerciseId();
     if (id && this.goalReached()) this.progress.completeExercise(id);
+    this.restoreFocus(index + direction, direction);
+  }
+
+  /**
+   * Raden flyttas i DOM:en och knappen kan bli inaktiverad, så fokus tappas. Flytta fokus till
+   * samma knapp på routens nya plats, eller till den andra knappen om den är inaktiverad.
+   */
+  private restoreFocus(index: number, direction: -1 | 1): void {
+    afterNextRender(
+      () => {
+        const row = this.host.nativeElement.querySelectorAll('.routes li')[index];
+        const [up, down] = Array.from(row?.querySelectorAll('button') ?? []);
+        const same = direction === -1 ? up : down;
+        const other = direction === -1 ? down : up;
+        (same && !same.disabled ? same : other)?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected label(route: LabRoute): string {

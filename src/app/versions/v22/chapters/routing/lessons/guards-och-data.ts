@@ -109,6 +109,41 @@ export const osparatGuard: CanDeactivateFn<{ harOsparat(): boolean }> = (compone
       ],
     },
     {
+      kind: 'code',
+      title: 'Exempel: omdirigera med RedirectCommand',
+      description:
+        'Ett <code>RedirectCommand</code> pekar på en <code>UrlTree</code> precis som när du ' +
+        'returnerar en, men tar också navigeringsinställningar som andra argument.',
+      files: [
+        {
+          name: 'guards.ts',
+          language: 'typescript',
+          code: `export const inloggadGuard: CanActivateFn = (route, state) => {
+  const router = inject(Router);
+  if (inject(Auth).inloggad()) return true;
+  return new RedirectCommand(router.parseUrl('/logga-in'), {
+    skipLocationChange: true,
+    state: { tillbaka: state.url },
+  });
+};`,
+        },
+      ],
+      notes: [
+        {
+          lines: '4',
+          text:
+            '<code>router.parseUrl()</code> gör om texten till en <code>UrlTree</code>, som ' +
+            '<code>RedirectCommand</code> tar som första argument.',
+        },
+        {
+          lines: '5-6',
+          text:
+            'Med <code>skipLocationChange</code> visas inloggningen men adressfältet behåller ' +
+            'URL:en användaren försökte nå. <code>state</code> följer med navigeringen.',
+        },
+      ],
+    },
+    {
       kind: 'callout',
       tone: 'info',
       title: 'Flera guards i samma lista',
@@ -182,6 +217,13 @@ export const osparatGuard: CanDeactivateFn<{ harOsparat(): boolean }> = (compone
       kind: 'explanation',
       title: 'Route-resources',
       paragraphs: [
+        'En <code>resource()</code> hämtar data asynkront och visar resultatet som signaler. ' +
+          'Du ger den <code>params</code>, en funktion som läser de signaler hämtningen beror ' +
+          'på, och <code>loader</code>, som gör själva hämtningen. Ändras ' +
+          '<code>params</code> hämtas datan om. Resultatet läser du med <code>value()</code>, ' +
+          'och <code>hasValue()</code> och <code>isLoading()</code> berättar om det finns ett ' +
+          'värde och om en hämtning pågår. Kapitlet "HTTP och data" går igenom ' +
+          '<code>resource()</code> på djupet.',
         'Route-resources kom i Angular 22.2 och är i developer preview. I stället för ' +
           '<code>resolve</code> ger du routen en funktion <code>resources</code> som ' +
           'returnerar <code>resource()</code>-objekt. Funktionen får routens parametrar som ' +
@@ -371,7 +413,8 @@ export default class Produktsida {
       description:
         'Förälderns resources finns inte när barnets <code>resources</code>-funktion körs, ' +
         'eftersom alla nivåer startar samtidigt. Läs dem inuti <code>params</code>, där ' +
-        '<code>chain()</code> väntar in föräldern.',
+        '<code>chain()</code> väntar in föräldern. <code>ctx.resources()</code> kom i Angular ' +
+        '22.3, en version efter route-resources, och är i developer preview.',
       files: [
         {
           name: 'fel.ts',
@@ -418,8 +461,9 @@ export default class Produktsida {
       instructions:
         'Tre nästlade routes hämtar data. Tidslinjen visar när varje nivå är klar och den ' +
         'streckade linjen när sidan visas. Välj sätt att hämta och markera nivåer som ' +
-        '<code>nonBlocking</code> tills sidan visas efter högst 200 ms. Se också vilken typ ' +
-        'komponentens input får.',
+        '<code>nonBlocking</code> tills sidan visas efter högst 200 ms. Markera så få nivåer ' +
+        'som möjligt: en <code>nonBlocking</code>-nivå kräver att komponenten själv visar ' +
+        'laddning. Se också vilken typ komponentens input får.',
       component: () => import('./vattenfall-labb/waterfall-lab').then((m) => m.WaterfallLab),
       hints: [
         'Resolvers väntar på varandra. Resources startar samtidigt.',

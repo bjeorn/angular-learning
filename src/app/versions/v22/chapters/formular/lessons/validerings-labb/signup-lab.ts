@@ -38,9 +38,11 @@ const TOM: Registrering = {
   selector: 'app-field-error',
   template: `
     @let state = field()();
-    @if (state.touched() && state.invalid()) {
-      <span class="error" [id]="errorId()">{{ state.errors()[0].message }}</span>
-    }
+    <div aria-live="polite">
+      @if (state.touched() && state.invalid()) {
+        <span class="error" [id]="errorId()">{{ state.errors()[0].message }}</span>
+      }
+    </div>
   `,
   styles: `
     .error {
@@ -67,17 +69,31 @@ export class FieldError {
     <form [formRoot]="registrering" class="signup">
       <label>
         Namn
-        <input [formField]="registrering.namn" aria-describedby="fel-namn" />
+        <input
+          [formField]="registrering.namn"
+          [attr.aria-invalid]="visaFel(registrering.namn)"
+          [attr.aria-describedby]="visaFel(registrering.namn) ? 'fel-namn' : null"
+        />
       </label>
       <app-field-error [field]="registrering.namn" errorId="fel-namn" />
       <label>
         E-post
-        <input type="email" [formField]="registrering.epost" aria-describedby="fel-epost" />
+        <input
+          type="email"
+          [formField]="registrering.epost"
+          [attr.aria-invalid]="visaFel(registrering.epost)"
+          [attr.aria-describedby]="visaFel(registrering.epost) ? 'fel-epost' : null"
+        />
       </label>
       <app-field-error [field]="registrering.epost" errorId="fel-epost" />
       <label>
         Lösenord
-        <input type="password" [formField]="registrering.losenord" aria-describedby="fel-losen" />
+        <input
+          type="password"
+          [formField]="registrering.losenord"
+          [attr.aria-invalid]="visaFel(registrering.losenord)"
+          [attr.aria-describedby]="visaFel(registrering.losenord) ? 'fel-losen' : null"
+        />
       </label>
       <app-field-error [field]="registrering.losenord" errorId="fel-losen" />
       <label>
@@ -85,7 +101,8 @@ export class FieldError {
         <input
           type="password"
           [formField]="registrering.bekrafta"
-          aria-describedby="fel-bekrafta"
+          [attr.aria-invalid]="visaFel(registrering.bekrafta)"
+          [attr.aria-describedby]="visaFel(registrering.bekrafta) ? 'fel-bekrafta' : null"
         />
       </label>
       <app-field-error [field]="registrering.bekrafta" errorId="fel-bekrafta" />
@@ -99,7 +116,8 @@ export class FieldError {
           <input
             [formField]="registrering.orgnr"
             placeholder="556677-8899"
-            aria-describedby="fel-orgnr"
+            [attr.aria-invalid]="visaFel(registrering.orgnr)"
+            [attr.aria-describedby]="visaFel(registrering.orgnr) ? 'fel-orgnr' : null"
           />
         </label>
         <app-field-error [field]="registrering.orgnr" errorId="fel-orgnr" />
@@ -253,6 +271,12 @@ export class SignupLab {
       },
     },
   );
+
+  /** Samma villkor som FieldError använder för att visa felet. */
+  protected visaFel(field: FieldTree<string>): boolean {
+    const state = field();
+    return state.touched() && state.invalid();
+  }
 
   protected borja(): void {
     this.registrering().reset(TOM);

@@ -184,7 +184,8 @@ export class Tooltip {
         'Komponentens eget element, <code>&lt;app-toggle&gt;</code>, kallas host-element. ' +
         'Bindningar och lyssnare på det skrivs i <code>host</code> i dekoratorn. Angular ' +
         'rekommenderar det framför <code>@HostBinding</code> och <code>@HostListener</code>, ' +
-        'som bara finns kvar för äldre kod.',
+        'som bara finns kvar för äldre kod. I <code>host</code> kan du också lyssna globalt, ' +
+        'som menyn som stängs med Escape.',
       files: [
         {
           name: 'toggle.ts',
@@ -195,20 +196,40 @@ export class Tooltip {
   host: {
     role: 'switch',
     class: 'toggle',
+    '[attr.aria-label]': 'label()',
     '[attr.aria-checked]': 'checked()',
+    '[attr.aria-disabled]': 'disabled()',
     '[class.checked]': 'checked()',
     '[tabIndex]': 'disabled() ? -1 : 0',
     '(click)': 'toggle()',
     '(keydown.space)': 'toggle(); $event.preventDefault()',
-    '(document:keydown.escape)': 'checked.set(false)',
   },
 })
 export class Toggle {
+  readonly label = input.required<string>();
   readonly checked = model(false);
   readonly disabled = input(false, { transform: booleanAttribute });
 
   protected toggle(): void {
     if (!this.disabled()) this.checked.update((c) => !c);
+  }
+}`,
+        },
+        {
+          name: 'menu.ts',
+          language: 'typescript',
+          code: `@Component({
+  selector: 'app-menu',
+  templateUrl: './menu.html',
+  host: {
+    '(document:keydown.escape)': 'close()',
+  },
+})
+export class Menu {
+  readonly open = signal(false);
+
+  protected close(): void {
+    if (this.open()) this.open.set(false);
   }
 }`,
         },
@@ -219,18 +240,23 @@ export class Toggle {
           text: 'Statiska attribut och klasser sätts direkt på elementet.',
         },
         {
-          lines: '7-9',
-          text: 'Bindningar fungerar som i mallen: attribut, klasser, stilar och egenskaper.',
+          lines: '7-11',
+          text:
+            'Bindningar fungerar som i mallen: attribut, klasser, stilar och egenskaper. ' +
+            '<code>aria-label</code> ger reglaget ett namn och <code>aria-disabled</code> ' +
+            'berättar att det är avstängt.',
         },
         {
-          lines: '10-11',
+          lines: '12-13',
           text: 'Lyssnare på host-elementet, med <code>$event</code> och tangentfilter.',
         },
         {
-          lines: '12',
+          file: 'menu.ts',
+          lines: '5',
           text:
             '<code>document:</code>, <code>window:</code> och <code>body:</code> lyssnar ' +
-            'globalt. Lyssnaren tas bort när komponenten förstörs.',
+            'globalt, alltså var fokus än är. Därför gör <code>close()</code> ingenting när ' +
+            'menyn redan är stängd. Lyssnaren tas bort när komponenten förstörs.',
         },
       ],
     },

@@ -198,22 +198,28 @@ export class Expander {
           code: `@Component({
   selector: 'app-tab',
   template: \`<ng-content />\`,
-  host: { '[hidden]': '!active()' },
+  host: {
+    role: 'tabpanel',
+    '[attr.aria-label]': 'label()',
+    '[hidden]': '!active()',
+  },
 })
 export class Tab {
   readonly label = input.required<string>();
   readonly active = signal(false);
 }
 
+// Förenklat: en fullständig flikgrupp flyttar också fokus med piltangenterna.
 @Component({
   selector: 'app-tabs',
   template: \`
     <div role="tablist">
       @for (tab of tabs(); track tab) {
-        <button type="button" role="tab" (click)="select(tab)">{{ tab.label() }}</button>
+        <button type="button" role="tab" [attr.aria-selected]="tab.active()"
+                (click)="select(tab)">{{ tab.label() }}</button>
       }
     </div>
-    <input #filter placeholder="Filtrera" />
+    <input #filter placeholder="Filtrera" aria-label="Filtrera" />
     <ng-content />
   \`,
 })
@@ -233,23 +239,29 @@ export class Tabs {
       ],
       notes: [
         {
-          lines: '24',
+          lines: '30',
           text:
             '<code>contentChildren(Tab)</code> ger en signal med alla <code>Tab</code> bland ' +
             'innehållet, i ordning. Bara direkta barn räknas, om du inte anger ' +
             '<code>{ descendants: true }</code>.',
         },
         {
-          lines: '25',
+          lines: '31',
           text:
             'En mallreferens som sträng. Typen anges med ett typargument, och ' +
             '<code>required</code> passar eftersom fältet alltid finns.',
         },
         {
-          lines: '15',
+          lines: '20',
           text:
             '<code>track tab</code> fungerar här: flikarna är komponentinstanser som inte byts ' +
             'ut.',
+        },
+        {
+          lines: '5-7, 21',
+          text:
+            'Grundläggande ARIA: <code>tabpanel</code> med namn på varje flik och ' +
+            '<code>aria-selected</code> på flikknappen som är vald.',
         },
       ],
     },

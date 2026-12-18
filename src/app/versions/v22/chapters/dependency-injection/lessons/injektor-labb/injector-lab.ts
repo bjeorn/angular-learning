@@ -41,7 +41,14 @@ export class InjectorLabState {
   template: `
     <span class="instance">CounterStore #{{ store.id }}</span>
     <span class="count">{{ store.count() }}</span>
-    <button matButton="tonal" type="button" (click)="increment()">+1</button>
+    <button
+      matButton="tonal"
+      type="button"
+      [attr.aria-label]="'+1, ' + name()"
+      (click)="increment()"
+    >
+      +1
+    </button>
     @if (provides()) {
       <code class="providers">providers: [CounterStore]</code>
     }
@@ -73,6 +80,8 @@ export class InjectorLabState {
   `,
 })
 export class CounterCard {
+  /** Kortets namn för skärmläsare, t.ex. "panel A kort 1". */
+  readonly name = input.required<string>();
   readonly provides = input(false);
   protected readonly store = inject(CounterStore);
   private readonly lab = inject(InjectorLabState);
@@ -88,14 +97,21 @@ export class CounterCard {
   selector: 'app-own-counter-card',
   imports: [CounterCard],
   providers: [CounterStore],
-  template: `<app-counter-card [provides]="true" />`,
+  template: `<app-counter-card [name]="name()" [provides]="true" />`,
 })
-export class OwnCounterCard {}
+export class OwnCounterCard {
+  readonly name = input.required<string>();
+}
 
 /** En panel utan egen provider: korten letar vidare uppåt. */
 @Component({
   selector: 'app-plain-panel',
   template: `<ng-content />`,
+  styles: `
+    :host {
+      display: contents;
+    }
+  `,
 })
 export class PlainPanel {}
 
@@ -153,20 +169,20 @@ export class ProvidingPanel {}
             @switch (lab.level()) {
               @case ('app') {
                 <app-plain-panel>
-                  <app-counter-card />
-                  <app-counter-card />
+                  <app-counter-card [name]="'panel ' + panel + ' kort 1'" />
+                  <app-counter-card [name]="'panel ' + panel + ' kort 2'" />
                 </app-plain-panel>
               }
               @case ('panel') {
                 <app-providing-panel>
-                  <app-counter-card />
-                  <app-counter-card />
+                  <app-counter-card [name]="'panel ' + panel + ' kort 1'" />
+                  <app-counter-card [name]="'panel ' + panel + ' kort 2'" />
                 </app-providing-panel>
               }
               @case ('kort') {
                 <app-plain-panel>
-                  <app-own-counter-card />
-                  <app-own-counter-card />
+                  <app-own-counter-card [name]="'panel ' + panel + ' kort 1'" />
+                  <app-own-counter-card [name]="'panel ' + panel + ' kort 2'" />
                 </app-plain-panel>
               }
             }
@@ -175,15 +191,15 @@ export class ProvidingPanel {}
       </div>
     </div>
 
-    @if (lab.goalReached()) {
-      <p class="goal" role="status">
+    <p class="goal" role="status">
+      @if (lab.goalReached()) {
         <mat-icon aria-hidden="true">check_circle</mat-icon>
         <span>
           Korten i samma panel delar instans, men panelerna har var sin. Panelens provider ligger
           närmare korten än laborationens, så den vinner.
         </span>
-      </p>
-    }
+      }
+    </p>
   `,
   styles: `
     .tree {

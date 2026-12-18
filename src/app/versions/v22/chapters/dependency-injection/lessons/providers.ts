@@ -202,7 +202,10 @@ private readonly sources = inject(SEARCH_SOURCES); // [ProductSearch, HelpArticl
         '<strong>I appens konfiguration</strong>, <code>providers</code> i ' +
           '<code>app.config.ts</code>. För sådant som behöver konfigureras eller ha en ' +
           'sidoeffekt vid start, som <code>provideRouter(routes)</code> och ' +
-          '<code>provideHttpClient()</code>. Det som står här finns alltid med i bygget.',
+          '<code>provideHttpClient(withInterceptors([...]))</code>. Det som står här finns ' +
+          'alltid med i bygget. Sedan Angular 21 går <code>HttpClient</code> att injicera utan ' +
+          '<code>provideHttpClient()</code>; funktionen behövs när du vill lägga till ' +
+          'funktioner som interceptorer.',
         '<strong>På en route</strong>, <code>providers</code> i route-objektet. Gäller för ' +
           'routens komponenter, guards och resolvers, och laddas med en lat route.',
         '<strong>På en komponent eller ett direktiv</strong>. Varje instans av komponenten får ' +
@@ -468,12 +471,12 @@ const url = inject(API_URL);`,
         id: 'var',
         type: 'single',
         prompt:
-          'Var lägger du <code>provideHttpClient()</code>, som behöver konfigureras en gång för ' +
-          'hela appen?',
+          'Appen ska ha en interceptor för alla HTTP-anrop. Var lägger du ' +
+          '<code>provideHttpClient(withInterceptors([authInterceptor]))</code>?',
         options: [
           { id: 'a', text: 'I <code>providers</code> i <code>app.config.ts</code>' },
           { id: 'b', text: 'I varje komponent som gör HTTP-anrop' },
-          { id: 'c', text: 'Ingenstans, den finns automatiskt' },
+          { id: 'c', text: 'Ingenstans, interceptorn registreras automatiskt' },
         ],
         correct: ['a'],
         explanation:

@@ -67,4 +67,21 @@ describe('TrackLab', () => {
     expect(column(1).querySelector('.wrong')?.textContent).toContain('Druva');
     expect(done()).toBe(true);
   });
+
+  it('döljer målmeddelandet igen vid Börja om', async () => {
+    const { el, click, writeNote } = await setup();
+    await writeNote(1, 0, 'god');
+    await click('Lägg till först');
+    expect(el.querySelector('.goal')).not.toBeNull();
+
+    await writeNote(1, 0, '');
+    await click('Börja om');
+    expect(el.querySelector('.goal')).toBeNull();
+  });
+
+  it('namnger anteckningsfältet efter frukten', async () => {
+    const { column } = await setup();
+    const input = column(0).querySelector('input')!;
+    expect(input.getAttribute('aria-label')).toBe('Anteckning för Äpple, rad 1');
+  });
 });

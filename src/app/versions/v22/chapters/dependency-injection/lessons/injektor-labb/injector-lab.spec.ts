@@ -24,7 +24,10 @@ describe('InjectorLab', () => {
       await fixture.whenStable();
     };
     const done = () => TestBed.inject(ProgressService).completedExercises().has(EXERCISE);
-    return { ids, counts, choose, increment, done };
+    const status = () => el.querySelector('[role="status"]');
+    const buttonLabels = () =>
+      cards().map((c) => c.querySelector('button')!.getAttribute('aria-label'));
+    return { ids, counts, choose, increment, done, status, buttonLabels };
   }
 
   it('låter alla kort dela laborationens instans', async () => {
@@ -51,5 +54,29 @@ describe('InjectorLab', () => {
     const { ids, choose } = await setup();
     await choose('Varje kort');
     expect(new Set(ids()).size).toBe(4);
+  });
+
+  it('har en statusregion från början som bara får text när målet nås', async () => {
+    const { choose, increment, status } = await setup();
+    expect(status()).not.toBeNull();
+    expect(status()!.textContent!.trim()).toBe('');
+    await choose('Varje panel');
+    await increment(0);
+    expect(status()!.textContent).toContain('Korten i samma panel delar instans');
+  });
+
+  it('ger varje +1-knapp ett namn med panel och kort i alla lägen', async () => {
+    const { choose, buttonLabels } = await setup();
+    const expected = [
+      '+1, panel A kort 1',
+      '+1, panel A kort 2',
+      '+1, panel B kort 1',
+      '+1, panel B kort 2',
+    ];
+    expect(buttonLabels()).toEqual(expected);
+    await choose('Varje panel');
+    expect(buttonLabels()).toEqual(expected);
+    await choose('Varje kort');
+    expect(buttonLabels()).toEqual(expected);
   });
 });
