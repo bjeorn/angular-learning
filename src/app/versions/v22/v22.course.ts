@@ -4,6 +4,7 @@ import { DEPENDENCY_INJECTION } from './chapters/dependency-injection/dependency
 import { FORMS } from './chapters/formular/formular.chapter';
 import { HTTP } from './chapters/http/http.chapter';
 import { COMPONENTS } from './chapters/komponenter/komponenter.chapter';
+import { MATERIAL } from './chapters/material/material.chapter';
 import { MODERN_ANGULAR } from './chapters/modern-angular/modern-angular.chapter';
 import { ROUTING } from './chapters/routing/routing.chapter';
 import { SIGNALS } from './chapters/signals/signals.chapter';
@@ -35,12 +36,7 @@ export const V22: CourseVersion = {
     ROUTING,
     FORMS,
     HTTP,
-    upcoming(
-      'material',
-      'Angular Material (M3)',
-      'palette',
-      'Komponenter, teman, design tokens och tillgänglighet.',
-    ),
+    MATERIAL,
     upcoming(
       'testning',
       'Testning',
