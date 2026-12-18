@@ -1,5 +1,4 @@
 import { CourseVersion } from '../../core/models/course.model';
-import { Chapter } from '../../core/models/lesson.model';
 import { DEPENDENCY_INJECTION } from './chapters/dependency-injection/dependency-injection.chapter';
 import { FORMS } from './chapters/formular/formular.chapter';
 import { HTTP } from './chapters/http/http.chapter';
@@ -8,12 +7,8 @@ import { MATERIAL } from './chapters/material/material.chapter';
 import { MODERN_ANGULAR } from './chapters/modern-angular/modern-angular.chapter';
 import { ROUTING } from './chapters/routing/routing.chapter';
 import { SIGNALS } from './chapters/signals/signals.chapter';
+import { TESTING } from './chapters/testning/testning.chapter';
 import { TEMPLATES } from './chapters/templates/templates.chapter';
-
-/** Placeholder för kapitel som ännu inte har några lektioner. */
-function upcoming(id: string, title: string, icon: string, summary: string): Chapter {
-  return { id, title, icon, summary, lessons: [] };
-}
 
 /**
  * Kursen för Angular 22: alla kapitel i den ordning de visas. Lägg till ett kapitel genom att
@@ -37,11 +32,6 @@ export const V22: CourseVersion = {
     FORMS,
     HTTP,
     MATERIAL,
-    upcoming(
-      'testning',
-      'Testning',
-      'science',
-      'Enhetstester med Vitest, TestBed och komponenttester.',
-    ),
+    TESTING,
   ],
 };
