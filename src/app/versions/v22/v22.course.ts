@@ -1,5 +1,6 @@
 import { CourseVersion } from '../../core/models/course.model';
 import { Chapter } from '../../core/models/lesson.model';
+import { DEPENDENCY_INJECTION } from './chapters/dependency-injection/dependency-injection.chapter';
 import { COMPONENTS } from './chapters/komponenter/komponenter.chapter';
 import { MODERN_ANGULAR } from './chapters/modern-angular/modern-angular.chapter';
 import { SIGNALS } from './chapters/signals/signals.chapter';
@@ -27,12 +28,7 @@ export const V22: CourseVersion = {
     SIGNALS,
     TEMPLATES,
     COMPONENTS,
-    upcoming(
-      'dependency-injection',
-      'Dependency injection',
-      'account_tree',
-      'inject(), providers, injektorhierarkin och InjectionToken.',
-    ),
+    DEPENDENCY_INJECTION,
     upcoming(
       'routing',
       'Routing',
