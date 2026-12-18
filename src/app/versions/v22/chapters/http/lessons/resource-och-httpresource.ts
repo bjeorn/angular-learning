@@ -56,6 +56,7 @@ export default class ProduktSida {
   );
 
   protected readonly snitt = computed(() => {
+    if (!this.recensioner.hasValue()) return null;
     const lista = this.recensioner.value();
     return lista.length ? lista.reduce((s, r) => s + r.betyg, 0) / lista.length : null;
   });
@@ -97,8 +98,11 @@ export default class ProduktSida {
             '<code>defaultValue</code> är värdet aldrig <code>undefined</code>.',
         },
         {
-          lines: '17-20',
-          text: 'Allt som räknas fram ur en resurs är vanliga <code>computed</code>.',
+          lines: '17-21',
+          text:
+            'Allt som räknas fram ur en resurs är vanliga <code>computed</code>. Kontrollera ' +
+            '<code>hasValue()</code> även här: <code>value()</code> kastar om hämtningen ' +
+            'misslyckats, också med <code>defaultValue</code>.',
         },
         {
           file: 'produkt.html',
@@ -119,13 +123,14 @@ export default class ProduktSida {
       title: 'Status',
       paragraphs: [
         '<code>status()</code> är en av sex: <code>idle</code> (inga parametrar), ' +
-          '<code>loading</code> (nya parametrar, inget värde), <code>reloading</code> ' +
+          '<code>loading</code> (nya parametrar), <code>reloading</code> ' +
           '(<code>reload()</code>, förra värdet finns kvar), <code>resolved</code>, ' +
           '<code>error</code> och <code>local</code> (värdet har satts med <code>set()</code> ' +
           'eller <code>update()</code>).',
         'Oftast räcker <code>hasValue()</code>, <code>isLoading()</code> och ' +
-          '<code>error()</code>. Observera att <code>loading</code> tömmer värdet medan ' +
-          '<code>reloading</code> behåller det.',
+          '<code>error()</code>. Observera att <code>loading</code> tömmer värdet, eller ' +
+          'visar <code>defaultValue</code> om du har satt ett, medan <code>reloading</code> ' +
+          'behåller det förra värdet.',
       ],
     },
     {
@@ -382,13 +387,13 @@ protected readonly leverantor = resource({
         ],
         correct: ['a'],
         explanation:
-          '<code>reload()</code> behåller värdet medan nya parametrar ger <code>loading</code> ' +
-          'utan värde.',
+          '<code>reload()</code> behåller värdet medan nya parametrar ger <code>loading</code>, ' +
+          'där bara <code>defaultValue</code> finns kvar.',
       },
       {
         id: 'rx',
         type: 'single',
-        prompt: 'Du har en tjänst som returnerar Observables. Vilken passar?',
+        prompt: 'Du har en tjänst som returnerar Observables. Vilken passar bäst?',
         options: [
           { id: 'a', text: '<code>rxResource()</code> med <code>stream</code>' },
           { id: 'b', text: '<code>resource()</code> med <code>firstValueFrom</code> i loadern' },
