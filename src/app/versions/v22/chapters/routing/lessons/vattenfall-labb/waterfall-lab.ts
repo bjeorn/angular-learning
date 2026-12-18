@@ -64,7 +64,7 @@ const SCALE_MS = LEVELS.reduce((sum, l) => sum + l.ms, 0);
 
 /**
  * Laboration: välj mellan resolvers och route-resources och markera nivåer som `nonBlocking`.
- * Övningen är klar när sidan visas inom {@link GOAL_MS} ms.
+ * Övningen är klar när sidan visas inom {@link GOAL_MS} ms med så få `nonBlocking` som möjligt.
  */
 @Component({
   selector: 'app-waterfall-lab',
@@ -95,6 +95,7 @@ const SCALE_MS = LEVELS.reduce((sum, l) => sum + l.ms, 0);
             <strong>{{ row.level.name }}</strong>
             <code>{{ row.level.path }}</code>
             <mat-checkbox
+              [aria-label]="'nonBlocking för ' + row.level.name"
               [disabled]="strategy() === 'resolve'"
               [checked]="isNonBlocking(row.level.name)"
               (change)="toggleNonBlocking(row.level.name, $event.checked)"
@@ -135,13 +136,21 @@ const SCALE_MS = LEVELS.reduce((sum, l) => sum + l.ms, 0);
       }
     </p>
 
+    @if (needless().length > 0 && result().activation <= goal) {
+      <p class="hint">
+        Sidan visas inom {{ goal }} ms, men det räcker med färre <code>nonBlocking</code>. Avmarkera
+        {{ needless().join(' och ') }}: de nivåerna är klara inom {{ goal }} ms ändå, och
+        blockerande data slipper laddningsindikatorer.
+      </p>
+    }
+
     @if (goalReached()) {
       <p class="goal" role="status">
         <mat-icon aria-hidden="true">check_circle</mat-icon>
         <span>
           Sidan visas inom {{ goal }} ms. Route-resources hämtar parallellt, och med
-          <code>nonBlocking</code> väntar routen inte på den långsamma nivån. Komponenten får då en
-          <code>Resource</code> och visar själv att den laddar.
+          <code>nonBlocking</code> på bara den långsamma nivån väntar routen inte på den.
+          Komponenten får då en <code>Resource</code> och visar själv att den laddar.
         </span>
       </p>
     }
@@ -236,6 +245,9 @@ const SCALE_MS = LEVELS.reduce((sum, l) => sum + l.ms, 0);
     .status {
       margin: 12px 0 0;
     }
+    .hint {
+      margin: 8px 0 0;
+    }
     .goal {
       display: flex;
       align-items: flex-start;
@@ -259,7 +271,16 @@ export class WaterfallLab {
 
   protected readonly result = computed(() => timeline(this.strategy(), this.nonBlocking()));
   protected readonly anyNonBlocking = computed(() => this.result().levels.some((l) => !l.blocking));
-  protected readonly goalReached = computed(() => this.result().activation <= GOAL_MS);
+  /** Nivåer markerade som `nonBlocking` fast de är klara inom målet ändå. */
+  protected readonly needless = computed(() =>
+    this.result()
+      .levels.filter((l) => !l.blocking && l.level.ms <= GOAL_MS)
+      .map((l) => l.level.name),
+  );
+  /** Målet kräver minsta möjliga uppsättning `nonBlocking`, inte bara att tiden räcker. */
+  protected readonly goalReached = computed(
+    () => this.result().activation <= GOAL_MS && this.needless().length === 0,
+  );
 
   protected percent(ms: number): number {
     return (ms / SCALE_MS) * 100;

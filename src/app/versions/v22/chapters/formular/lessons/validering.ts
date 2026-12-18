@@ -263,7 +263,9 @@ protected readonly bokning = form(this.modell, (s) => {
       description:
         '<code>validateHttp()</code> skickar en förfrågan och gör om svaret till ett fel eller ' +
         '<code>null</code>. Medan den väntar är <code>pending()</code> sant. Den bygger på ' +
-        '<code>HttpClient</code>, som måste finnas i appen.',
+        '<code>HttpClient</code>, som fungerar utan extra konfiguration. ' +
+        '<code>provideHttpClient()</code> behövs bara för att ändra inställningar, till exempel ' +
+        'interceptorer.',
       files: [
         {
           name: 'anvandarnamn.ts',
@@ -305,8 +307,9 @@ protected readonly bokning = form(this.modell, (s) => {
         {
           lines: '6',
           text:
-            'Returnerar <code>request</code> <code>undefined</code> hoppas valideringen över, ' +
-            'till exempel för ett namn du redan vet är ledigt.',
+            'Här returnerar <code>request</code> alltid en URL. Den kan också returnera ' +
+            '<code>undefined</code>, och då hoppas valideringen över, till exempel för ett namn ' +
+            'du redan vet är ledigt.',
         },
         {
           lines: '9',
@@ -351,8 +354,10 @@ protected readonly bokning = form(this.modell, (s) => {
       kind: 'code',
       title: 'Kontrollera bara det ena fältet',
       description:
-        'En jämförelse i en vanlig funktion, utanför schemat, körs inte om när det andra fältet ' +
-        'ändras. Lägg den i schemat och läs det andra fältet med <code>valueOf</code>.',
+        'En jämförelse utanför schemat blir aldrig ett fel på fältet. Den syns inte i ' +
+        '<code>invalid()</code> eller <code>errors()</code> och stoppar inte ' +
+        '<code>submit()</code>. Lägg den i schemat och läs det andra fältet med ' +
+        '<code>valueOf</code>.',
       files: [
         {
           name: 'fel.ts',
@@ -404,7 +409,7 @@ protected readonly bokning = form(this.modell, (s) => {
       'Ge asynkrona regler <code>debounce</code> och visa <code>pending()</code>.',
     ],
     dont: [
-      'Kontrollera fält utanför schemat, där reglerna inte körs om.',
+      'Kontrollera fält utanför schemat, där resultatet aldrig blir ett fel på fältet.',
       'Lita på webbläsarens validering eller <code>:invalid</code>.',
       'Använda <code>!valid()</code> för att visa fel. Det slår till medan en regel väntar.',
       'Bygga URL:er för validering utan <code>encodeURIComponent</code>.',

@@ -29,11 +29,14 @@ export const lesson: Lesson = {
           name: 'product-page.ts',
           language: 'typescript',
           code: `import { Component, input } from '@angular/core';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { Product } from './product';
 import { ProductReviews } from './product-reviews';
+import { ProductSummary } from './product-summary';
 
 @Component({
   selector: 'app-product-page',
-  imports: [ProductReviews],
+  imports: [ProductSummary, ProductReviews, MatProgressSpinner],
   template: \`
     <app-product-summary [product]="product()" />
 
@@ -55,7 +58,7 @@ export class ProductPage {
       ],
       notes: [
         {
-          lines: '2, 6',
+          lines: '4, 9',
           text:
             '<code>ProductReviews</code> importeras som vanligt. Eftersom den bara används inuti ' +
             '<code>@defer</code> gör kompilatorn om importen till en dynamisk ' +
@@ -63,27 +66,27 @@ export class ProductPage {
             'egen fil.',
         },
         {
-          lines: '10',
+          lines: '13',
           text:
             'Huvudtriggern är <code>on viewport</code>. <code>prefetch on idle</code> hämtar ' +
             'filen tidigare, men visar inget förrän huvudtriggern slår till.',
         },
         {
-          lines: '12-13',
+          lines: '15-16',
           text:
             '<code>@placeholder</code> visas innan blocket triggas. <code>minimum</code> hindrar ' +
             'att den blinkar förbi. Med <code>on viewport</code> är det platshållaren som ' +
             'observeras, så den måste ha exakt ett rotelement.',
         },
         {
-          lines: '14-15',
+          lines: '17-18',
           text:
             '<code>@loading</code> visas medan filen hämtas. <code>after 100ms</code> visar den ' +
             'bara om det tar mer än 100 ms, och <code>minimum</code> låter den stå kvar minst så ' +
             'länge.',
         },
         {
-          lines: '16-17',
+          lines: '19-20',
           text: '<code>@error</code> visas om hämtningen misslyckas, till exempel utan nätverk.',
         },
       ],
@@ -126,7 +129,7 @@ export class ProductPage {
 
 <!-- Vid klick eller tangent, och vid hovring eller fokus -->
 @defer (on interaction) { <app-editor /> } @placeholder { <button>Redigera</button> }
-@defer (on hover; on interaction) { <app-preview /> } @placeholder { <span>Förhandsvisa</span> }
+@defer (on hover; on interaction) { <app-preview /> } @placeholder { <button type="button">Förhandsvisa</button> }
 
 <!-- Direkt efter första renderingen, och efter en fast tid -->
 @defer (on immediate) { <app-chat-widget /> }

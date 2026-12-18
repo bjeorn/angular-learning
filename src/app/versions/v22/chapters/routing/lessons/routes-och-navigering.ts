@@ -123,8 +123,9 @@ export default class NyProdukt {}`,
       tone: 'tip',
       title: 'Sidtitlar',
       text:
-        '<code>title</code> på en route sätter dokumentets titel när routen aktiveras. Det är ' +
-        'det första en skärmläsare läser upp efter en navigering, så ge varje sida en titel.',
+        '<code>title</code> på en route sätter dokumentets titel när routen aktiveras. Titeln ' +
+        'syns i fliken och historiken, och många skärmläsare läser upp den när den ändras, så ' +
+        'ge varje sida en titel.',
     },
     {
       kind: 'explanation',
@@ -230,7 +231,7 @@ export default class NyProdukt {}`,
   }
 
   sok(text: string): void {
-    this.router.navigateByUrl(\`/produkter?q=\${encodeURIComponent(text)}\`);
+    this.router.navigate(['/produkter'], { queryParams: { q: text } });
   }
 }`,
         },
@@ -259,8 +260,9 @@ export default class NyProdukt {}`,
         {
           lines: '18',
           text:
-            '<code>navigateByUrl</code> tar en färdig URL som sträng, med frågeparametrar och ' +
-            'allt. Den är alltid absolut.',
+            'Frågeparametrar skickas med <code>queryParams</code> i stället för att byggas in ' +
+            'i en sträng. Routern kodar värdet, så sökord med mellanslag eller <code>&amp;</code> ' +
+            'blir rätt.',
         },
       ],
     },

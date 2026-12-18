@@ -82,6 +82,26 @@ describe('SignupLab', () => {
     expect(done()).toBe(true);
   });
 
+  it('kopplar felet till fältet bara när det visas', async () => {
+    const { el, type } = await setup();
+    const namn = () =>
+      Array.from(el.querySelectorAll('label'))
+        .find((l) => l.textContent?.includes('Namn'))!
+        .querySelector('input')!;
+    expect(namn().hasAttribute('aria-describedby')).toBe(false);
+    expect(namn().getAttribute('aria-invalid')).toBe('false');
+
+    await type('Namn', '');
+    expect(namn().getAttribute('aria-describedby')).toBe('fel-namn');
+    expect(namn().getAttribute('aria-invalid')).toBe('true');
+    expect(el.querySelector('#fel-namn')?.textContent).toContain('Ange ditt namn');
+    expect(el.querySelector('#fel-namn')?.closest('[aria-live]')).not.toBeNull();
+
+    await type('Namn', 'Ada');
+    expect(namn().hasAttribute('aria-describedby')).toBe(false);
+    expect(el.querySelector('#fel-namn')).toBeNull();
+  });
+
   it('blir inte klar som privatperson', async () => {
     const { el, type, submit, done } = await setup();
     await fillPerson(type);

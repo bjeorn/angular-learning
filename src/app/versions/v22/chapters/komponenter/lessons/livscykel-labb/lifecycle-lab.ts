@@ -26,12 +26,13 @@ export interface HookEntry {
 @Injectable()
 export class HookLog {
   readonly entries = signal<readonly HookEntry[]>([]);
-  /** Anropas efter varje ny post. */
-  onAdd?: () => void;
+  /** Anropas med varje ny post. */
+  onAdd?: (entry: HookEntry) => void;
 
   add(hook: string, detail?: string): void {
-    this.entries.update((list) => [...list, { hook, detail }]);
-    this.onAdd?.();
+    const entry: HookEntry = { hook, detail };
+    this.entries.update((list) => [...list, entry]);
+    this.onAdd?.(entry);
   }
 
   clear(): void {
@@ -108,7 +109,7 @@ const TITLES = ['Äpple', 'Banan', 'Citron', 'Druva'];
   providers: [HookLog],
   template: `
     <div class="actions">
-      <button matButton="tonal" type="button" (click)="visible.set(!visible())">
+      <button matButton="tonal" type="button" (click)="toggleChild()">
         {{ visible() ? 'Ta bort barnet' : 'Visa barnet' }}
       </button>
       <button matButton="tonal" type="button" [disabled]="!visible()" (click)="nextTitle()">
@@ -188,18 +189,25 @@ export class LifecycleLab {
   private readonly titleIndex = signal(0);
   protected readonly title = computed(() => TITLES[this.titleIndex() % TITLES.length]);
 
-  protected readonly goalReached = computed(() => {
-    const entries = this.log.entries();
-    const changed = entries.some((e) => e.hook === 'ngOnChanges' && e.detail?.includes('→'));
-    return changed && entries.some((e) => e.hook === 'ngOnDestroy');
-  });
+  // Målets delsteg sparas i egna flaggor, så att det inte försvinner när loggen rensas.
+  private readonly sawChange = signal(false);
+  private readonly sawDestroy = signal(false);
+  protected readonly goalReached = computed(() => this.sawChange() && this.sawDestroy());
 
   constructor() {
     // Loggen skrivs från barnet, så målet kontrolleras när en post läggs till.
-    this.log.onAdd = () => {
+    this.log.onAdd = (entry) => {
+      if (entry.hook === 'ngOnChanges' && entry.detail?.includes('→')) this.sawChange.set(true);
+      if (entry.hook === 'ngOnDestroy') this.sawDestroy.set(true);
       const id = this.exerciseId();
       if (id && this.goalReached()) this.progress.completeExercise(id);
     };
+  }
+
+  /** Ett nytt barn börjar alltid på första titeln, så att "Äpple → Banan" stämmer varje gång. */
+  protected toggleChild(): void {
+    if (!this.visible()) this.titleIndex.set(0);
+    this.visible.update((v) => !v);
   }
 
   protected nextTitle(): void {

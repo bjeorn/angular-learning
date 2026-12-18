@@ -25,8 +25,9 @@ export const lesson: Lesson = {
         '<strong>Environment-injektorer</strong> hör till appen och routes. Rot-injektorn ' +
           'skapas av <code>bootstrapApplication</code> och innehåller allt med ' +
           "<code>@Service()</code>, <code>providedIn: 'root'</code> och appens " +
-          '<code>providers</code>. Lata routes med egna <code>providers</code> får en egen ' +
-          'environment-injektor under roten. Ovanför roten finns plattformsinjektorn och sist ' +
+          '<code>providers</code>. Varje route med egna <code>providers</code>, lat eller inte, får ' +
+          'en egen environment-injektor under föräldrarouten, och det gör även en ' +
+          '<code>loadChildren</code> som laddar en NgModule. Ovanför roten finns plattformsinjektorn och sist ' +
           '<code>NullInjector</code>, som alltid kastar ett fel.',
         '<strong>Element-injektorer</strong> följer mallarna. Varje element kan ha en, men den ' +
           'är tom tills en komponent eller ett direktiv på elementet har ' +
@@ -307,11 +308,17 @@ export class MenuComponent {
       ],
       solution: [
         {
-          name: 'losning.txt',
-          language: 'bash',
-          code: `# Välj "Varje panel" och klicka +1 på ett kort.
-# Panelen har providers: [CounterStore]. Korten projiceras in men är barn till panelens element,
-# så de hittar panelens instans före laborationens.`,
+          name: 'losning.ts',
+          language: 'typescript',
+          code: `// Välj "Varje panel" och klicka +1 på ett kort.
+// Panelen har providers: [CounterStore]. Korten projiceras in men är barn till panelens element,
+// så de hittar panelens instans före laborationens.
+@Component({
+  selector: 'app-providing-panel',
+  providers: [CounterStore],
+  template: \`<ng-content />\`,
+})
+export class ProvidingPanel {}`,
         },
       ],
     },
@@ -337,8 +344,9 @@ export class MenuComponent {
         id: 'per-instans',
         type: 'single',
         prompt:
-          'Tre <code>&lt;app-editor&gt;</code> visas samtidigt, och <code>Editor</code> har ' +
-          '<code>providers: [Draft]</code>. Hur många <code>Draft</code> finns?',
+          'Tre <code>&lt;app-editor&gt;</code> visas samtidigt. <code>Editor</code> har ' +
+          '<code>providers: [Draft]</code> och varje redigerare injicerar <code>Draft</code>. ' +
+          'Hur många <code>Draft</code> finns?',
         options: [
           { id: 'a', text: 'Tre, en per redigerare' },
           { id: 'b', text: 'En, som delas' },

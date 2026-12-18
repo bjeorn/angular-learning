@@ -32,13 +32,18 @@ import { DeferredCard } from './deferred-card';
         @defer (on hover) {
           <app-deferred-card trigger="hover" />
         } @placeholder {
-          <div class="placeholder">Håll muspekaren här</div>
+          <div class="placeholder" tabindex="0">Håll muspekaren här eller tabba hit</div>
         }
       </section>
 
       <section>
         <h4><code>&#64;defer (on viewport)</code></h4>
-        <div class="scroller" tabindex="0" aria-label="Scrolla ned för att ladda blocket">
+        <div
+          class="scroller"
+          tabindex="0"
+          role="region"
+          aria-label="Scrolla ned för att ladda blocket"
+        >
           <p>Scrolla ned i rutan.</p>
           <div class="spacer" aria-hidden="true">↓</div>
           @defer (on viewport) {

@@ -28,8 +28,12 @@ export const lesson: Lesson = {
           'längre ner i dess mall.',
         'Finns samma namn på flera ställen vinner det första i den här ordningen: ' +
           'route-resources, <code>data</code> och resolvers, parametrar i vägen, sist ' +
-          'frågeparametrar. En input som inte matchar något får <code>undefined</code>, så att ' +
-          'inget gammalt värde ligger kvar från förra URL:en.',
+          'frågeparametrar. Med standardinställningen får en input som inte matchar något ' +
+          '<code>undefined</code>, så att inget gammalt värde ligger kvar från förra URL:en.',
+        "Angular 22 lade till inställningen <code>withComponentInputBinding({ unmatchedInputBehavior: 'undefinedIfStale' })</code>. " +
+          'Då sätter routern bara <code>undefined</code> på en input som tidigare har fått ett ' +
+          'värde från routern medan komponenten visats. En input som routern aldrig har satt ' +
+          "behåller sitt standardvärde. Standardvärdet för inställningen är <code>'alwaysUndefined'</code>.",
       ],
     },
     {
@@ -172,7 +176,8 @@ export default class Produktlista {
           lines: '7',
           text:
             'Inputens värde är <code>number</code>. Standardvärdet gäller bara tills routern ' +
-            'sätter något, och routern sätter alltid något, därför behövs transformen.',
+            'sätter något, och med standardinställningen sätter routern alltid något, därför ' +
+            'behövs transformen.',
         },
         {
           lines: '13',
@@ -187,7 +192,8 @@ export default class Produktlista {
       title: 'Förälderns parametrar i barnet',
       description:
         'Sedan Angular 22 ärver ett barn alla parametrar och all data från sina föräldrar. ' +
-        'Tidigare gällde det bara föräldrar med tom path.',
+        'Tidigare ärvde barnet bara om det självt hade tom path, eller om föräldern saknade ' +
+        'komponent (ingen <code>component</code> eller <code>loadComponent</code>).',
       files: [
         {
           name: 'projekt.routes.ts',
@@ -320,8 +326,8 @@ export default class Produkt {
       kind: 'code',
       title: 'Lita på standardvärdet',
       description:
-        'Routern sätter <code>undefined</code> när en frågeparameter saknas. Standardvärdet i ' +
-        '<code>input()</code> skrivs då över, och typen ljuger.',
+        'Med standardinställningen sätter routern <code>undefined</code> när en frågeparameter ' +
+        'saknas. Standardvärdet i <code>input()</code> skrivs då över, och typen ljuger.',
       files: [
         {
           name: 'fel.ts',
@@ -351,7 +357,8 @@ export default class Produkt {
     dont: [
       'Läsa <code>snapshot</code> i konstruktorn för värden som kan ändras.',
       'Prenumerera på <code>ActivatedRoute</code> i den routade komponenten när en input räcker.',
-      'Lita på standardvärdet i <code>input()</code> för frågeparametrar.',
+      'Lita på standardvärdet i <code>input()</code> för frågeparametrar med ' +
+        'standardinställningen för input-bindningen.',
       'Lägga tillstånd som ska kunna delas eller bokmärkas någon annanstans än i URL:en.',
     ],
   },
@@ -393,7 +400,7 @@ export default class Produkt {
         type: 'single',
         prompt:
           "Komponenten har <code>sortering = input('namn')</code> och URL:en saknar " +
-          '<code>?sortering</code>. Vad är värdet?',
+          '<code>?sortering</code>. Vad är värdet med standardinställningen?',
         options: [
           { id: 'a', text: '<code>undefined</code>' },
           { id: 'b', text: "<code>'namn'</code>" },
@@ -401,8 +408,8 @@ export default class Produkt {
         ],
         correct: ['a'],
         explanation:
-          'Routern sätter <code>undefined</code> på inputs som inte matchar något, så att inget ' +
-          'gammalt värde ligger kvar.',
+          'Med standardinställningen sätter routern <code>undefined</code> på inputs som inte ' +
+          'matchar något, så att inget gammalt värde ligger kvar.',
       },
       {
         id: 'arv',
@@ -413,13 +420,17 @@ export default class Produkt {
           '<code>projektId</code> som input i Angular 22?',
         options: [
           { id: 'a', text: 'Ja, barn ärver förälderns parametrar som standard' },
-          { id: 'b', text: 'Nej, bara om föräldern har tom path' },
+          {
+            id: 'b',
+            text: 'Nej, barnet ärver bara om det självt har tom path eller föräldern saknar komponent',
+          },
           { id: 'c', text: "Bara med <code>paramsInheritanceStrategy: 'emptyOnly'</code>" },
         ],
         correct: ['a'],
         explanation:
           "Standardvärdet ändrades till <code>'always'</code> i Angular 22. " +
-          "<code>'emptyOnly'</code> är det gamla beteendet.",
+          "<code>'emptyOnly'</code> är det gamla beteendet, där barnet bara ärvde om det självt " +
+          'hade tom path eller om föräldern saknade komponent.',
       },
       {
         id: 'djupare',
@@ -442,8 +453,8 @@ export default class Produkt {
     '<code>withComponentInputBinding()</code> binder parametrar, frågeparametrar, data och ' +
       'resources till inputs med samma namn.',
     'Ordningen vid krock: resources, data och resolvers, vägens parametrar, frågeparametrar.',
-    'En input utan matchning får <code>undefined</code>. Hantera det med typen eller en ' +
-      '<code>transform</code>.',
+    'En input utan matchning får <code>undefined</code> med standardinställningen. Hantera det ' +
+      'med typen eller en <code>transform</code>.',
     'En route som matchar igen återanvänder komponenten. Räkna fram allt ur inputs med signaler.',
     'I Angular 22 ärver barn förälderns parametrar som standard.',
   ],

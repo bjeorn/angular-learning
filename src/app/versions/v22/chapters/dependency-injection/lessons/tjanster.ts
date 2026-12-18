@@ -150,8 +150,9 @@ export class Wizard {}`,
           file: 'analytics.ts',
           lines: '5-7',
           text:
-            'Factoryn väljer klass utifrån en token. Den ersätter <code>useClass</code> och ' +
-            '<code>useFactory</code> från <code>@Injectable</code>.',
+            'Factoryn väljer klass utifrån en token. Den ersätter <code>useClass</code>, ' +
+            '<code>useValue</code>, <code>useExisting</code> och <code>useFactory</code> från ' +
+            '<code>@Injectable</code>.',
         },
         {
           file: 'wizard-state.ts',
@@ -180,8 +181,11 @@ export class Wizard {}`,
           'eller efter en <code>await</code> finns ingen injection context. Där ger ' +
           '<code>inject()</code> felet <code>NG0203</code>. Hämta beroendet i ett fält i stället, ' +
           'eller spara en <code>Injector</code> och använd <code>runInInjectionContext()</code>.',
-        'Samma regel gäller allt som bygger på <code>inject()</code>, som <code>effect()</code>, ' +
-          '<code>afterNextRender()</code> och <code>takeUntilDestroyed()</code> utan argument.',
+        'Samma regel gäller funktioner som bygger på <code>inject()</code>. ' +
+          '<code>effect()</code> och <code>afterNextRender()</code> behöver en injection context ' +
+          'om du inte skickar med <code>{ injector }</code> i options, och ' +
+          '<code>takeUntilDestroyed()</code> behöver det om du inte skickar en ' +
+          '<code>DestroyRef</code>.',
       ],
     },
     {
@@ -251,6 +255,7 @@ export class Report {
     () => import('./excel-exporter').then((m) => m.ExcelExporter),
     { prefetch: onIdle },
   );
+  readonly rows = input.required<string[][]>();
 
   protected async export(): Promise<void> {
     const exporter = await this.exporter();
@@ -263,18 +268,20 @@ export class Report {
         {
           lines: '6-9',
           text:
-            '<code>injectAsync</code> anropas i ett fält och returnerar en funktion. Själva ' +
-            'importen görs när funktionen anropas.',
+            '<code>injectAsync</code> anropas i ett fält och returnerar en funktion. Utan ' +
+            '<code>prefetch</code> görs importen första gången funktionen anropas.',
         },
         {
           lines: '8',
           text:
-            '<code>prefetch: onIdle</code> hämtar filen när webbläsaren är ledig, så den ofta ' +
-            'finns när användaren klickar.',
+            'Med <code>prefetch: onIdle</code> görs importen redan när webbläsaren är ledig, ' +
+            'så filen ofta finns när användaren klickar.',
         },
         {
-          lines: '12',
-          text: 'Första anropet hämtar filen och skapar tjänsten. Senare anrop får samma instans.',
+          lines: '13',
+          text:
+            'Första anropet väntar på filen, om den inte redan är hämtad, och skapar tjänsten. ' +
+            'Senare anrop får samma instans.',
         },
       ],
     },
@@ -314,8 +321,9 @@ export class Report {
       kind: 'code',
       title: 'Konstruktorinjektion i en @Service',
       description:
-        '<code>@Service</code> stöder bara <code>inject()</code>. En parameter i konstruktorn ' +
-        'blir inte injicerad.',
+        '<code>@Service</code> stöder bara <code>inject()</code>. Har klassen parametrar i ' +
+        'konstruktorn, även ärvda från en basklass, stoppar kompilatorn bygget med felet ' +
+        '<code>NG2028</code>: <em>@Service class cannot use constructor dependency injection</em>.',
       files: [
         {
           name: 'fel.ts',

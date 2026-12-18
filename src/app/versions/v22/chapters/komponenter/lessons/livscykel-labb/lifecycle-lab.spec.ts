@@ -39,4 +39,29 @@ describe('LifecycleLab', () => {
     expect(hooks()).toEqual(['ngOnChanges', 'ngOnDestroy']);
     expect(done()).toBe(true);
   });
+
+  it('börjar om på första titeln och behåller målet när loggen rensas', async () => {
+    const fixture = TestBed.createComponent(LifecycleLab);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const click = async (label: string) => {
+      Array.from(el.querySelectorAll('button'))
+        .find((b) => b.textContent?.includes(label))!
+        .click();
+      await fixture.whenStable();
+    };
+
+    await click('Visa barnet');
+    await click('Ändra input');
+    await click('Ta bort barnet');
+    expect(el.querySelector('.goal')).not.toBeNull();
+
+    await click('Rensa loggen');
+    expect(el.querySelector('.goal')).not.toBeNull();
+
+    await click('Visa barnet');
+    await click('Rensa loggen');
+    await click('Ändra input');
+    expect(el.querySelector('.log .detail')?.textContent).toContain('Äpple → Banan');
+  });
 });

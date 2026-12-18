@@ -17,7 +17,15 @@ describe('ProjectionLab', () => {
     expect(log()).toEqual(['Barn A skapades']);
     expect(el.querySelectorAll('app-probe').length).toBe(0);
 
+    const button = (panel: number) =>
+      el.querySelectorAll('section')[panel].querySelector('button')!;
+    expect(button(0).textContent!.trim()).toBe('Öppna panel A');
+    expect(button(1).textContent!.trim()).toBe('Öppna panel B');
+    expect(button(0).getAttribute('aria-expanded')).toBe('false');
+
     await toggle(0);
+    expect(button(0).getAttribute('aria-expanded')).toBe('true');
+    expect(button(0).textContent!.trim()).toBe('Stäng panel A');
     await toggle(0);
     expect(log()).toEqual(['Barn A skapades']);
 

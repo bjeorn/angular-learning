@@ -43,9 +43,44 @@ describe('RatingLab', () => {
     expect(childValue(1)).toBe('5');
   });
 
-  it('går inte att ändra när readonly är satt', async () => {
-    const { el } = await setup();
-    const buttons = el.querySelectorAll<HTMLButtonElement>('section')[2].querySelectorAll('button');
-    expect(Array.from(buttons).every((b) => b.disabled)).toBe(true);
+  it('går inte att ändra när readonly är satt, men är fortfarande fokuserbar', async () => {
+    const { fixture, el, childValue, clickStar } = await setup();
+    const group = el.querySelectorAll('app-star-rating')[2];
+    const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('button'));
+    expect(group.getAttribute('aria-readonly')).toBe('true');
+    expect(buttons.every((b) => !b.disabled)).toBe(true);
+    expect(buttons.map((b) => b.tabIndex)).toEqual([-1, -1, 0, -1, -1]);
+
+    await clickStar(2, 1);
+    group.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await fixture.whenStable();
+    expect(childValue(2)).toBe('3');
+  });
+
+  it('följer radio-mönstret: ett tabbstopp och piltangenter byter värde', async () => {
+    const { fixture, el, childValue, parent } = await setup();
+    const group = el.querySelectorAll('app-star-rating')[0];
+    const buttons = () => Array.from(group.querySelectorAll<HTMLButtonElement>('button'));
+    expect(group.getAttribute('role')).toBe('radiogroup');
+    expect(group.getAttribute('aria-label')).toBe('Tvåvägsbindning');
+    expect(buttons().map((b) => b.tabIndex)).toEqual([-1, -1, 0, -1, -1]);
+    expect(buttons()[2].getAttribute('aria-checked')).toBe('true');
+
+    const press = async (key: string) => {
+      group.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await fixture.whenStable();
+    };
+    await press('ArrowRight');
+    expect(childValue(0)).toBe('4');
+    expect(parent()).toContain('4');
+    expect(buttons().map((b) => b.tabIndex)).toEqual([-1, -1, -1, 0, -1]);
+    expect(document.activeElement).toBe(buttons()[3]);
+
+    await press('ArrowLeft');
+    await press('ArrowDown');
+    expect(childValue(0)).toBe('2');
+    await press('End');
+    await press('ArrowUp');
+    expect(childValue(0)).toBe('1');
   });
 });

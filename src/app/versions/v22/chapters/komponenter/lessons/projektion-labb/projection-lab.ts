@@ -60,8 +60,13 @@ export class Probe implements OnInit, OnDestroy {
   selector: 'app-content-expander',
   imports: [MatButtonModule],
   template: `
-    <button matButton="outlined" type="button" (click)="open.set(!open())">
-      {{ open() ? 'Stäng' : 'Öppna' }}
+    <button
+      matButton="outlined"
+      type="button"
+      [attr.aria-expanded]="open()"
+      (click)="open.set(!open())"
+    >
+      {{ open() ? 'Stäng' : 'Öppna' }} {{ label() }}
     </button>
     @if (open()) {
       <div class="body"><ng-content /></div>
@@ -74,6 +79,8 @@ export class Probe implements OnInit, OnDestroy {
   `,
 })
 export class ContentExpander {
+  /** Panelens namn, som gör knappens tillgängliga namn unikt. */
+  readonly label = input.required<string>();
   protected readonly open = signal(false);
 }
 
@@ -82,8 +89,13 @@ export class ContentExpander {
   selector: 'app-template-expander',
   imports: [MatButtonModule, NgTemplateOutlet],
   template: `
-    <button matButton="outlined" type="button" (click)="open.set(!open())">
-      {{ open() ? 'Stäng' : 'Öppna' }}
+    <button
+      matButton="outlined"
+      type="button"
+      [attr.aria-expanded]="open()"
+      (click)="open.set(!open())"
+    >
+      {{ open() ? 'Stäng' : 'Öppna' }} {{ label() }}
     </button>
     @if (open()) {
       <div class="body"><ng-container [ngTemplateOutlet]="body()" /></div>
@@ -96,6 +108,8 @@ export class ContentExpander {
   `,
 })
 export class TemplateExpander {
+  /** Panelens namn, som gör knappens tillgängliga namn unikt. */
+  readonly label = input.required<string>();
   protected readonly body = contentChild.required(TemplateRef);
   protected readonly open = signal(false);
 }
@@ -113,13 +127,13 @@ export class TemplateExpander {
     <div class="panels">
       <section>
         <h4><code>&lt;ng-content /&gt;</code> i ett <code>&#64;if</code></h4>
-        <app-content-expander>
+        <app-content-expander label="panel A">
           <app-probe name="Barn A" />
         </app-content-expander>
       </section>
       <section>
         <h4><code>&lt;ng-template&gt;</code> och <code>ngTemplateOutlet</code></h4>
-        <app-template-expander>
+        <app-template-expander label="panel B">
           <ng-template>
             <app-probe name="Barn B" />
           </ng-template>

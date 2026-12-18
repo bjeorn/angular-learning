@@ -69,4 +69,28 @@ describe('WaterfallLab', () => {
     expect(done()).toBe(true);
     expect(el.querySelector('.goal')).not.toBeNull();
   });
+
+  it('kräver minsta uppsättning: alla tre nonBlocking når inte målet', async () => {
+    const { el, status, choose, check, done } = await setup();
+    await choose('resources');
+    await check(0);
+    await check(1);
+    await check(2);
+    expect(status()).toBe('0 ms');
+    expect(done()).toBe(false);
+    expect(el.querySelector('.goal')).toBeNull();
+    expect(el.querySelector('.hint')!.textContent).toContain('Förälder och Barnbarn');
+  });
+
+  it('ger kryssrutorna unika namn', async () => {
+    const { el } = await setup();
+    const labels = Array.from(el.querySelectorAll('mat-checkbox input')).map((i) =>
+      i.getAttribute('aria-label'),
+    );
+    expect(labels).toEqual([
+      'nonBlocking för Förälder',
+      'nonBlocking för Barn',
+      'nonBlocking för Barnbarn',
+    ]);
+  });
 });
