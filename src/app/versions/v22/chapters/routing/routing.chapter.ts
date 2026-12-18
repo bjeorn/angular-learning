@@ -4,12 +4,12 @@ export const ROUTING: Chapter = {
   id: 'routing',
   title: 'Routing',
   icon: 'alt_route',
-  summary: 'Routes, lat laddning, parametrar som inputs, guards, resolvers och route-resources.',
+  summary: 'Routes, lazy loading, parametrar som inputs, guards, resolvers och route-resources.',
   lessons: [
     {
       id: 'routes-och-navigering',
-      title: 'Routes, lat laddning och navigering',
-      summary: 'Hur matchningen går till, lat laddning, nästlade routes och navigering.',
+      title: 'Routes, lazy loading och navigering',
+      summary: 'Hur matchningen går till, lazy loading, nästlade routes och navigering.',
       level: 'grund',
       estimatedMinutes: 20,
       load: () => import('./lessons/routes-och-navigering').then((m) => m.lesson),

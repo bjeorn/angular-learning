@@ -5,8 +5,8 @@ export const lesson: Lesson = {
   id: 'tema-och-tokens',
   title: 'Tema, systemvariabler och tokens',
   intro:
-    'Sedan Material 19 är ett <dfn>tema</dfn> ett enda anrop till <code>mat.theme()</code>, som skriver ' +
-    'ut CSS-variabler för färg, typografi, form och <dfn>täthet</dfn>. Komponenterna läser variablerna, ' +
+    'Sedan Material 19 är ett tema ett enda anrop till <code>mat.theme()</code>, som skriver ' +
+    'ut CSS-variabler för färg, typografi, form och täthet. Komponenterna läser variablerna, ' +
     'och det kan dina egna komponenter också göra. Lektionen visar hur temat byggs, hur ' +
     'ljust och mörkt läge fungerar och hur du ändrar enskilda tokens utan att skriva över ' +
     'Materials CSS.',
@@ -22,8 +22,7 @@ export const lesson: Lesson = {
       title: 'Ett tema är CSS-variabler',
       paragraphs: [
         '<code>mat.theme()</code> tar en karta med <code>color</code>, <code>typography</code> ' +
-          'och <code>density</code>, och skriver ut ' +
-          '<dfn title="systemvariabel">systemvariabler</dfn> som ' +
+          'och <code>density</code>, och skriver ut systemvariabler som ' +
           '<code>--mat-sys-primary</code>, <code>--mat-sys-body-large</code> och ' +
           '<code>--mat-sys-corner-medium</code>. Allt i Material läser dem.',
         'Färgerna skrivs med CSS-funktionen <code>light-dark()</code>. Vilken av de två som ' +
@@ -81,7 +80,7 @@ body {
         {
           lines: '2',
           text:
-            'Egna paletter genereras från en färg med kommandot i terminalen. Utan den kan du ' +
+            'Egna paletter genereras från en färg med schematicen i terminalen. Utan den kan du ' +
             'använda en av de tolv inbyggda, som <code>mat.$violet-palette</code>.',
         },
         {
@@ -120,7 +119,7 @@ body {
       kind: 'explanation',
       title: 'Systemvariabler i egna komponenter',
       paragraphs: [
-        '<dfn title="färgroll">Färgrollerna</dfn> kommer i par: <code>primary</code> och <code>on-primary</code>, ' +
+        'Färgrollerna kommer i par: <code>primary</code> och <code>on-primary</code>, ' +
           '<code>primary-container</code> och <code>on-primary-container</code>, ' +
           '<code>surface-container</code> och <code>on-surface</code>. Paret är valt så att ' +
           'texten har god kontrast mot bakgrunden i båda lägena.',
@@ -442,7 +441,7 @@ body {
         ],
         correct: ['a', 'b'],
         explanation:
-          'Tätheten går från 0 till -5. Enligt temaguiden påverkas inte komponenter i ' +
+          'Tätheten går från 0 till -5. Enligt theming-guiden påverkas inte komponenter i ' +
           'pop-up-sammanhang, som datumväljaren.',
       },
     ],

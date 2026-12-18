@@ -39,19 +39,19 @@ export const CASES: readonly BindingCase[] = [
         name: 'id',
         options: ["'42'", "'9'", 'undefined'],
         correct: "'42'",
-        why: 'Parametrar i vägen går före frågeparametrar.',
+        why: 'Parametrar i vägen går före query-parametrar.',
       },
       {
         name: 'flik',
         options: ["'recensioner'", 'undefined'],
         correct: "'recensioner'",
-        why: 'Frågeparametrar binds också, när inget annat har samma namn.',
+        why: 'Query-parametrar binds också, när inget annat har samma namn.',
       },
       {
         name: 'sidtyp',
         options: ["'produkt'", "'kampanj'", 'undefined'],
         correct: "'produkt'",
-        why: 'Routens data går före både vägens parametrar och frågeparametrar.',
+        why: 'Routens data går före både vägens parametrar och query-parametrar.',
       },
     ],
   },
@@ -102,7 +102,7 @@ withRouterConfig({ paramsInheritanceStrategy: 'emptyOnly' })
   },
   {
     id: 'saknas',
-    title: 'En frågeparameter som saknas',
+    title: 'En query-parameter som saknas',
     config: `withComponentInputBinding()
 
 // I Produktlista
@@ -207,7 +207,7 @@ const QUESTIONS = CASES.flatMap((c) => c.inputs.map((q) => ({ key: `${c.id}.${q.
       @if (done()) {
         <mat-icon aria-hidden="true">check_circle</mat-icon>
         <span>
-          Alla rätt. Data går före vägens parametrar, som går före frågeparametrar. Barn ärver
+          Alla rätt. Data går före vägens parametrar, som går före query-parametrar. Barn ärver
           förälderns parametrar, och en input utan matchning får <code>undefined</code> om du inte
           väljer <code>'undefinedIfStale'</code>.
         </span>

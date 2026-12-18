@@ -5,8 +5,7 @@ export const lesson: Lesson = {
   id: 'kontrollflode',
   title: '@if, @for och @switch',
   intro:
-    '<dfn title="kontrollflöde">Kontrollflödet</dfn> är inbyggt i syntaxen för ' +
-    '<dfn title="mall">mallar</dfn>. <code>*ngIf</code>, <code>*ngFor</code> och ' +
+    'Kontrollflödet är inbyggt i mallsyntaxen. <code>*ngIf</code>, <code>*ngFor</code> och ' +
     '<code>*ngSwitch</code> är markerade som utfasade sedan Angular 20. Blocken ' +
     '<code>@if</code>, <code>@for</code> och <code>@switch</code> behöver ingen import, typas ' +
     'bättre och är snabbare. Lektionen går igenom hur de fungerar, och varför <code>track</code> ' +
@@ -97,9 +96,8 @@ export const lesson: Lesson = {
           'långt eller är en signal som du annars skulle läsa flera gånger. Variabeln gäller i ' +
           '<code>@if</code>-grenen, inte i <code>@else</code>.',
         'Ett <code>@if</code> skapar och förstör sitt innehåll. Blir villkoret falskt försvinner ' +
-          'elementen ur DOM:en och komponenterna i blocket förstörs, med allt sitt ' +
-          '<dfn>tillstånd</dfn>. Vill du bara dölja något kan en klassbindning eller ' +
-          '<code>[hidden]</code> vara bättre.',
+          'elementen ur DOM:en och komponenterna i blocket förstörs, med allt sitt tillstånd. Vill ' +
+          'du bara dölja något kan en klassbindning eller <code>[hidden]</code> vara bättre.',
       ],
     },
     {

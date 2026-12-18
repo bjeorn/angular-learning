@@ -11,7 +11,7 @@ export const MODERN_ANGULAR: Chapter = {
       id: 'komponenter-idag',
       title: 'Komponenter i Angular 22',
       summary:
-        'Standalone, signaler, protected, OnPush som standard och zonlöst läge: samma komponent förr och nu.',
+        'Standalone, signaler, protected, OnPush som standard och zoneless: samma komponent förr och nu.',
       level: 'grund',
       estimatedMinutes: 15,
       load: () => import('./lessons/komponenter-idag').then((m) => m.lesson),

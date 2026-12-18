@@ -5,7 +5,7 @@ export const lesson: Lesson = {
   id: 'effect',
   title: 'effect() och sidoeffekter',
   intro:
-    'Med <code>signal()</code> och <code>computed()</code> beskriver du <dfn>tillstånd</dfn>. Ibland behöver ' +
+    'Med <code>signal()</code> och <code>computed()</code> beskriver du tillstånd. Ibland behöver ' +
     'ett ändrat värde också nå något <em>utanför</em> Angular: en logg, <code>localStorage</code> ' +
     'eller ett diagrambibliotek. Det är vad <strong><code>effect()</code></strong> är till för.',
   objectives: [
@@ -26,8 +26,8 @@ export const lesson: Lesson = {
         'En effect är det sista verktyget du tar till. Allt som kan räknas fram ur andra signaler ska ' +
           'vara en <code>computed</code>. En effect passar för det som ligger utanför Angulars ' +
           'tillstånd: loggning, <code>localStorage</code>, tredjepartsbibliotek.',
-        'En effect behöver en <dfn>injektionskontext</dfn> och skapas därför i konstruktorn eller i en ' +
-          'fältinitierare. Vad en injektionskontext är tas upp i kapitlet om <dfn>beroendeinjektion</dfn>. ' +
+        'En effect behöver en <em>injection context</em> och skapas därför i konstruktorn eller i en ' +
+          'fältinitierare. Vad en injection context är tas upp i kapitlet om dependency injection. ' +
           'Effecten städas upp automatiskt när komponenten förstörs.',
       ],
     },
@@ -72,8 +72,8 @@ export class Cart {
         {
           lines: '16-20',
           text:
-            'Effecten skapas i konstruktorn, där det finns en injektionskontext. Den läser ' +
-            '<code>total</code> och har därmed bara ett <dfn>beroende</dfn>, även om <code>total</code> i sin ' +
+            'Effecten skapas i konstruktorn, där det finns en injection context. Den läser ' +
+            '<code>total</code> och har därmed bara ett beroende, även om <code>total</code> i sin ' +
             'tur beror på flera signaler.',
         },
         {
@@ -87,7 +87,7 @@ export class Cart {
       title: 'När körs en effect?',
       paragraphs: [
         'En effect körs alltid minst en gång. Den körs inte direkt när du skriver till en signal, ' +
-          'utan schemaläggs och körs som en del av <dfn title="ändringsdetektering">ändringsdetekteringen</dfn>. Flera skrivningar i samma klick ger ' +
+          'utan schemaläggs och körs som en del av change detection. Flera skrivningar i samma klick ger ' +
           'därför bara en körning, med de senaste värdena.',
         'När en signal som effecten beror på ändras blir effecten notifierad. Innan den körs ' +
           'kontrollerar Angular om något den faktiskt läste har fått ett nytt värde. Om ' +
@@ -149,7 +149,7 @@ export class Cart {
         'Om ett värde kan räknas fram ur andra signaler ska det vara en <code>computed</code>. ' +
         'Med en effect finns ett ögonblick där värdet är inaktuellt, det kan skrivas över av ' +
         'misstag, och det kan ge <code>ExpressionChangedAfterItHasBeenChecked</code>-fel, loopar ' +
-        'eller onödiga varv av ändringsdetektering. Ska värdet både härledas och kunna sättas för ' +
+        'eller onödiga varv av change detection. Ska värdet både härledas och kunna sättas för ' +
         'hand finns <code>linkedSignal()</code>.',
       files: [
         {
@@ -208,7 +208,7 @@ readonly fullName = computed(() => \`\${this.first()} \${this.last()}\`);`,
         '<code>localStorage</code>, tredjepartsbibliotek',
       'Använd <code>afterRenderEffect()</code> när koden måste läsa eller skriva DOM:en efter ' +
         'att Angular har renderat',
-      'Läs med <code>untracked()</code> när en signal inte ska utlösa en ny körning',
+      'Läs med <code>untracked()</code> när en signal inte ska trigga en ny körning',
       'Läs alla signaler synkront, före första <code>await</code>',
     ],
     dont: [
@@ -303,7 +303,7 @@ count.set(2);`,
         correct: ['a'],
         explanation:
           'Effecten körs inte direkt vid skrivningen utan schemaläggs och körs som en del av ' +
-          'ändringsdetekteringen. Då har båda skrivningarna redan skett.',
+          'change detection. Då har båda skrivningarna redan skett.',
       },
       {
         id: 'hoppar-over',
@@ -371,7 +371,7 @@ count.set(2);`,
   summary: [
     '<code>effect()</code> är till för sidoeffekter utanför Angulars tillstånd, inte för att ' +
       'synka en signal från en annan.',
-    'En effect körs minst en gång, schemaläggs vid ändringar och körs som en del av ändringsdetekteringen, så ' +
+    'En effect körs minst en gång, schemaläggs vid ändringar och körs som en del av change detection, så ' +
       'flera skrivningar ger en körning.',
     'Fick inget av det effecten läste ett nytt värde, körs den inte.',
     '<code>untracked()</code> läser en signal utan att skapa ett beroende. Bara synkrona läsningar ' +

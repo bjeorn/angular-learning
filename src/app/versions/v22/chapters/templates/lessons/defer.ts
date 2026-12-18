@@ -8,13 +8,13 @@ export const lesson: Lesson = {
     'Allt en komponent använder hamnar normalt i samma JavaScript-fil som komponenten. Med ' +
     '<strong><code>@defer</code></strong> lägger du en del av mallen i en egen fil som hämtas ' +
     'först när den behövs: när användaren scrollar dit, klickar eller när webbläsaren är ledig. ' +
-    'Det kallas <dfn>lat laddning</dfn>, och blocket är en <dfn>uppskjuten vy</dfn>. Lektionen ' +
-    'avslutas med <code>@boundary</code>, som är nytt i Angular 22.2: en ' +
-    '<dfn>felgräns</dfn> som fångar fel i en del av mallen.',
+    'Det kallas lazy loading, och blocket är en deferrable view. Lektionen avslutas med ' +
+    '<code>@boundary</code>, som är nytt i Angular 22.2: en error boundary som fångar fel i en ' +
+    'del av mallen.',
   objectives: [
     'Förklara vad som läggs i en egen fil med @defer, och vad som stoppar det',
     'Använda @placeholder, @loading och @error och deras tidsparametrar',
-    'Välja utlösare: idle, viewport, interaction, hover, immediate, timer eller when',
+    'Välja trigger: idle, viewport, interaction, hover, immediate, timer eller when',
     'Förhämta koden med prefetch innan blocket visas',
     'Fånga fel i en del av mallen med @boundary',
   ],
@@ -24,8 +24,7 @@ export const lesson: Lesson = {
       title: 'Ett block med alla delar',
       description:
         'En produktsida där recensionerna är tunga och ligger långt ned. De hämtas först när ' +
-        '<dfn title="platshållare">platshållaren</dfn> syns, och koden förhämtas när webbläsaren ' +
-        'är ledig.',
+        'platshållaren syns, och koden förhämtas när webbläsaren är ledig.',
       files: [
         {
           name: 'product-page.ts',
@@ -70,13 +69,13 @@ export class ProductPage {
         {
           lines: '13',
           text:
-            'Blockets <dfn>utlösare</dfn> är <code>on viewport</code>. <code>prefetch on idle</code> ' +
-            'hämtar filen tidigare, men visar inget förrän utlösaren slår till.',
+            'Huvudtriggern är <code>on viewport</code>. <code>prefetch on idle</code> hämtar ' +
+            'filen tidigare, men visar inget förrän huvudtriggern slår till.',
         },
         {
           lines: '15-16',
           text:
-            '<code>@placeholder</code> visas innan blocket utlöses. <code>minimum</code> hindrar ' +
+            '<code>@placeholder</code> visas innan blocket triggas. <code>minimum</code> hindrar ' +
             'att den blinkar förbi. Med <code>on viewport</code> är det platshållaren som ' +
             'observeras, så den måste ha exakt ett rotelement.',
         },
@@ -103,16 +102,16 @@ export class ProductPage {
           '<code>viewChild</code>-fråga. Annars laddas de direkt, tyst och utan fel.',
         'Innehållet i <code>@placeholder</code>, <code>@loading</code> och <code>@error</code> ' +
           'laddas alltid direkt. Lägg inga tunga komponenter där.',
-        'Utan utlösare används <code>on idle</code>: blocket laddas när webbläsaren är ledig ' +
+        'Utan trigger används <code>on idle</code>: blocket laddas när webbläsaren är ledig ' +
           '(<code>requestIdleCallback</code>). Det passar innehåll som inte behövs direkt men ' +
           'ändå ska komma av sig självt.',
       ],
     },
     {
       kind: 'code',
-      title: 'Utlösare',
+      title: 'Triggers',
       description:
-        'Flera utlösare skiljs åt med <code>;</code> och gäller som <em>eller</em>. Utlösare ' +
+        'Flera triggers skiljs åt med <code>;</code> och gäller som <em>eller</em>. Triggers ' +
         'som <code>viewport</code>, <code>interaction</code> och <code>hover</code> använder ' +
         'platshållaren, eller ett element du pekar ut med en mallreferens.',
       files: [
@@ -168,9 +167,9 @@ export class ProductPage {
       title: '@defer under utveckling',
       text:
         'När <code>ng serve</code> kör med HMR (standard) hämtas alla <code>@defer</code>-block ' +
-        'direkt och utlösarna gäller inte. Starta med <code>ng serve --no-hmr</code> för att se ' +
+        'direkt och triggerna gäller inte. Starta med <code>ng serve --no-hmr</code> för att se ' +
         'det riktiga beteendet. Vid server-side rendering visas bara platshållaren på servern; ' +
-        'utlösarna startar i webbläsaren.',
+        'triggerna startar i webbläsaren.',
     },
     {
       kind: 'explanation',
@@ -178,7 +177,7 @@ export class ProductPage {
       paragraphs: [
         '<code>@boundary</code> kom i Angular 22.2 och är i <em>developer preview</em>. Om en ' +
           'komponent eller ett direktiv i blocket kastar ett fel när det skapas eller under ' +
-          'ändringsdetektering, visas blockets <code>@error</code> i stället för att felet tar ned ' +
+          'change detection, visas blockets <code>@error</code> i stället för att felet tar ned ' +
           'hela sidan.',
         'I <code>@error</code> finns <code>$error</code> med felet och <code>$reset()</code> som ' +
           'försöker rendera innehållet igen. Flera <code>@error</code> med <code>when</code> ' +
@@ -316,15 +315,15 @@ export class ProductPage {
       title: 'Skjuta upp det som syns direkt',
       text:
         'Innehåll som syns när sidan öppnas ska inte ligga i <code>@defer</code>. Det hoppar in ' +
-        'efteråt, flyttar annat innehåll (ett <dfn>layoutskifte</dfn>, mätt som CLS) och gör ' +
-        'sidan långsammare att bli klar. Nästlade <code>@defer</code> ska ha olika utlösare, annars hämtas de i en kedja ' +
+        'efteråt, flyttar annat innehåll (layout shift, CLS) och gör sidan långsammare att bli ' +
+        'klar. Nästlade <code>@defer</code> ska ha olika triggers, annars hämtas de i en kedja ' +
         'efter varandra.',
     },
   ],
   bestPractice: {
     do: [
       'Skjut upp tunga delar som inte syns direkt: kommentarer, diagram, editorer, kartor',
-      'Kombinera en utlösare med <code>prefetch</code> så att koden finns när användaren kommer dit',
+      'Kombinera en trigger med <code>prefetch</code> så att koden finns när användaren kommer dit',
       'Ge platshållaren ungefär samma storlek som innehållet, så att sidan inte hoppar',
       'Använd <code>minimum</code> och <code>after</code> för att undvika blinkande platshållare',
       'Lägg en <code>aria-live</code>-region runt blocket om innehållet ska läsas upp när det ' +
@@ -344,7 +343,7 @@ export class ProductPage {
       id: 'fyra-triggers',
       title: 'Ladda fyra block',
       instructions:
-        'Här finns fyra riktiga <code>@defer</code>-block med olika utlösare. Få alla fyra att ' +
+        'Här finns fyra riktiga <code>@defer</code>-block med olika triggers. Få alla fyra att ' +
         'laddas, och läs loggen. Är du snabb kan du öppna nätverksfliken i webbläsarens ' +
         'utvecklarverktyg och se när filen med <code>DeferredCard</code> hämtas. Laddas alla ' +
         'block direkt kör du sidan med <code>ng serve</code> och HMR; se varningen ovan.',
@@ -373,12 +372,12 @@ export class ProductPage {
       {
         id: 'standardtrigger',
         type: 'single',
-        prompt: 'När laddas <code>@defer { &lt;app-x /&gt; }</code> utan angiven utlösare?',
+        prompt: 'När laddas <code>@defer { &lt;app-x /&gt; }</code> utan angiven trigger?',
         options: [
           { id: 'a', text: 'När webbläsaren är ledig (<code>on idle</code>)' },
           { id: 'b', text: 'Direkt (<code>on immediate</code>)' },
           { id: 'c', text: 'När blocket syns (<code>on viewport</code>)' },
-          { id: 'd', text: 'Aldrig, en utlösare måste anges' },
+          { id: 'd', text: 'Aldrig, en trigger måste anges' },
         ],
         correct: ['a'],
         explanation:
@@ -411,7 +410,7 @@ export class ProductPage {
         options: [
           { id: 'a', text: 'Direkt, tillsammans med föräldern' },
           { id: 'b', text: 'Samtidigt som innehållet i <code>@defer</code>' },
-          { id: 'c', text: 'När blocket utlöses' },
+          { id: 'c', text: 'När blocket triggas' },
         ],
         correct: ['a'],
         explanation:
@@ -431,7 +430,7 @@ export class ProductPage {
         ],
         correct: ['a'],
         explanation:
-          '<code>when</code> är en engångsutlösare. Ska innehållet kunna döljas igen, lägg ett ' +
+          '<code>when</code> är en engångstrigger. Ska innehållet kunna döljas igen, lägg ett ' +
           '<code>@if</code> inuti blocket.',
       },
       {
@@ -448,15 +447,15 @@ export class ProductPage {
         ],
         correct: ['a'],
         explanation:
-          '<code>prefetch</code> styr när koden hämtas, huvudutlösaren när innehållet visas. Utan ' +
-          '<code>prefetch</code> skulle två utlösare efter <code>;</code> gälla som eller.',
+          '<code>prefetch</code> styr när koden hämtas, huvudtriggern när innehållet visas. Utan ' +
+          '<code>prefetch</code> skulle två triggers efter <code>;</code> gälla som eller.',
       },
       {
         id: 'boundary',
         type: 'single',
         prompt:
-          'En komponent i <code>@boundary { … } @error { … }</code> kastar ett fel under ' +
-          'ändringsdetektering. Vad händer?',
+          'En komponent i <code>@boundary { … } @error { … }</code> kastar ett fel under change ' +
+          'detection. Vad händer?',
         options: [
           { id: 'a', text: '<code>@error</code> visas i stället för blockets innehåll' },
           { id: 'b', text: 'Hela applikationen slutar svara' },
@@ -475,7 +474,7 @@ export class ProductPage {
       'bara används inuti blocket.',
     '<code>@placeholder</code>, <code>@loading</code> och <code>@error</code> laddas direkt och ' +
       'har <code>minimum</code> och <code>after</code> mot blinkande.',
-    'Standardutlösaren är <code>on idle</code>. <code>when</code> är en engångsutlösare och ' +
+    'Standardtriggern är <code>on idle</code>. <code>when</code> är en engångstrigger och ' +
       '<code>prefetch</code> hämtar koden tidigare.',
     'Skjut inte upp det som syns när sidan öppnas.',
     '<code>@boundary</code> (developer preview, 22.2) visar reservinnehåll när en del av mallen ' +
@@ -486,7 +485,7 @@ export class ProductPage {
       title: 'Deferred loading with @defer',
       url: 'https://angular.dev/guide/templates/defer',
       source: 'guide',
-      description: 'Utlösare, prefetch, delblocken och best practice.',
+      description: 'Triggers, prefetch, delblocken och best practice.',
     },
     {
       title: 'Error boundaries with @boundary',

@@ -8,7 +8,7 @@ export const lesson: Lesson = {
     'Att läsa data sköter resurserna. Att spara är ett annat problem: det ska hända när ' +
     'användaren klickar, en gång, och listan på skärmen ska stämma efteråt. Lektionen visar ' +
     'hur du sparar med <code>HttpClient</code>, uppdaterar en resurs efteråt, visar fel och ' +
-    'gör ändringen som en <dfn>optimistisk uppdatering</dfn> när väntan syns för mycket.',
+    'gör ändringen som en optimistic update när väntan syns för mycket.',
   objectives: [
     'Spara, ändra och ta bort data med HttpClient från en komponent',
     'Uppdatera en resurs efter en ändring med reload(), set() eller update()',
@@ -188,7 +188,7 @@ private satt(id: number, klar: boolean): void {
       description:
         'Alla fel från <code>HttpClient</code> kommer som <code>HttpErrorResponse</code>. ' +
         '<code>status</code> säger vad som gick fel: <code>0</code> för nätverksfel och ' +
-        '<dfn>tidsgräns</dfn>, annars statuskoden från servern.',
+        'timeout, annars statuskoden från servern.',
       files: [
         {
           name: 'fel-text.ts',
@@ -230,9 +230,7 @@ private satt(id: number, klar: boolean): void {
         },
         {
           lines: '4-5',
-          text:
-            'Status <code>0</code> betyder att inget svar kom: nätverket, CORS eller en ' +
-            'tidsgräns som löpte ut.',
+          text: 'Status <code>0</code> betyder att inget svar kom: nätverket, CORS eller en timeout.',
         },
         {
           file: 'produkt.html',
@@ -393,12 +391,12 @@ try {
         prompt: 'Vad betyder <code>status</code> 0 i en <code>HttpErrorResponse</code>?',
         options: [
           { id: 'a', text: 'Servern svarade utan innehåll' },
-          { id: 'b', text: 'Inget svar kom, till exempel nätverksfel, CORS eller tidsgräns' },
+          { id: 'b', text: 'Inget svar kom, till exempel nätverksfel, CORS eller timeout' },
           { id: 'c', text: 'Anropet lyckades' },
         ],
         correct: ['b'],
         explanation:
-          'Nätverksfel, anrop som blockeras av CORS och tidsgränser har status 0. Fel från ' +
+          'Nätverksfel, anrop som blockeras av CORS och timeout har status 0. Fel från ' +
           'servern har serverns statuskod.',
       },
       {

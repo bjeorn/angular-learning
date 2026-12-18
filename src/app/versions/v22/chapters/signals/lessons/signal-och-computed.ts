@@ -11,7 +11,7 @@ export const lesson: Lesson = {
     'En <strong>signal</strong> är ett värde som talar om när det ändras. Angular använder ' +
     'signaler för att veta exakt vilka komponenter som behöver uppdateras, utan att leta ' +
     'igenom hela komponentträdet. Lektionen går igenom skrivbara signaler med ' +
-    '<code>signal()</code> och härlett <dfn>tillstånd</dfn> med <code>computed()</code>.',
+    '<code>signal()</code> och härlett tillstånd med <code>computed()</code>.',
   objectives: [
     'Skapa, läsa och skriva signaler med signal(), set() och update()',
     'Härleda tillstånd med computed() och förklara varför den är lat och cachad',
@@ -28,9 +28,9 @@ export const lesson: Lesson = {
           '<code>update()</code>.',
         '<strong><code>computed()</code></strong> räknar fram ett värde ur andra signaler. Den är ' +
           '<em>lat</em> (räknas först när någon läser den), <em>cachad</em> (räknas bara om när ett ' +
-          '<dfn>beroende</dfn> faktiskt har ändrats) och skrivskyddad.',
+          'beroende faktiskt har ändrats) och skrivskyddad.',
         'Beroenden spåras automatiskt: de signaler som läses medan en <code>computed</code> eller en ' +
-          '<dfn>mall</dfn> körs blir dess beroenden. Du behöver aldrig ange dem själv. Bara synkrona läsningar ' +
+          'mall körs blir dess beroenden. Du behöver aldrig ange dem själv. Bara synkrona läsningar ' +
           'räknas.',
       ],
     },
@@ -137,8 +137,8 @@ export class Cart {
       description:
         'Ofta ska bara en klass få ändra en signal, medan andra får läsa den. ' +
         '<code>asReadonly()</code> ger en <code>Signal</code> som visar samma värde men saknar ' +
-        '<code>set()</code> och <code>update()</code>. Mönstret är vanligt i <dfn title="tjänst">tjänster</dfn>, som ' +
-        'kommer i kapitlet om <dfn>beroendeinjektion</dfn>.',
+        '<code>set()</code> och <code>update()</code>. Mönstret är vanligt i tjänster, som ' +
+        'kommer i kapitlet om dependency injection.',
       files: [
         {
           name: 'cart-items.ts',
@@ -182,7 +182,7 @@ export class CartItems {
       description:
         '<code>push()</code> ändrar arrayen, men referensen är densamma. Signalen notifierar ' +
         'ingen: <code>count</code> räknas inte om. Att listan i mallen ibland ändå visar den nya ' +
-        'posten beror bara på att något annat (som klicket) råkade utlösa <dfn>ändringsdetektering</dfn>, och det ' +
+        'posten beror bara på att något annat (som klicket) råkade trigga change detection, och det ' +
         'kan du inte lita på.',
       files: [
         {

@@ -1,12 +1,12 @@
 import { Lesson } from '../../../../../core/models/lesson.model';
 
-/** Andra lektionen om komponenter: innehållsprojektion och queries. */
+/** Andra lektionen om komponenter: content projection och queries. */
 export const lesson: Lesson = {
   id: 'innehallsprojektion',
-  title: 'Innehållsprojektion och queries',
+  title: 'Content projection och queries',
   intro:
     'Kort, dialoger, flikar och paneler tar emot innehåll från den som använder dem. Det ' +
-    'kallas <dfn>innehållsprojektion</dfn> och görs med <code>&lt;ng-content&gt;</code>. Ibland ' +
+    'kallas <em>content projection</em> och görs med <code>&lt;ng-content&gt;</code>. Ibland ' +
     'behöver komponenten också få tag på element och komponenter, i sin egen mall eller i ' +
     'innehållet den fått. Det gör du med signalbaserade <em>queries</em>: ' +
     '<code>viewChild()</code>, <code>contentChild()</code> och deras plural.',
@@ -21,8 +21,7 @@ export const lesson: Lesson = {
       kind: 'code',
       title: 'Ett kort med tre platser',
       description:
-        '<code>select</code> tar samma sorts CSS-<dfn>väljare</dfn> som en komponents ' +
-        '<code>selector</code>. Den ' +
+        '<code>select</code> tar samma CSS-väljare som en komponents <code>selector</code>. Den ' +
         '<code>&lt;ng-content&gt;</code> som saknar <code>select</code> tar allt som inte ' +
         'matchade någon annan.',
       files: [
@@ -96,12 +95,11 @@ export class Card {}`,
       title: 'Innehållet tillhör föräldern',
       paragraphs: [
         'Projicerat innehåll renderas inuti komponenten, men det ägs av mallen där det ' +
-          'skrevs. Föräldern skapar det, kör <dfn>ändringsdetektering</dfn> på det och ger det ' +
-          'sina beroenden. ' +
+          'skrevs. Föräldern skapar det, kör change detection på det och ger det sina beroenden. ' +
           'Komponenten bestämmer bara var det hamnar.',
         'Därför skapas projicerat innehåll alltid, även om <code>&lt;ng-content&gt;</code> ligger ' +
           'i ett <code>@if</code> som är falskt. Komponenterna i det får konstruktor, ' +
-          '<code>ngOnInit</code> och sina <code>effect</code>, och förstörs inte när panelen stängs. Ska ' +
+          '<code>ngOnInit</code> och sina effects, och förstörs inte när panelen stängs. Ska ' +
           'innehållet skapas först när det visas, ta emot det som en ' +
           '<code>&lt;ng-template&gt;</code>.',
       ],
@@ -293,7 +291,7 @@ export class Tabs {
       title: 'Dölja ng-content med @if och tro att innehållet inte skapas',
       description:
         'Innehållet skapas av föräldern oavsett om det visas. En tung komponent laddar data, ' +
-        'startar timrar och lever kvar. Ta emot en mall om innehållet ska vara lat.',
+        'startar timers och lever kvar. Ta emot en mall om innehållet ska vara lat.',
       files: [
         {
           name: 'fel.html',

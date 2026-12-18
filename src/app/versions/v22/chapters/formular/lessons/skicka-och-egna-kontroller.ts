@@ -6,7 +6,7 @@ export const lesson: Lesson = {
   title: 'Skicka in, serverfel och egna kontroller',
   intro:
     'Ett formulär är inte klart förrän datan har skickats och servern har svarat. Signal Forms ' +
-    'har en färdig gång för det: alla interaktiva fält markeras som <dfn title="rörd">rörda</dfn>, ' +
+    'har en färdig gång för det: alla interaktiva fält markeras som <code>touched</code>, ' +
     'valideringen kontrolleras, din funktion körs och fel från servern hamnar vid rätt fält. ' +
     'Lektionen visar också hur du gör en egen kontroll som fungerar med ' +
     '<code>[formField]</code> och hur Signal Forms och reactive forms kan blandas.',
@@ -166,7 +166,7 @@ export class SkapaKonto {
           'fältets tillstånd: <code>disabled</code>, <code>invalid</code>, <code>errors</code>, ' +
           '<code>required</code> och så vidare. <code>[formField]</code> fyller i dem. För att ' +
           'fältet ska bli <code>touched</code> skickar kontrollen ut <code>touch</code>. Att ' +
-          'fältet blir <code>dirty</code>, <dfn title="ändrad">ändrat</dfn>, sköter <code>[formField]</code> ' +
+          'fältet blir <code>dirty</code> sköter <code>[formField]</code> ' +
           'själv när kontrollen skriver till <code>value</code>.',
       ],
     },

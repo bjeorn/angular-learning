@@ -5,7 +5,7 @@ export const lesson: Lesson = {
   id: 'providers',
   title: 'Providers och InjectionToken',
   intro:
-    'En <em>provider</em> talar om för en <dfn>injektor</dfn> vad den ska ge ut när någon ' +
+    'En <em>provider</em> talar om för en injector vad den ska ge ut när någon ' +
     'frågar efter en ' +
     'nyckel. Oftast är nyckeln en klass och svaret en instans av den, men nyckeln kan också ' +
     'vara en <code>InjectionToken</code> och svaret ett värde, en funktion eller en annan klass. ' +
@@ -88,14 +88,12 @@ export class Shipping {
           lines: '11-13',
           text:
             'En funktion som token gör det lätt att styra tiden i tester, utan att ändra ' +
-            '<dfn title="tjänst">tjänsten</dfn>.',
+            'tjänsten.',
         },
         {
           file: 'tokens.ts',
           lines: '16',
-          text:
-            'Factoryn körs i en <dfn>injektionskontext</dfn> och kan använda ' +
-            '<code>inject()</code>.',
+          text: 'Factoryn körs i en injection context och kan använda ' + '<code>inject()</code>.',
         },
       ],
     },
@@ -210,7 +208,7 @@ private readonly sources = inject(SEARCH_SOURCES); // [ProductSearch, HelpArticl
           '<code>provideHttpClient()</code>; funktionen behövs när du vill lägga till ' +
           'funktioner som interceptorer.',
         '<strong>På en route</strong>, <code>providers</code> i route-objektet. Gäller för ' +
-          'routens komponenter, guards och resolvers, och laddas med en lat route.',
+          'routens komponenter, guards och resolvers, och laddas med en lazy route.',
         '<strong>På en komponent eller ett direktiv</strong>. Varje instans av komponenten får ' +
           'en egen instans av tjänsten, som delas med barnen. Se nästa lektion.',
       ],
@@ -408,7 +406,7 @@ const url = inject(API_URL);`,
       id: 'alias-och-multi',
       title: 'Ett alias och en lista',
       instructions:
-        'Listan med providers läggs i en riktig injektor varje gång du ändrar den, och tabellen ' +
+        'Listan med providers läggs i en riktig injector varje gång du ändrar den, och tabellen ' +
         'visar vad <code>inject()</code> ger. Numret efter <code>ConsoleLogger</code> visar vilken ' +
         'instans det är. Få <code>inject(AuditLogger)</code> att ge samma instans som ' +
         '<code>inject(ConsoleLogger)</code>, och <code>inject(SEARCH_SOURCES)</code> att ge båda ' +

@@ -1,6 +1,6 @@
 import { Lesson } from '../../../../../core/models/lesson.model';
 
-/** Tredje lektionen om routing: guards, resolvers, route-resources och felgränser. */
+/** Tredje lektionen om routing: guards, resolvers, route-resources och error boundaries. */
 export const lesson: Lesson = {
   id: 'guards-och-data',
   title: 'Guards, resolvers och route-resources',
@@ -78,7 +78,7 @@ export const osparatGuard: CanDeactivateFn<{ harOsparat(): boolean }> = (compone
         {
           lines: '1',
           text:
-            'Guards är vanliga funktioner. De körs i en <dfn>injektionskontext</dfn>, så ' +
+            'Guards är vanliga funktioner. De körs i en injection context, så ' +
             '<code>inject()</code> fungerar direkt.',
         },
         {
@@ -235,7 +235,7 @@ export const osparatGuard: CanDeactivateFn<{ harOsparat(): boolean }> = (compone
         'Route-resources kom i Angular 22.2 och är i developer preview. I stället för ' +
           '<code>resolve</code> ger du routen en funktion <code>resources</code> som ' +
           'returnerar <code>resource()</code>-objekt. Funktionen får routens parametrar som ' +
-          'signaler och körs i en injektionskontext.',
+          'signaler och körs i en injection context.',
         'Alla nivåer startar samtidigt, så navigeringen tar bara så lång tid som den ' +
           'långsammaste. Som standard väntar routern på varje resource och binder dess värde ' +
           'till inputen. Lindar du en resource i <code>nonBlocking()</code> visas sidan direkt, ' +
@@ -311,7 +311,7 @@ export default class Produktsida {
         {
           file: 'app.routes.ts',
           lines: '5',
-          text: 'Funktionen körs i en injektionskontext, så <code>inject()</code> fungerar.',
+          text: 'Funktionen körs i en injection context, så <code>inject()</code> fungerar.',
         },
         {
           file: 'app.routes.ts',
@@ -360,9 +360,9 @@ export default class Produktsida {
     {
       kind: 'callout',
       tone: 'info',
-      title: 'Felgränser för routes',
+      title: 'Error boundaries för routes',
       text:
-        'Angular 22.3 har <dfn title="felgräns">felgränser</dfn> för routes, i developer ' +
+        'Angular 22.3 har error boundaries för routes, i developer ' +
         'preview. Med ' +
         '<code>withErrorBoundaries()</code> i <code>provideRouter</code> kan en route få ett ' +
         '<code>errorComponent</code> som visas i stället för sidan om den kastar ett fel när ' +
@@ -467,7 +467,7 @@ export default class Produktsida {
   ],
   bestPractice: {
     do: [
-      'Skriv guards och resolvers som funktioner och hämta beroenden med <code>inject()</code>.',
+      'Skriv guards och resolvers som funktioner och hämta dependencies med <code>inject()</code>.',
       'Omdirigera med <code>UrlTree</code> eller <code>RedirectCommand</code>.',
       'Använd <code>canMatch</code> för att välja mellan routes och slippa ladda ner kod i ' +
         'onödan.',
