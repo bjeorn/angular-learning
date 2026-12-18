@@ -3,25 +3,19 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { GLOSSARY } from '../../core/content/glossary';
 
-/** Ordlistan: alla termer i kursen på svenska och engelska, med en sökruta. */
+/** Ordlistan: kursens tekniska termer på engelska med en kort förklaring på svenska. */
 @Component({
   selector: 'app-glossary',
   imports: [MatFormFieldModule, MatInputModule],
   template: `
     <h1>Ordlista</h1>
     <p class="intro">
-      Lektionerna är skrivna på svenska, men Angulars dokumentation, felmeddelanden och sökresultat
-      är på engelska. Här står varje term på båda språken. I lektionerna är svenska termer
-      understrukna med prickar första gången de förekommer. Peka, tryck eller tabba till dem för att
-      se den engelska termen.
-    </p>
-    <p class="intro">
-      Vissa begrepp, som <em>guard</em> och <em>interceptor</em>, används på engelska även i
-      lektionerna, eftersom det är det namnet man söker på.
+      Tekniska termer står på engelska i kursen, precis som i Angulars dokumentation, felmeddelanden
+      och sökresultat. Här förklaras varje term kort på svenska.
     </p>
 
     <mat-form-field class="search" subscriptSizing="dynamic">
-      <mat-label>Sök på svenska eller engelska</mat-label>
+      <mat-label>Sök term eller förklaring</mat-label>
       <input
         matInput
         type="search"
@@ -33,15 +27,12 @@ import { GLOSSARY } from '../../core/content/glossary';
     <p class="count" role="status">{{ entries().length }} av {{ total }} termer</p>
 
     <dl>
-      @for (entry of entries(); track entry.sv) {
+      @for (entry of entries(); track entry.term) {
         <div class="entry">
           <dt>
-            @if (entry.keptInEnglish) {
-              <span lang="en">{{ entry.en }}</span>
-              <span class="kept">används på engelska</span>
-            } @else {
-              <span>{{ entry.sv }}</span>
-              <span class="en" lang="en">{{ entry.en }}</span>
+            <span lang="en">{{ entry.term }}</span>
+            @if (entry.sv) {
+              <span class="sv">i lektionerna ibland: {{ entry.sv }}</span>
             }
           </dt>
           <dd>{{ entry.description }}</dd>
@@ -81,13 +72,9 @@ import { GLOSSARY } from '../../core/content/glossary';
       align-items: baseline;
       font: var(--mat-sys-title-medium);
     }
-    .en,
-    .kept {
+    .sv {
       font: var(--mat-sys-body-medium);
       color: var(--mat-sys-on-surface-variant);
-    }
-    .en::before {
-      content: 'Engelska: ';
     }
     dd {
       margin: 4px 0 0;
@@ -100,9 +87,11 @@ export class Glossary {
 
   protected readonly entries = computed(() => {
     const q = this.query().trim().toLowerCase();
-    const sorted = [...GLOSSARY].sort((a, b) => a.sv.localeCompare(b.sv, 'sv'));
+    const sorted = [...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term, 'en'));
     return q
-      ? sorted.filter((e) => e.sv.toLowerCase().includes(q) || e.en.toLowerCase().includes(q))
+      ? sorted.filter((e) =>
+          [e.term, e.sv ?? '', e.description].some((text) => text.toLowerCase().includes(q)),
+        )
       : sorted;
   });
 }

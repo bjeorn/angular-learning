@@ -190,6 +190,10 @@ felmeddelanden och sökresultat (Thomas 2026-12-18). Därför gäller:
   första gången det används i en lektion, om läsaren inte kan förväntas känna till det.
 - Vardagliga ord som inte är Angular-begrepp skrivs på svenska.
 
+Sidan Ordlista (`/<version>/ordlista`) listar termerna på engelska med en kort förklaring på
+svenska. Listan finns i `src/app/core/content/glossary.ts`; lägg till en term där när en lektion
+introducerar ett nytt begrepp.
+
 ### Framsteg
 
 `ProgressService` håller klara lektioner, quizresultat och klara övningar i signaler.
