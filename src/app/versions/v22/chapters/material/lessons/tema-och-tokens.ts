@@ -183,8 +183,9 @@ body {
       title: 'Ändra tokens med overrides',
       description:
         'Komponenternas DOM och CSS-klasser är privata och kan ändras i varje version. För ' +
-        'att ändra utseendet finns <code>overrides</code>-mixins, som kontrollerar att ' +
-        'tokennamnen finns.',
+        'att ändra utseendet finns <code>overrides</code>-mixins. Komponenternas mixins ger ' +
+        'kompileringsfel för okända tokennamn, men <code>mat.theme-overrides()</code> hoppar ' +
+        'tyst över dem.',
       files: [
         {
           name: 'styles.scss',
@@ -208,6 +209,7 @@ body {
 .kampanj {
   @include mat.theme-overrides((
     primary-container: #ffe082,
+    on-primary-container: #3d2e00,
   ));
 }`,
         },
@@ -238,10 +240,13 @@ body {
             'bara det som ska skilja sig.',
         },
         {
-          lines: '17-21',
+          lines: '17-22',
           text:
             '<code>mat.theme-overrides()</code> byter enstaka variabler i ett område. En fast ' +
-            'färg följer inte <code>color-scheme</code>, så den gäller i båda lägena.',
+            'färg följer inte <code>color-scheme</code>, så den gäller i båda lägena. Byt ' +
+            'därför bakgrund och text som ett par. Annars får den ljusa bakgrunden i mörkt läge ' +
+            'temats ljusa <code>on-primary-container</code> som text, och texten syns inte. ' +
+            'Namn som inte finns hoppas tyst över, så stava rätt.',
         },
       ],
     },
@@ -407,8 +412,9 @@ body {
         ],
         correct: ['b'],
         explanation:
-          'Overrides-mixinen är det stödda API:t och kontrollerar tokennamnet. Klasser och ' +
-          'variabler är interna.',
+          'Overrides-mixinen är det stödda API:t. Komponentmixins som ' +
+          '<code>button-overrides()</code> ger kompileringsfel för okända tokennamn. Klasser ' +
+          'och variabler är interna.',
       },
       {
         id: 'omrade',

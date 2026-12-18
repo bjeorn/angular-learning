@@ -98,6 +98,8 @@ export const lesson: Lesson = {
           name: 'uppgift.spec.ts',
           language: 'typescript',
           code: `it('tar bort efter bekräftelse', async () => {
+  const api = { taBort: vi.fn() };
+  TestBed.configureTestingModule({ providers: [{ provide: UppgiftApi, useValue: api }] });
   const fixture = TestBed.createComponent(UppgiftRad);
   const loader = TestbedHarnessEnvironment.loader(fixture);
   const body = TestbedHarnessEnvironment.documentRootLoader(fixture);
@@ -132,13 +134,13 @@ export const lesson: Lesson = {
       ],
       notes: [
         {
-          lines: '4',
+          lines: '6',
           text:
             'Allt som öppnas i ett overlay, som dialoger, menyer och snackbars, hittas från ' +
             'dokumentets rot.',
         },
         {
-          lines: '10',
+          lines: '12',
           text:
             'En dialogs harness kan hämta harnesses inuti dialogen, så rätt Ta bort-knapp ' +
             'används.',
@@ -309,8 +311,9 @@ const dialog = await body.getHarness(MatDialogHarness);`,
       title: 'Tester som tål en uppdatering',
       instructions:
         'Tre tester ska klicka, läsa ett fel och kontrollera en knapp. Välj hur varje test ' +
-        'hittar det, och slå sedan på en tänkt uppdatering av Material där också en ny knapp ' +
-        'lagts till. Få alla tre att hålla.',
+        'hittar det, och slå sedan på en tänkt uppdatering av Material. I den har formuläret ' +
+        'också fått en Avbryt-knapp före Spara och ett namnfält med eget felmeddelande före ' +
+        'e-post. Få alla tre att hålla.',
       component: () => import('./selektor-labb/selector-lab').then((m) => m.SelectorLab),
       hints: [
         'Före ändringen går alla val igenom. Det är därför sköra tester är lömska.',
@@ -365,7 +368,9 @@ const dialog = await body.getHarness(MatDialogHarness);`,
       {
         id: 'guard',
         type: 'single',
-        prompt: 'Hur testar du att en guard skickar vidare till inloggningen?',
+        prompt:
+          'Vilket test visar att en utloggad användare faktiskt hamnar på inloggningen, så ' +
+          'som användaren upplever det?',
         options: [
           {
             id: 'a',
@@ -376,7 +381,9 @@ const dialog = await body.getHarness(MatDialogHarness);`,
         ],
         correct: ['a'],
         explanation:
-          'Då körs guarden med den riktiga routern, och testet visar vad användaren hamnar på.',
+          'Då körs guarden med den riktiga routern, och testet visar vad användaren hamnar på. ' +
+          'Att anropa guarden direkt är ett giltigt enhetstest av dess logik, men visar inte ' +
+          'att den är kopplad till rätt route.',
       },
       {
         id: 'varde',

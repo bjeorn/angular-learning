@@ -96,8 +96,8 @@ export function bedom(bakgrund: Farg, text: Farg): Bedomning {
       @switch (bedomning()) {
         @case ('hardkodad') {
           <span>
-            En hårdkodad färg ändras inte med temat. Jämför ljust och mörkt läge: den andra färgen
-            byter, men inte den här.
+            En hårdkodad färg ändras inte med temat. Jämför ljust och mörkt läge: bara färger från
+            systemvariabler byter, de hårdkodade är desamma i båda lägena.
           </span>
         }
         @case ('fel-par') {

@@ -22,6 +22,9 @@ describe('kontrollera', () => {
     expect(
       kontrollera(['konfig', 'skapa', 'input', 'stabil1', 'hamta', 'skriv', 'kontroll', 'stabil2']),
     ).toContain('Ingen whenStable()');
+    expect(
+      kontrollera(['konfig', 'skapa', 'input', 'hamta', 'stabil1', 'skriv', 'stabil2', 'kontroll']),
+    ).toContain('@if');
   });
 });
 
@@ -34,7 +37,7 @@ describe('TestOrderLab', () => {
     const rows = () => Array.from(el.querySelectorAll('.rows li code')).map((c) => c.textContent);
     const move = async (from: number, dir: 'upp' | 'ned') => {
       el.querySelector<HTMLButtonElement>(
-        `button[aria-label="Flytta rad ${from + 1} ${dir}"]`,
+        `button[aria-label^="Flytta rad ${from + 1} ${dir}:"]`,
       )!.click();
       await fixture.whenStable();
     };
@@ -46,7 +49,7 @@ describe('TestOrderLab', () => {
       return el.querySelector('.result')!.textContent!.trim();
     };
     const done = () => TestBed.inject(ProgressService).completedExercises().has(EXERCISE);
-    return { rows, move, run, done };
+    return { el, rows, move, run, done };
   }
 
   it('flyttar rader och blir klar med rätt ordning', async () => {
@@ -71,5 +74,28 @@ describe('TestOrderLab', () => {
     expect(order()[0]).toContain('configureTestingModule');
     expect(await run()).toContain('går igenom');
     expect(done()).toBe(true);
+  });
+
+  it('har statusregionen i mallen från början', async () => {
+    const { el } = await setup();
+    const status = el.querySelector('[role="status"]');
+    expect(status).not.toBeNull();
+    expect(status!.textContent!.trim()).toBe('');
+  });
+
+  it('beskriver raden i knapparnas namn och behåller fokus efter flytt', async () => {
+    const { el, move } = await setup();
+    const forsta = el.querySelector('.rows li code')!.textContent!;
+    expect(el.querySelector('.rows li button:last-child')!.getAttribute('aria-label')).toBe(
+      `Flytta rad 1 ned: ${forsta}`,
+    );
+
+    // Samma knapp på radens nya plats.
+    await move(0, 'ned');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe(`Flytta rad 2 ned: ${forsta}`);
+
+    // Upp-knappen blir inaktiverad på första raden, så fokus hamnar på ned-knappen.
+    await move(1, 'upp');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe(`Flytta rad 1 ned: ${forsta}`);
   });
 });

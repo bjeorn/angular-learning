@@ -1,4 +1,12 @@
-import { Component, inject, input, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ProgressService } from '../../../../../../core/progress/progress';
@@ -11,7 +19,7 @@ export interface Rad {
 export const RADER: Record<string, Rad> = {
   konfig: {
     id: 'konfig',
-    kod: 'TestBed.configureTestingModule({ providers: [{ provide: Kundkorg, useValue: korg }] });',
+    kod: 'TestBed.configureTestingModule({ providers: [{ provide: Prislista, useValue: { styckpris: () => 100 } }] });',
   },
   skapa: { id: 'skapa', kod: 'const fixture = TestBed.createComponent(Rabatt);' },
   input: { id: 'input', kod: "fixture.componentRef.setInput('kod', 'JUL10');" },
@@ -52,7 +60,7 @@ export function kontrollera(ordning: readonly string[]): string | null {
     return 'Komponenten renderas utan sin obligatoriska input. Sätt den före första whenStable().';
   }
   if (pos('hamta') < stabil[0]) {
-    return 'Fältet hämtas innan mallen har renderats, så querySelector() hittar inget.';
+    return 'Fältet hämtas innan mallen har renderats. Det ligger i ett @if och finns inte än, så querySelector() hittar inget.';
   }
   if (pos('skriv') < pos('hamta')) {
     return 'Händelsen skickas till fältet innan det har hämtats.';
@@ -72,6 +80,11 @@ export function kontrollera(ordning: readonly string[]): string | null {
   imports: [MatButtonModule, MatIconModule],
   template: `
     <p class="lead">
+      Komponenten <code>Rabatt</code> har en obligatorisk input,
+      <code>kod = input.required&lt;string&gt;()</code>, och antalsfältet ligger i ett
+      <code>&#64;if (kod())</code> i mallen.
+    </p>
+    <p class="lead">
       <code>it('räknar rabatt på antalet', async () => {{ '{' }} … {{ '}' }})</code>
     </p>
     <ol class="rows">
@@ -83,7 +96,7 @@ export function kontrollera(ordning: readonly string[]): string | null {
               matIconButton
               type="button"
               [disabled]="first"
-              [attr.aria-label]="'Flytta rad ' + (i + 1) + ' upp'"
+              [attr.aria-label]="'Flytta rad ' + (i + 1) + ' upp: ' + rader[id].kod"
               (click)="flytta(i, -1)"
             >
               <mat-icon>arrow_upward</mat-icon>
@@ -92,7 +105,7 @@ export function kontrollera(ordning: readonly string[]): string | null {
               matIconButton
               type="button"
               [disabled]="last"
-              [attr.aria-label]="'Flytta rad ' + (i + 1) + ' ned'"
+              [attr.aria-label]="'Flytta rad ' + (i + 1) + ' ned: ' + rader[id].kod"
               (click)="flytta(i, 1)"
             >
               <mat-icon>arrow_downward</mat-icon>
@@ -104,12 +117,12 @@ export function kontrollera(ordning: readonly string[]): string | null {
 
     <button matButton="filled" type="button" (click)="provkor()">Kör testet</button>
 
-    @if (resultat(); as r) {
-      <p class="result" [class.ok]="r.ok" role="status">
+    <p class="result" [class.ok]="resultat()?.ok" role="status">
+      @if (resultat(); as r) {
         <mat-icon aria-hidden="true">{{ r.ok ? 'check_circle' : 'error' }}</mat-icon>
         <span>{{ r.text }}</span>
-      </p>
-    }
+      }
+    </p>
   `,
   styles: `
     .lead {
@@ -157,6 +170,8 @@ export class TestOrderLab {
   readonly exerciseId = input<string>();
 
   private readonly progress = inject(ProgressService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected readonly rader = RADER;
   protected readonly ordning = signal<readonly string[]>(START);
@@ -169,6 +184,24 @@ export class TestOrderLab {
       return ny;
     });
     this.resultat.set(null);
+    this.aterstallFokus(index + steg, steg);
+  }
+
+  /**
+   * Raden flyttas i DOM:en och knappen kan bli inaktiverad, så fokus tappas. Flytta fokus till
+   * samma knapp på radens nya plats, eller till den andra knappen om den är inaktiverad.
+   */
+  private aterstallFokus(index: number, steg: -1 | 1): void {
+    afterNextRender(
+      () => {
+        const rad = this.host.nativeElement.querySelectorAll('.rows li')[index];
+        const [upp, ned] = Array.from(rad?.querySelectorAll('button') ?? []);
+        const samma = steg === -1 ? upp : ned;
+        const andra = steg === -1 ? ned : upp;
+        (samma && !samma.disabled ? samma : andra)?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected provkor(): void {

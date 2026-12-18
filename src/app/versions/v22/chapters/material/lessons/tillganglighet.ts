@@ -21,7 +21,7 @@ export const lesson: Lesson = {
       kind: 'explanation',
       title: 'Vad Material gör, och vad du gör',
       paragraphs: [
-        'Material sköter roller och tangentbord: en <code>mat-select</code> är en listbox, en ' +
+        'Material sköter roller och tangentbord: en <code>mat-select</code> är en combobox med en listbox som panel, en ' +
           'dialog fångar fokus och lämnar tillbaka det när den stängs, en snackbar läses upp ' +
           'via en <code>aria-live</code>-region och <code>mat-label</code> kopplas till sitt ' +
           'fält.',
@@ -94,7 +94,7 @@ export const lesson: Lesson = {
   <mat-icon>more_vert</mat-icon>
 </button>
 <mat-menu #meny="matMenu">
-  <button mat-menu-item (click)="byttNamn()">Byt namn</button>
+  <button mat-menu-item (click)="bytNamn()">Byt namn</button>
 </mat-menu>`,
         },
         {
@@ -104,7 +104,7 @@ export const lesson: Lesson = {
   private readonly dialog = inject(MatDialog);
   private readonly menyKnapp = viewChild.required('menyKnapp', { read: ElementRef });
 
-  byttNamn(): void {
+  bytNamn(): void {
     this.dialog
       .open(BytNamn, { restoreFocus: false })
       .afterClosed()
@@ -309,20 +309,24 @@ export const lesson: Lesson = {
     id: 'quiz',
     questions: [
       {
-        id: 'ikonnamn',
+        id: 'ikonsynlig',
         type: 'single',
         prompt:
-          'Vad heter <code>&lt;button matIconButton&gt;&lt;mat-icon&gt;share&lt;/mat-icon&gt;' +
-          '&lt;/button&gt;</code> för en skärmläsare?',
+          'En varningsikon ska betyda något för skärmläsare. Vad gör ' +
+          '<code>&lt;mat-icon aria-hidden="false" aria-label="Varning"&gt;warning&lt;/mat-icon&gt;</code>?',
         options: [
-          { id: 'a', text: '"share"' },
-          { id: 'b', text: 'Inget, knappen saknar namn' },
-          { id: 'c', text: '"Dela"' },
+          {
+            id: 'a',
+            text: 'Ikonen blir synlig för skärmläsare som en bild med namnet "Varning"',
+          },
+          { id: 'b', text: 'Material skriver över attributet med <code>aria-hidden="true"</code>' },
+          { id: 'c', text: 'Skärmläsaren läser ligaturen "warning"' },
         ],
-        correct: ['b'],
+        correct: ['a'],
         explanation:
-          '<code>mat-icon</code> har <code>aria-hidden="true"</code> som standard. Knappen ' +
-          'behöver <code>aria-label</code>.',
+          '<code>mat-icon</code> sätter <code>aria-hidden="true"</code> bara om attributet ' +
+          'saknas, och har <code>role="img"</code>. Med <code>aria-hidden="false"</code> syns ' +
+          'ikonen, och <code>aria-label</code> ger den ett namn i stället för ligaturen.',
       },
       {
         id: 'announcer',

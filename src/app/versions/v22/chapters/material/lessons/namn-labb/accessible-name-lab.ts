@@ -38,7 +38,7 @@ export function tillgangligtNamn(knapp: Knapp, kalla: Namnkalla, ikonSynlig: boo
   selector: 'app-accessible-name-lab',
   imports: [MatButtonModule, MatButtonToggleModule, MatIconModule, MatSlideToggleModule, CodeBlock],
   template: `
-    <div class="toolbar" role="toolbar" aria-label="Förhandsvisning">
+    <div class="toolbar" role="group" aria-label="Förhandsvisning">
       @for (knapp of knappar; track knapp.ikon; let i = $index) {
         <button
           matIconButton
