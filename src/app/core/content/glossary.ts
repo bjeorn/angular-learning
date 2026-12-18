@@ -238,6 +238,18 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     description: 'Testverktyg som låter testet styra klockan, t.ex. vi.useFakeTimers().',
   },
   {
+    sv: 'åtkomlighet',
+    en: 'availability',
+    description:
+      'Om ett formulärfält går att använda: disabled(), hidden() och readonly() i fältets tillstånd.',
+  },
+  {
+    sv: 'lokator',
+    en: 'locator',
+    description:
+      'Funktion från locatorFor() eller locatorForAll() i en harness som letar upp element eller harnesses varje gång den anropas.',
+  },
+  {
     sv: 'väntande arbete',
     en: 'pending task',
     description: 'Arbete som gör att appen inte räknas som stabil, t.ex. en resurs som laddar.',
@@ -304,6 +316,13 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     en: 'debounce',
     keptInEnglish: true,
     description: 'Att vänta tills inmatningen har stått still en stund innan något görs.',
+  },
+  {
+    sv: 'query',
+    en: 'query',
+    keptInEnglish: true,
+    description:
+      'Signal som hittar element, komponenter eller direktiv i vyn eller i projicerat innehåll, t.ex. viewChild().',
   },
   {
     sv: 'standalone',

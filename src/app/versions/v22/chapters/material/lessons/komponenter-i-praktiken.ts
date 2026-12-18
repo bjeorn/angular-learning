@@ -49,13 +49,16 @@ export const lesson: Lesson = {
         {
           lines: '1-4',
           text:
-            'Fylld för huvudhandlingen, tonal och outlined för viktiga men sekundära, text för ' +
-            'det minst viktiga. Det finns också <code>elevated</code>.',
+            'Fylld (<code>filled</code>) för huvudhandlingen, ' +
+            '<dfn title="tonad knapp">tonad</dfn> (<code>tonal</code>) och ' +
+            '<dfn title="konturerad knapp">konturerad</dfn> (<code>outlined</code>) för viktiga ' +
+            'men sekundära, textknapp för det minst viktiga. Det finns också ' +
+            '<code>elevated</code>.',
         },
         {
           lines: '6-8',
           text:
-            '<code>mat-icon</code> är dold för skärmläsare som standard. Knappen har alltså ingen ' +
+            '<code>mat-icon</code> är dold för <dfn>skärmläsare</dfn> som standard. Knappen har alltså ingen ' +
             'text och behöver ett namn med <code>aria-label</code>.',
         },
         {
@@ -88,7 +91,7 @@ export const lesson: Lesson = {
       title: 'Formulärfält med Signal Forms',
       description:
         '<code>matInput</code> fungerar med <code>[formField]</code> från Signal Forms, precis ' +
-        'som med reactive forms. Fältet visar fel när det är rört och ogiltigt, eller efter ' +
+        'som med reactive forms. Fältet visar fel när det är <dfn title="rörd">rört</dfn> och ogiltigt, eller efter ' +
         'att formuläret skickats.',
       files: [
         {
@@ -141,8 +144,8 @@ export class Profil {
           file: 'profil.html',
           lines: '2',
           text:
-            '<code>mat-label</code> kopplas till fältet automatiskt och blir dess tillgängliga ' +
-            'namn.',
+            '<code>mat-label</code> kopplas till fältet automatiskt och blir dess ' +
+            '<dfn title="tillgängligt namn">tillgängliga namn</dfn>.',
         },
         {
           file: 'profil.html',
@@ -162,7 +165,9 @@ export class Profil {
         {
           file: 'profil.html',
           lines: '12',
-          text: 'Hint och fel delar plats. Hinten döljs när ett fel visas.',
+          text:
+            '<dfn title="hjälptext">Hjälptexten</dfn> (<code>mat-hint</code>) och felet delar ' +
+            'plats. Hjälptexten döljs när ett fel visas.',
         },
       ],
     },
@@ -290,7 +295,7 @@ export class Bekrafta {
       title: 'Gamla knappdirektiv',
       description:
         'Kod från äldre versioner använder <code>mat-raised-button</code> och ' +
-        '<code>color</code>. Selektorerna finns kvar, men <code>color</code> gör inget i M3 och ' +
+        '<code>color</code>. <dfn title="väljare">Väljarna</dfn> finns kvar, men <code>color</code> gör inget i M3 och ' +
         'utseendet heter nu något annat.',
       files: [
         {
@@ -375,6 +380,36 @@ export class Bekrafta {
       'Ge en snackbar med knapp en <code>duration</code>.',
     ],
   },
+  exercises: [
+    {
+      kind: 'exercise',
+      id: 'valj-knappar',
+      title: 'Välj knapparnas utseende',
+      instructions:
+        'Formuläret har fyra knappar, och alla är fyllda. Välj ett utseende för varje knapp så ' +
+        'att det följer hur viktig handlingen är. Förhandsvisningen använder riktiga ' +
+        'Material-knappar, och koden under tabellen visar vad du skulle skriva.',
+      component: () =>
+        import('./knappvariant-labb/button-variant-lab').then((m) => m.ButtonVariantLab),
+      hints: [
+        'Vad är formuläret till för? Den handlingen får den enda fyllda knappen.',
+        'Avbryt behövs, men ska synas minst.',
+        'Det finns två utseenden för viktiga men sekundära handlingar. Båda fungerar.',
+      ],
+      solution: [
+        {
+          name: 'inlagg.html',
+          language: 'html',
+          code: `<div class="actions">
+  <button matButton>Avbryt</button>
+  <button matButton="tonal">Förhandsgranska</button>
+  <button matButton="outlined">Spara utkast</button>
+  <button matButton="filled">Publicera</button>
+</div>`,
+        },
+      ],
+    },
+  ],
   quiz: {
     id: 'quiz',
     questions: [
@@ -431,7 +466,7 @@ export class Bekrafta {
         correct: ['a'],
         explanation:
           '<code>inputBinding()</code> och <code>outputBinding()</code> kopplar inputs och ' +
-          'outputs. En signal i en input binding uppdaterar dialogen när den ändras.',
+          'outputs. En signal i <code>inputBinding()</code> uppdaterar dialogen när den ändras.',
       },
       {
         id: 'resultat',
@@ -451,8 +486,8 @@ export class Bekrafta {
     ],
   },
   summary: [
-    'Knappens utseende är värdet på <code>matButton</code>: filled, tonal, outlined, elevated ' +
-      'eller text.',
+    'Knappens utseende är värdet på <code>matButton</code>: <code>filled</code>, ' +
+      '<code>tonal</code>, <code>outlined</code>, <code>elevated</code> eller <code>text</code>.',
     '<code>showProgress</code> visar förlopp i knappen sedan Material 22.',
     '<code>matInput</code> fungerar med <code>[formField]</code>. Felen visas med ' +
       '<code>mat-error</code> inuti fältet.',
@@ -469,7 +504,7 @@ export class Bekrafta {
       title: 'Form field',
       url: 'https://material.angular.dev/components/form-field/overview',
       source: 'material',
-      description: 'Etiketter, hint, fel och Signal Forms.',
+      description: 'Etiketter, hjälptext, fel och Signal Forms.',
     },
     {
       title: 'Dialog',

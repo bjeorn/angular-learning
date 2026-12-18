@@ -1,12 +1,12 @@
 import { Lesson } from '../../../../../core/models/lesson.model';
 
-/** Andra lektionen om komponenter: content projection och queries. */
+/** Andra lektionen om komponenter: innehållsprojektion och queries. */
 export const lesson: Lesson = {
   id: 'innehallsprojektion',
-  title: 'Content projection och queries',
+  title: 'Innehållsprojektion och queries',
   intro:
     'Kort, dialoger, flikar och paneler tar emot innehåll från den som använder dem. Det ' +
-    'kallas <em>content projection</em> och görs med <code>&lt;ng-content&gt;</code>. Ibland ' +
+    'kallas <dfn>innehållsprojektion</dfn> och görs med <code>&lt;ng-content&gt;</code>. Ibland ' +
     'behöver komponenten också få tag på element och komponenter, i sin egen mall eller i ' +
     'innehållet den fått. Det gör du med signalbaserade <em>queries</em>: ' +
     '<code>viewChild()</code>, <code>contentChild()</code> och deras plural.',
@@ -21,7 +21,8 @@ export const lesson: Lesson = {
       kind: 'code',
       title: 'Ett kort med tre platser',
       description:
-        '<code>select</code> tar samma CSS-väljare som en komponents <code>selector</code>. Den ' +
+        '<code>select</code> tar samma sorts CSS-<dfn>väljare</dfn> som en komponents ' +
+        '<code>selector</code>. Den ' +
         '<code>&lt;ng-content&gt;</code> som saknar <code>select</code> tar allt som inte ' +
         'matchade någon annan.',
       files: [
@@ -95,11 +96,12 @@ export class Card {}`,
       title: 'Innehållet tillhör föräldern',
       paragraphs: [
         'Projicerat innehåll renderas inuti komponenten, men det ägs av mallen där det ' +
-          'skrevs. Föräldern skapar det, kör change detection på det och ger det sina beroenden. ' +
+          'skrevs. Föräldern skapar det, kör <dfn>ändringsdetektering</dfn> på det och ger det ' +
+          'sina beroenden. ' +
           'Komponenten bestämmer bara var det hamnar.',
         'Därför skapas projicerat innehåll alltid, även om <code>&lt;ng-content&gt;</code> ligger ' +
           'i ett <code>@if</code> som är falskt. Komponenterna i det får konstruktor, ' +
-          '<code>ngOnInit</code> och sina effects, och förstörs inte när panelen stängs. Ska ' +
+          '<code>ngOnInit</code> och sina <code>effect</code>, och förstörs inte när panelen stängs. Ska ' +
           'innehållet skapas först när det visas, ta emot det som en ' +
           '<code>&lt;ng-template&gt;</code>.',
       ],
@@ -128,14 +130,14 @@ export class Card {}`,
   selector: 'app-expander',
   imports: [NgTemplateOutlet],
   template: \`
-    <button type="button" (click)="open.set(!open())">{{ title() }}</button>
+    <button type="button" (click)="open.set(!open())">{{ heading() }}</button>
     @if (open()) {
       <ng-container [ngTemplateOutlet]="body()" />
     }
   \`,
 })
 export class Expander {
-  readonly title = input.required<string>();
+  readonly heading = input.required<string>();
   protected readonly body = contentChild.required(TemplateRef);
   protected readonly open = signal(false);
 }`,
@@ -143,7 +145,7 @@ export class Expander {
         {
           name: 'anvandning.html',
           language: 'html',
-          code: `<app-expander title="Orderhistorik">
+          code: `<app-expander heading="Orderhistorik">
   <ng-template>
     <app-order-history />
   </ng-template>
@@ -165,6 +167,14 @@ export class Expander {
           text:
             'Mallen renderas varje gång panelen öppnas och förstörs när den stängs, med allt ' +
             'innehåll.',
+        },
+        {
+          file: 'expander.ts',
+          lines: '12',
+          text:
+            'Inputen heter <code>heading</code> och inte <code>title</code>. Ett ' +
+            '<code>title</code>-attribut på <code>&lt;app-expander&gt;</code> skulle även sätta ' +
+            'webbläsarens inbyggda tooltip på elementet.',
         },
       ],
     },
@@ -283,7 +293,7 @@ export class Tabs {
       title: 'Dölja ng-content med @if och tro att innehållet inte skapas',
       description:
         'Innehållet skapas av föräldern oavsett om det visas. En tung komponent laddar data, ' +
-        'startar timers och lever kvar. Ta emot en mall om innehållet ska vara lat.',
+        'startar timrar och lever kvar. Ta emot en mall om innehållet ska vara lat.',
       files: [
         {
           name: 'fel.html',
@@ -354,6 +364,53 @@ protected readonly tabs = contentChildren(Tab); // []`,
     },
     {
       kind: 'code',
+      title: 'Tro att contentChild och contentChildren söker lika djupt',
+      description:
+        'Standardvärdet för <code>descendants</code> skiljer sig: <code>contentChild</code> ' +
+        'söker i alla ättlingar i samma mall, <code>contentChildren</code> bara bland direkta ' +
+        'barn. En singular query kan därför hitta ett element längre ned, till exempel i en ' +
+        'undermeny, medan pluralen för samma innehåll är tom. Ange <code>descendants</code> ' +
+        'uttryckligen när det spelar roll.',
+      files: [
+        {
+          name: 'fel.ts',
+          language: 'typescript',
+          code: `// <app-menu>
+//   <app-menu-item>Spara</app-menu-item>
+//   <app-menu>
+//     <app-menu-title>Exportera</app-menu-title>
+//   </app-menu>
+// </app-menu>
+protected readonly title = contentChild(MenuTitle); // undermenyns "Exportera"
+protected readonly items = contentChildren(MenuItem); // [Spara]`,
+        },
+        {
+          name: 'ratt.ts',
+          language: 'typescript',
+          code: `// Bara menyns egna, direkta barn
+protected readonly title = contentChild(MenuTitle, { descendants: false }); // undefined
+protected readonly items = contentChildren(MenuItem); // [Spara]`,
+        },
+      ],
+      notes: [
+        {
+          file: 'fel.ts',
+          lines: '7',
+          text:
+            'Den yttre menyn saknar rubrik, men <code>contentChild</code> letar vidare ned och ' +
+            'hittar undermenyns.',
+        },
+        {
+          file: 'ratt.ts',
+          lines: '2',
+          text:
+            'Med <code>descendants: false</code> söker den singulara queryn lika grunt som ' +
+            '<code>contentChildren</code> gör som standard.',
+        },
+      ],
+    },
+    {
+      kind: 'code',
       title: 'Läsa en viewChild i konstruktorn',
       description:
         'Queries får sina resultat när vyn har skapats. Läs dem i en <code>computed</code>, i ' +
@@ -392,12 +449,44 @@ constructor() {
       'Läs queries i <code>computed</code>, händelsehanterare eller <code>afterNextRender</code>',
     ],
     dont: [
-      'Lägg <code>&lt;ng-content&gt;</code> i <code>@if</code> eller <code>@for</code>',
+      'Lägg <code>&lt;ng-content&gt;</code> i <code>@if</code> eller <code>@for</code> och tro ' +
+        'att innehållet blir lat',
       'Projicera med bundna klasser eller attribut',
       'Ändra DOM:en i ett barn via <code>ElementRef</code> när en input eller bindning räcker',
       'Använd <code>@ViewChild</code> och <code>@ContentChildren</code> i ny kod',
     ],
   },
+  exercises: [
+    {
+      kind: 'exercise',
+      id: 'queries',
+      title: 'Vad hittar queryn?',
+      instructions:
+        'Två scenarier visar innehåll som projiceras in i <code>QueryBox</code>, en komponent ' +
+        'med fyra riktiga content-queries. Förutsäg vad varje query ger. Ditt svar jämförs med ' +
+        'vad Angular faktiskt hittade, och du får en förklaring. Övningen är klar när alla fyra ' +
+        'frågor har fått rätt svar.',
+      component: () => import('./query-labb/query-lab').then((m) => m.QueryLab),
+      hints: [
+        '<code>contentChildren</code> söker bara bland direkta barn, om du inte anger ' +
+          '<code>{ descendants: true }</code>.',
+        '<code>contentChild</code> har motsatt standardvärde: den söker i alla ättlingar.',
+        'En query utan <code>.required</code> ger <code>undefined</code> när inget hittas.',
+      ],
+      solution: [
+        {
+          name: 'losning.txt',
+          language: 'bash',
+          code: `# Scenario 1: A är direkt barn, B ligger i en div.
+# contentChildren(QueryItem)                          -> [A]
+# contentChildren(QueryItem, { descendants: true })  -> [A, B]
+# Scenario 2: C ligger i en div.
+# contentChild(QueryItem)                             -> C
+# contentChild(QueryItem, { descendants: false })     -> undefined`,
+        },
+      ],
+    },
+  ],
   quiz: {
     id: 'quiz',
     questions: [

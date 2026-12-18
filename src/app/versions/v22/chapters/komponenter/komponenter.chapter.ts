@@ -4,7 +4,7 @@ export const COMPONENTS: Chapter = {
   id: 'komponenter',
   title: 'Komponenter i djupet',
   icon: 'widgets',
-  summary: 'input(), output(), model(), content projection, queries, livscykel och host-element.',
+  summary: 'input(), output(), model(), innehållsprojektion, queries, livscykel och värdelement.',
   lessons: [
     {
       id: 'input-output-model',
@@ -16,7 +16,7 @@ export const COMPONENTS: Chapter = {
     },
     {
       id: 'innehallsprojektion',
-      title: 'Content projection och queries',
+      title: 'Innehållsprojektion och queries',
       summary:
         'ng-content med flera platser, lat innehåll med ng-template, viewChild och contentChild.',
       level: 'fördjupning',
@@ -25,7 +25,7 @@ export const COMPONENTS: Chapter = {
     },
     {
       id: 'livscykel',
-      title: 'Livscykel och host-element',
+      title: 'Livscykel och värdelement',
       summary:
         'Ordningen mellan stegen, DestroyRef, render-callbacks med faser och host-bindningar.',
       level: 'fördjupning',

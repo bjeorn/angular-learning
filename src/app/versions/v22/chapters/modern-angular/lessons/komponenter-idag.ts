@@ -8,13 +8,13 @@ export const lesson: Lesson = {
   id: 'komponenter-idag',
   title: 'Komponenter i Angular 22',
   intro:
-    'Du vet redan vad en komponent, en mall och en tjänst är. Den här lektionen handlar om vad som ' +
+    'Du vet redan vad en komponent, en <dfn>mall</dfn> och en <dfn>tjänst</dfn> är. Den här lektionen handlar om vad som ' +
     'har ändrats: hur samma komponent ser ut i äldre Angular och i Angular 22, och varför ' +
-    '<strong>signaler</strong>, <strong>OnPush</strong> och <strong>zoneless</strong> hänger ihop.',
+    '<strong>signaler</strong>, <strong>OnPush</strong> och <strong><dfn title="zonlös">zonlösa</dfn> appar</strong> hänger ihop.',
   objectives: [
     'Känna igen äldre mönster (NgModules, konstruktorinjektion, vanliga fält som tillstånd) och skriva om dem',
     'Hålla komponentens tillstånd i signaler och välja mellan set() och update()',
-    'Förklara vad som får Angular 22 att uppdatera en vy när OnPush och zoneless är standard',
+    'Förklara vad som får Angular 22 att uppdatera en vy när OnPush och zonlöst läge är standard',
     'Förklara varför fält som bara mallen använder görs protected',
   ],
   walkthrough: [
@@ -33,7 +33,7 @@ export const lesson: Lesson = {
       description:
         'En räknare som loggar varje klick via en tjänst. Den vänstra fliken är skriven som i många ' +
         'äldre kodbaser, den högra som i Angular 22. Båda fungerar i en app med zone.js, men bara ' +
-        'den nya uppdaterar vyn pålitligt i en zoneless app.',
+        'den nya uppdaterar <dfn title="vy">vyn</dfn> pålitligt i en zonlös app.',
       files: [
         {
           name: 'counter.component.ts (äldre)',
@@ -103,7 +103,7 @@ export class Counter {
           lines: '14',
           text:
             'Ett vanligt fält. Angular märker inte själv att det ändras, utan förlitar sig på att ' +
-            'zone.js eller ett event startar change detection.',
+            'zone.js eller en händelse startar <dfn>ändringsdetektering</dfn>.',
         },
         {
           file: 'counter.component.ts (äldre)',
@@ -145,14 +145,14 @@ export class Counter {
     },
     {
       kind: 'explanation',
-      title: 'OnPush och zoneless hänger ihop',
+      title: 'OnPush och zonlöst läge hänger ihop',
       paragraphs: [
-        'Sedan Angular 21 är nya appar <strong>zoneless</strong>: zone.js laddas inte, och ingenting ' +
-          'startar change detection bara för att en <code>setTimeout</code>, ett HTTP-svar eller ' +
-          'ett promise blev klart. Angular kör i stället change detection när något uttryckligen ' +
-          'säger att tillståndet har ändrats.',
-        'Det som räknas är: en signal som en mall läser får ett nytt värde, en input ändras, ett ' +
-          'event i mallen hanteras, eller någon anropar <code>markForCheck()</code> (vilket ' +
+        'Sedan Angular 21 är nya appar <strong>zonlösa</strong>: zone.js laddas inte, och ingenting ' +
+          'startar ändringsdetektering bara för att en <code>setTimeout</code>, ett HTTP-svar eller ' +
+          'ett promise blev klart. Angular kör i stället ändringsdetektering när något uttryckligen ' +
+          'säger att <dfn title="tillstånd">tillståndet</dfn> har ändrats.',
+        'Det som räknas är: en signal som en mall läser får ett nytt värde, en input ändras, en ' +
+          'händelse i mallen hanteras, eller någon anropar <code>markForCheck()</code> (vilket ' +
           '<code>async</code>-pipen gör). Sedan Angular 22 är <code>OnPush</code> standard, och då ' +
           'kontrolleras en komponent bara när just den har markerats på det sättet. Det gamla ' +
           'standardläget heter nu <code>ChangeDetectionStrategy.Eager</code>.',
@@ -176,8 +176,8 @@ export class Counter {
       kind: 'code',
       title: 'Ändra ett vanligt fält i asynkron kod',
       description:
-        'I en zoneless app startar en <code>setTimeout</code>, en prenumeration eller ett ' +
-        '<code>await</code> ingen change detection. Vyn visar då det gamla värdet tills något ' +
+        'I en zonlös app startar en <code>setTimeout</code>, en prenumeration eller ett ' +
+        '<code>await</code> ingen ändringsdetektering. Vyn visar då det gamla värdet tills något ' +
         'annat råkar uppdatera den. Med en signal markeras vyn när värdet ändras.',
       files: [
         {
@@ -305,7 +305,7 @@ protected add(todo: string): void {
         id: 'zoneless-falt',
         type: 'single',
         prompt:
-          'Appen är zoneless och komponenten använder standardinställningarna. Vad händer i vyn ' +
+          'Appen är zonlös och komponenten använder standardinställningarna. Vad händer i vyn ' +
           'när <code>message</code> ändras?',
         code: `export class Status {
   protected message = 'Laddar...';
@@ -318,13 +318,13 @@ protected add(todo: string): void {
           { id: 'a', text: 'Vyn visar "Klart" efter en sekund' },
           {
             id: 'b',
-            text: 'Vyn fortsätter visa "Laddar..." tills något annat startar change detection',
+            text: 'Vyn fortsätter visa "Laddar..." tills något annat startar ändringsdetektering',
           },
           { id: 'c', text: 'Angular kastar ett fel eftersom fältet inte är en signal' },
         ],
         correct: ['b'],
         explanation:
-          'Utan zone.js startar en <code>setTimeout</code> ingen change detection, och ett vanligt ' +
+          'Utan zone.js startar en <code>setTimeout</code> ingen ändringsdetektering, och ett vanligt ' +
           "fält markerar inte vyn. Med <code>message = signal('Laddar...')</code> och " +
           "<code>set('Klart')</code> hade vyn uppdaterats.",
       },
@@ -342,7 +342,7 @@ protected add(todo: string): void {
         correct: ['a', 'b'],
         explanation:
           'Standalone är standard sedan v19 och OnPush sedan v22. <code>imports</code> behövs ' +
-          'fortfarande för det mallen använder, och selectorn behövs för att använda komponenten i ' +
+          'fortfarande för det mallen använder, och väljaren (<code>selector</code>) behövs för att använda komponenten i ' +
           'en mall.',
       },
       {
@@ -398,8 +398,8 @@ this.count.set(5);`,
   },
   summary: [
     'Komponenter är standalone som standard sedan v19 och använder <code>OnPush</code> sedan v22. ' +
-      'Nya appar är zoneless sedan v21.',
-    'Utan zone.js uppdateras vyn när en signal den läser ändras, en input ändras, ett event ' +
+      'Nya appar är zonlösa sedan v21.',
+    'Utan zone.js uppdateras vyn när en signal den läser ändras, en input ändras, en händelse ' +
       'hanteras eller <code>markForCheck()</code> anropas.',
     'Lägg därför tillstånd i <code>signal()</code>. <code>update()</code> räknar från det förra ' +
       'värdet, <code>set()</code> ersätter det, och listor och objekt byts ut i stället för att ' +
@@ -418,7 +418,8 @@ this.count.set(5);`,
       title: 'Angular without ZoneJS (Zoneless)',
       url: 'https://angular.dev/guide/zoneless',
       source: 'guide',
-      description: 'Vad som startar change detection utan zone.js, och hur du gör kod kompatibel.',
+      description:
+        'Vad som startar ändringsdetektering utan zone.js, och hur du gör kod kompatibel.',
     },
     {
       title: 'Advanced component configuration',

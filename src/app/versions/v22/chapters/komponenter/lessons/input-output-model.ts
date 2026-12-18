@@ -7,13 +7,13 @@ export const lesson: Lesson = {
   intro:
     'En komponents publika API är dess inputs och outputs. I Angular 22 deklareras de med ' +
     'funktioner i stället för dekoratorer: <code>input()</code> ger en skrivskyddad signal, ' +
-    '<code>output()</code> ett event och <code>model()</code> en signal som går åt båda hållen. ' +
-    'Lektionen visar hur de fungerar, hur du härleder tillstånd från dem och var gränsen går ' +
-    'mellan envägs- och tvåvägsbindning.',
+    '<code>output()</code> en händelse och <code>model()</code> en signal som går åt båda hållen. ' +
+    'Lektionen visar hur de fungerar, hur du härleder <dfn>tillstånd</dfn> från dem och var ' +
+    'gränsen går mellan envägs- och <dfn>tvåvägsbindning</dfn>.',
   objectives: [
     'Deklarera valfria och obligatoriska inputs, med transform och alias',
     'Härleda tillstånd från inputs med computed() och linkedSignal() i stället för ngOnChanges',
-    'Skicka event med output() och namnge dem rätt',
+    'Skicka händelser med output() och namnge dem rätt',
     'Bygga en komponent med tvåvägsbindning med model()',
   ],
   walkthrough: [
@@ -133,10 +133,10 @@ export class ProductCard implements OnChanges {
 
 @Component({
   selector: 'app-avatar',
-  template: \`<span [style.width.px]="size()">{{ initials() }}</span>\`,
+  template: \`<span [style.width.px]="size()">{{ name() }}</span>\`,
 })
 export class Avatar {
-  readonly initials = input('', { alias: 'name', transform: toInitials });
+  readonly name = input('', { transform: toInitials });
   readonly size = input(40, { transform: numberAttribute });
 }
 
@@ -153,8 +153,10 @@ export class Avatar {
         {
           lines: '14',
           text:
-            'Utanför heter inputen <code>name</code>, i klassen <code>initials</code>. Undvik ' +
-            'alias i vanliga fall; de är till för att byta namn utan att bryta äldre mallar.',
+            'Föräldern binder <code>name</code>, men tack vare transformen innehåller signalen ' +
+            'initialerna. Med <code>alias</code> kan inputen få ett annat namn i mallen än i ' +
+            'klassen. Undvik det i vanliga fall: alias är till för att behålla ett gammalt namn ' +
+            'eller undvika krock med en inbyggd DOM-egenskap.',
         },
         {
           lines: '15',
@@ -170,7 +172,8 @@ export class Avatar {
       description:
         'Ibland ska komponenten ha ett eget värde som börjar från en input men som användaren ' +
         'kan ändra. Det är vad <code>linkedSignal()</code> är till för: den är skrivbar, och ' +
-        'nollställs när inputen ändras.',
+        'nollställs när inputen ändras. Du såg <code>linkedSignal()</code> som alternativ till ' +
+        'en <code>effect</code> i signalkapitlet, i lektionen om <code>effect()</code>.',
       files: [
         {
           name: 'quantity-picker.ts',
@@ -356,10 +359,10 @@ protected readonly greeting = computed(() => \`Hej \${this.user().name}\`);`,
     },
     {
       kind: 'code',
-      title: 'Outputs som krockar med DOM-event eller börjar med on',
+      title: 'Outputs som krockar med DOM-händelser eller börjar med on',
       description:
         'En output som heter <code>click</code> eller <code>change</code> blandas ihop med det ' +
-        'inbyggda eventet, och ett native event bubblar dessutom från elementen inuti. Namnge ' +
+        'inbyggda händelsen, och en inbyggd händelse bubblar dessutom från elementen inuti. Namnge ' +
         'outputs i camelCase efter vad som hände, utan <code>on</code>.',
       files: [
         {
@@ -391,8 +394,9 @@ readonly removed = output<Product>();`,
     dont: [
       'Använd <code>ngOnChanges</code> för att räkna fram värden från inputs',
       'Använd <code>model()</code> när data bara ska gå åt ett håll',
-      'Döp outputs till DOM-event som <code>click</code> eller med prefixet <code>on</code>',
-      'Använd alias om du inte måste behålla ett gammalt namn',
+      'Döp outputs till DOM-händelser som <code>click</code> eller med prefixet <code>on</code>',
+      'Använd alias om du inte måste behålla ett gammalt namn eller undvika krock med en ' +
+        'DOM-egenskap',
     ],
   },
   exercises: [
@@ -529,7 +533,7 @@ readonly removed = output<Product>();`,
       'värden när inputen sätts.',
     'Härled med <code>computed()</code>; ett eget, ändringsbart värde från en input är en ' +
       '<code>linkedSignal()</code>.',
-    '<code>output()</code> skickar event uppåt. Namnge dem efter vad som hände, utan ' +
+    '<code>output()</code> skickar händelser uppåt. Namnge dem efter vad som hände, utan ' +
       '<code>on</code>.',
     '<code>model()</code> ger tvåvägsbindning med <code>[( )]</code> och skapar outputen ' +
       '<code>…Change</code>.',

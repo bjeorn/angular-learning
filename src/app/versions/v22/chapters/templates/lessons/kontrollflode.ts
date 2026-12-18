@@ -5,7 +5,8 @@ export const lesson: Lesson = {
   id: 'kontrollflode',
   title: '@if, @for och @switch',
   intro:
-    'Kontrollflödet är inbyggt i mallsyntaxen. <code>*ngIf</code>, <code>*ngFor</code> och ' +
+    '<dfn title="kontrollflöde">Kontrollflödet</dfn> är inbyggt i syntaxen för ' +
+    '<dfn title="mall">mallar</dfn>. <code>*ngIf</code>, <code>*ngFor</code> och ' +
     '<code>*ngSwitch</code> är markerade som utfasade sedan Angular 20. Blocken ' +
     '<code>@if</code>, <code>@for</code> och <code>@switch</code> behöver ingen import, typas ' +
     'bättre och är snabbare. Lektionen går igenom hur de fungerar, och varför <code>track</code> ' +
@@ -28,10 +29,10 @@ export const lesson: Lesson = {
         {
           name: 'nu.html',
           language: 'html',
-          code: `@if (user(); as user) {
-  <h2>Hej {{ user.name }}</h2>
+          code: `@if (user(); as current) {
+  <h2>Hej {{ current.name }}</h2>
   <ul>
-    @for (order of user.orders; track order.id) {
+    @for (order of current.orders; track order.id) {
       <li>{{ order.title }}</li>
     } @empty {
       <li>Inga beställningar än.</li>
@@ -63,8 +64,9 @@ export const lesson: Lesson = {
           file: 'nu.html',
           lines: '1',
           text:
-            '<code>as user</code> sparar uttryckets värde i en variabel som bara finns i blocket. ' +
-            'Inuti vet typkontrollen att <code>user</code> inte är <code>null</code>.',
+            '<code>as current</code> sparar uttryckets värde i en variabel som bara finns i ' +
+            'blocket. Inuti vet typkontrollen att <code>current</code> inte är <code>null</code>. ' +
+            'Ge variabeln ett annat namn än signalen, annars skuggar den <code>user</code> i blocket.',
         },
         {
           file: 'nu.html',
@@ -95,8 +97,9 @@ export const lesson: Lesson = {
           'långt eller är en signal som du annars skulle läsa flera gånger. Variabeln gäller i ' +
           '<code>@if</code>-grenen, inte i <code>@else</code>.',
         'Ett <code>@if</code> skapar och förstör sitt innehåll. Blir villkoret falskt försvinner ' +
-          'elementen ur DOM:en och komponenterna i blocket förstörs, med allt sitt tillstånd. Vill ' +
-          'du bara dölja något kan en klassbindning eller <code>[hidden]</code> vara bättre.',
+          'elementen ur DOM:en och komponenterna i blocket förstörs, med allt sitt ' +
+          '<dfn>tillstånd</dfn>. Vill du bara dölja något kan en klassbindning eller ' +
+          '<code>[hidden]</code> vara bättre.',
       ],
     },
     {
@@ -108,7 +111,8 @@ export const lesson: Lesson = {
           'datan till sina DOM-noder. När listan ändras jämför Angular nycklarna: samma nyckel ' +
           'betyder samma rad, som återanvänds och vid behov flyttas. En ny nyckel ger en ny rad.',
         'Välj ett fält som unikt identifierar elementet, oftast <code>id</code>. ' +
-          '<code>track $index</code> passar bara listor som aldrig ändrar ordning eller längd. ' +
+          '<code>track $index</code> passar bara listor där element inte läggs till, tas bort ' +
+          'eller flyttas före andra. ' +
           '<code>track item</code> jämför objekten med <code>===</code>, så en lista som hämtas ' +
           'på nytt från servern ger nya objekt och alla rader byggs om.',
         'Det handlar inte bara om prestanda. En rad kan ha eget tillstånd: text i ett ' +
@@ -288,17 +292,17 @@ export class OrderStatus {
         {
           name: 'fel.html',
           language: 'html',
-          code: `@if (cart(); as cart) {
-  <app-cart-summary [cart]="cart" />
+          code: `@if (cart(); as c) {
+  <app-cart-summary [cart]="c" />
 } @else {
-  <p>{{ cart.items.length }} varor</p>
+  <p>{{ c.items.length }} varor</p>
 }`,
         },
         {
           name: 'ratt.html',
           language: 'html',
-          code: `@if (cart(); as cart) {
-  <app-cart-summary [cart]="cart" />
+          code: `@if (cart(); as c) {
+  <app-cart-summary [cart]="c" />
 } @else {
   <p>Varukorgen är tom.</p>
 }`,

@@ -29,7 +29,8 @@ export const lesson: Lesson = {
         'Signal Forms använder inte webbläsarens egen validering. <code>required()</code>, ' +
           '<code>min()</code>, <code>max()</code>, <code>minLength()</code> och ' +
           '<code>maxLength()</code> sätter motsvarande attribut på elementet för ' +
-          'tillgänglighetens skull, men felen kommer bara från Angular.',
+          'tillgänglighetens skull, till exempel för <dfn>skärmläsare</dfn>, ' +
+          'men felen kommer bara från Angular.',
       ],
     },
     {
@@ -333,7 +334,7 @@ protected readonly bokning = form(this.modell, (s) => {
       kind: 'code',
       title: 'Lita på att hidden döljer fältet',
       description:
-        '<code>hidden()</code> stoppar valideringen men syns inte i DOM. Utan ' +
+        '<code>hidden()</code> stoppar valideringen men påverkar inte DOM. Utan ' +
         '<code>@if</code> står fältet kvar på sidan.',
       files: [
         {
@@ -424,7 +425,8 @@ protected readonly bokning = form(this.modell, (s) => {
         'Formuläret har inbyggda regler, en regel som jämför lösenorden och ett ' +
         'organisationsnummer som bara visas för företag. Till höger ser du formulärets ' +
         '<code>valid()</code> och <code>errorSummary()</code>. Skicka in formuläret som ' +
-        'företagskund.',
+        'företagskund. Hur <code>[formRoot]</code> och <code>submission</code> skickar in ' +
+        'formuläret går nästa lektion igenom.',
       component: () => import('./validerings-labb/signup-lab').then((m) => m.SignupLab),
       hints: [
         'Kryssa i rutan för företag och se vad som händer med felen.',

@@ -5,10 +5,12 @@ export const lesson: Lesson = {
   id: 'parametrar-och-input',
   title: 'Parametrar som inputs',
   intro:
-    'Med <code>withComponentInputBinding()</code> sätter routern parametrar, frågeparametrar ' +
-    'och route-data direkt på komponentens inputs. Du slipper prenumerera på ' +
+    'Med <code>withComponentInputBinding()</code> sätter routern parametrar, ' +
+    '<dfn title="frågeparameter">frågeparametrar</dfn> och route-data direkt på komponentens ' +
+    'inputs. Du slipper prenumerera på ' +
     '<code>ActivatedRoute</code>, och eftersom inputs är signaler hänger allt som räknas fram ' +
-    'ur dem med när URL:en ändras. Lektionen visar hur bindningen fungerar, vad som händer när ' +
+    'ur dem med när URL:en ändras. Lektionen visar hur <dfn title="bindning">bindningen</dfn> ' +
+    'fungerar, vad som händer när ' +
     'samma komponent återanvänds och vad som ändrades i Angular 22.',
   objectives: [
     'Ta emot parametrar, frågeparametrar och data som inputs',
@@ -23,17 +25,19 @@ export const lesson: Lesson = {
       title: 'Så binder routern inputs',
       paragraphs: [
         'När <code>withComponentInputBinding()</code> finns i <code>provideRouter</code> letar ' +
-          'routern efter inputs med samma namn som en nyckel i routens tillstånd. Det gäller ' +
-          'bara komponenten som visas i <code>&lt;router-outlet&gt;</code>, inte komponenter ' +
+          'routern efter inputs med samma namn som en nyckel i routens <dfn>tillstånd</dfn>. ' +
+          'Det gäller bara komponenten som visas i <code>&lt;router-outlet&gt;</code>, inte komponenter ' +
           'längre ner i dess mall.',
         'Finns samma namn på flera ställen vinner det första i den här ordningen: ' +
           'route-resources, <code>data</code> och resolvers, parametrar i vägen, sist ' +
           'frågeparametrar. Med standardinställningen får en input som inte matchar något ' +
           '<code>undefined</code>, så att inget gammalt värde ligger kvar från förra URL:en.',
-        "Angular 22 lade till inställningen <code>withComponentInputBinding({ unmatchedInputBehavior: 'undefinedIfStale' })</code>. " +
-          'Då sätter routern bara <code>undefined</code> på en input som tidigare har fått ett ' +
-          'värde från routern medan komponenten visats. En input som routern aldrig har satt ' +
-          "behåller sitt standardvärde. Standardvärdet för inställningen är <code>'alwaysUndefined'</code>.",
+        'Angular 22 lade till inställningen ' +
+          '<code>withComponentInputBinding({ unmatchedInputBehavior: ' +
+          "'undefinedIfStale' })</code>. Då sätter routern bara <code>undefined</code> på en " +
+          'input som tidigare har fått ett värde från routern medan komponenten visats. En input ' +
+          'som routern aldrig har satt behåller sitt standardvärde. Standardvärdet för ' +
+          "inställningen är <code>'alwaysUndefined'</code>.",
       ],
     },
     {
@@ -232,7 +236,8 @@ export default class Produktlista {
       text:
         'Barnets <code>params</code> och <code>data</code> innehåller nu även förälderns. Har ' +
         'barnet en input med samma namn som en parameter hos en förälder får den alltså ett ' +
-        'värde där den förut fick <code>undefined</code>. Vill du ha det gamla beteendet sätter du <code>withRouterConfig({ paramsInheritanceStrategy: ' +
+        'värde där den förut fick <code>undefined</code>. Vill du ha det gamla beteendet ' +
+        'sätter du <code>withRouterConfig({ paramsInheritanceStrategy: ' +
         "'emptyOnly' })</code>.",
     },
     {
@@ -362,6 +367,36 @@ export default class Produkt {
       'Lägga tillstånd som ska kunna delas eller bokmärkas någon annanstans än i URL:en.',
     ],
   },
+  exercises: [
+    {
+      kind: 'exercise',
+      id: 'vilka-inputs',
+      title: 'Vilka värden får komponenten?',
+      instructions:
+        'Fem fall med en route-konfiguration och en URL. Förutsäg vilket värde routern sätter på ' +
+        'varje input med <code>withComponentInputBinding()</code>. I det sista fallet navigerar ' +
+        'användaren två gånger, och frågan gäller värdet efter den andra navigeringen.',
+      component: () => import('./parametrar-labb/input-binding-lab').then((m) => m.InputBindingLab),
+      hints: [
+        'Vid samma namn: route-data går före parametrar i vägen, som går före frågeparametrar.',
+        "Standardvärdet för <code>paramsInheritanceStrategy</code> är <code>'always'</code> sedan " +
+          'Angular 22.',
+        "Med <code>'undefinedIfStale'</code> spelar det roll om routern har satt inputen " +
+          'tidigare medan komponenten visats.',
+      ],
+      solution: [
+        {
+          name: 'losning.txt',
+          language: 'bash',
+          code: `# 1. id = '42', flik = 'recensioner', sidtyp = 'produkt'
+# 2. projektId = 'p7'
+# 3. projektId = undefined ('emptyOnly' och föräldern har en komponent)
+# 4. sortering = undefined ('alwaysUndefined' skriver över standardvärdet)
+# 5. sortering = undefined (routern satte den förut), vy = 'lista' (aldrig satt)`,
+        },
+      ],
+    },
+  ],
   quiz: {
     id: 'quiz',
     questions: [
@@ -441,7 +476,7 @@ export default class Produkt {
         options: [
           { id: 'a', text: 'Nej, bara komponenten i router-outlet får inputs från routern' },
           { id: 'b', text: 'Ja, alla komponenter under routen får dem' },
-          { id: 'c', text: 'Ja, om den har samma selektor som routen' },
+          { id: 'c', text: 'Ja, om den har samma väljare som routen' },
         ],
         correct: ['a'],
         explanation:

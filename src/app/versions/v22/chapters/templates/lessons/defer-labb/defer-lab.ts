@@ -7,7 +7,7 @@ import { DeferLabState } from './defer-lab-state';
 import { DeferredCard } from './deferred-card';
 
 /**
- * Laboration med fyra riktiga `@defer`-block och olika triggers. Övningen är klar när alla fyra
+ * Laboration med fyra riktiga `@defer`-block och olika utlösare. Övningen är klar när alla fyra
  * har laddats. `DeferredCard` används bara inuti `@defer` och hamnar därför i en egen fil.
  */
 @Component({
@@ -83,7 +83,7 @@ import { DeferredCard } from './deferred-card';
         <mat-icon aria-hidden="true">check_circle</mat-icon>
         <span>
           Alla fyra blocken är laddade. Stäng av <code>unlocked</code> igen: blocket står kvar,
-          <code>when</code> är en engångstrigger.
+          <code>when</code> är en engångsutlösare.
         </span>
       </p>
     }
