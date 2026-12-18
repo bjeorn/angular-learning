@@ -29,7 +29,7 @@ export const lesson: Lesson = {
         'Signal Forms använder inte webbläsarens egen validering. <code>required()</code>, ' +
           '<code>min()</code>, <code>max()</code>, <code>minLength()</code> och ' +
           '<code>maxLength()</code> sätter motsvarande attribut på elementet för ' +
-          'tillgänglighetens skull, till exempel för <dfn>skärmläsare</dfn>, ' +
+          'tillgänglighetens skull, till exempel för skärmläsare, ' +
           'men felen kommer bara från Angular.',
       ],
     },

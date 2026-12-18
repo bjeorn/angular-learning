@@ -83,7 +83,7 @@ export const lesson: Lesson = {
           lines: '14-15',
           text:
             '<code>setValue()</code> skriver och skickar händelserna, <code>blur()</code> ' +
-            'markerar fältet som <dfn title="rörd">rört</dfn>. Fungerar lika med Signal Forms ' +
+            'markerar fältet som touched. Fungerar lika med Signal Forms ' +
             'och reactive forms.',
         },
       ],
@@ -151,9 +151,9 @@ export const lesson: Lesson = {
           lines: '2',
           text:
             'Elementet som harnessen hör till, samma som komponentens ' +
-            '<dfn title="väljare">väljare</dfn>. Som rot i ett test hittas komponenten inte ' +
+            'selector. Som rot i ett test hittas komponenten inte ' +
             'så: <code>TestBed.createComponent()</code> ger den en <code>&lt;div&gt;</code> ' +
-            'som <dfn>värdelement</dfn> om inte <code>inferTagName</code> är satt, och ' +
+            'som host element om inte <code>inferTagName</code> är satt, och ' +
             'loadern letar bara inuti fixturens element. Testar du <code>Betyg</code> själv, ' +
             'hämta harnessen med ' +
             '<code>TestbedHarnessEnvironment.harnessForFixture(fixture, BetygHarness)</code>.',
@@ -162,7 +162,7 @@ export const lesson: Lesson = {
           file: 'betyg.harness.ts',
           lines: '4',
           text:
-            'En <dfn>lokator</dfn> är en funktion som <code>locatorFor()</code> eller ' +
+            'En locator är en funktion som <code>locatorFor()</code> eller ' +
             '<code>locatorForAll()</code> skapar. Varje anrop letar upp elementen eller ' +
             'harnesses inom komponenten på nytt. DOM-detaljerna finns bara här, och testerna ' +
             'använder <code>valj()</code> och <code>max()</code>.',
@@ -205,7 +205,7 @@ export const lesson: Lesson = {
         {
           lines: '4',
           text:
-            'Appens riktiga routes och routerinställningar. Då testas samma konfiguration som körs i ' +
+            'Appens riktiga routes och features. Då testas samma konfiguration som körs i ' +
             'produktion.',
         },
         {
@@ -217,7 +217,7 @@ export const lesson: Lesson = {
         {
           lines: '15-18',
           text:
-            'Guarden körs på riktigt. Kontrollera URL:en efter <dfn title="omdirigering">omdirigeringen</dfn> i stället för att ' +
+            'Guarden körs på riktigt. Kontrollera URL:en efter omdirigeringen i stället för att ' +
             'anropa guarden som en funktion.',
         },
       ],

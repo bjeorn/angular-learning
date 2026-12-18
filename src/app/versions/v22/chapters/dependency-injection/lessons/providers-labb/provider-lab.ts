@@ -109,7 +109,7 @@ export interface InjectResult {
 
     <table>
       <caption>
-        Vad injektorn ger
+        Vad injectorn ger
       </caption>
       <thead>
         <tr>

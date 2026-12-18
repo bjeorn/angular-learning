@@ -1,18 +1,18 @@
 import { Lesson } from '../../../../../core/models/lesson.model';
 
-/** Första lektionen om routing: routes, matchning, lat laddning, nästlade routes och navigering. */
+/** Första lektionen om routing: routes, matchning, lazy loading, nästlade routes och navigering. */
 export const lesson: Lesson = {
   id: 'routes-och-navigering',
-  title: 'Routes, lat laddning och navigering',
+  title: 'Routes, lazy loading och navigering',
   intro:
     'Routern avgör vilken komponent som visas för en URL. Du har säkert skrivit en ' +
     '<code>Routes</code>-lista förut. Här går vi igenom hur matchningen faktiskt går till, hur du ' +
-    'delar upp appen med <dfn>lat laddning</dfn>, hur nästlade routes och ' +
+    'delar upp appen med lazy loading, hur nästlade routes och ' +
     '<code>&lt;router-outlet&gt;</code> ' +
     'hänger ihop och hur du navigerar med länkar och kod, relativt och absolut.',
   objectives: [
     'Förutsäga vilken route som vinner för en URL utifrån ordningen i listan',
-    'Ladda komponenter och hela delar av appen lat med loadComponent och loadChildren',
+    'Lazy-ladda komponenter och hela delar av appen med loadComponent och loadChildren',
     'Bygga en layout med nästlade routes och en egen router-outlet',
     'Navigera relativt och absolut med routerLink och Router',
     'Markera aktiv länk på ett tillgängligt sätt med routerLinkActive och isActive()',
@@ -94,14 +94,12 @@ export default class NyProdukt {}`,
         {
           lines: '10',
           text:
-            '<code>loadChildren</code> laddar en hel route-lista lat. Allt under ' +
+            '<code>loadChildren</code> lazy-laddar en hel route-lista. Allt under ' +
             '<code>/konto</code> laddas först när användaren går dit.',
         },
         {
           lines: '11',
-          text:
-            'En <dfn>omdirigering</dfn> håller gamla länkar och bokmärken vid liv när en sida ' +
-            'flyttar.',
+          text: 'En redirect håller gamla länkar och bokmärken vid liv när en sida ' + 'flyttar.',
         },
         {
           lines: '12',
@@ -127,7 +125,7 @@ export default class NyProdukt {}`,
       title: 'Sidtitlar',
       text:
         '<code>title</code> på en route sätter dokumentets titel när routen aktiveras. Titeln ' +
-        'syns i fliken och historiken, och många <dfn>skärmläsare</dfn> läser ' +
+        'syns i fliken och historiken, och många skärmläsare läser ' +
         'upp den när den ändras, så ' +
         'ge varje sida en titel.',
     },
@@ -139,7 +137,7 @@ export default class NyProdukt {}`,
           'visas i en <code>&lt;router-outlet&gt;</code> inuti den. Det är så du bygger en ' +
           'layout som ligger kvar medan bara en del av sidan byts.',
         'När användaren går mellan två barn ligger föräldern kvar. Den skapas inte om, och ' +
-          'dess <dfn>tillstånd</dfn> finns kvar.',
+          'dess tillstånd finns kvar.',
       ],
     },
     {
@@ -183,7 +181,7 @@ export default class NyProdukt {}`,
           text:
             'En tom path med <code>redirectTo</code> måste ha <code>pathMatch</code>, annars ' +
             "stoppar Angular med ett konfigurationsfel. Med <code>'full'</code> gäller " +
-            'omdirigeringen bara när inget mer följer efter <code>/konto</code>.',
+            'redirecten bara när inget mer följer efter <code>/konto</code>.',
         },
         {
           file: 'konto-layout.html',
@@ -264,7 +262,7 @@ export default class NyProdukt {}`,
         {
           lines: '18',
           text:
-            '<dfn title="frågeparameter">Frågeparametrar</dfn> skickas med ' +
+            'Query-parametrar skickas med ' +
             '<code>queryParams</code> i stället för att byggas in i en sträng. Routern kodar värdet, så sökord med mellanslag eller <code>&amp;</code> ' +
             'blir rätt.',
         },
@@ -356,7 +354,7 @@ this.router.navigate(['/redigera'], { relativeTo: this.route });`,
   bestPractice: {
     do: [
       'Ordna routes från mest till minst specifik och lägg <code>**</code> sist.',
-      'Ladda allt lat utom de sidor som behövs direkt, gärna med <code>default</code>-export.',
+      'Lazy-ladda allt utom de sidor som behövs direkt, gärna med <code>default</code>-export.',
       'Ge varje route en <code>title</code>.',
       'Sätt <code>ariaCurrentWhenActive="page"</code> tillsammans med ' +
         '<code>routerLinkActive</code>.',
@@ -365,7 +363,7 @@ this.router.navigate(['/redigera'], { relativeTo: this.route });`,
     dont: [
       'Bygga URL:er genom att slå ihop strängar med användardata.',
       'Använda <code>href</code> för länkar inom appen.',
-      'Ladda lat i många nivåer i varandra. Varje nivå blir en egen väntan.',
+      'Lazy-ladda i många nivåer i varandra. Varje nivå blir en egen väntan.',
       'Kombinera ett inledande <code>/</code> med <code>relativeTo</code>.',
     ],
   },
@@ -500,13 +498,13 @@ this.router.navigate(['/redigera'], { relativeTo: this.route });`,
       title: 'Define routes',
       url: 'https://angular.dev/guide/routing/define-routes',
       source: 'guide',
-      description: 'Parametrar, jokertecken, matchningsordning, titlar och nästlade routes.',
+      description: 'Parametrar, wildcard, matchningsordning, titlar och nästlade routes.',
     },
     {
       title: 'Route loading strategies',
       url: 'https://angular.dev/guide/routing/loading-strategies',
       source: 'guide',
-      description: 'loadComponent, loadChildren och när lat laddning lönar sig.',
+      description: 'loadComponent, loadChildren och när lazy loading lönar sig.',
     },
     {
       title: 'Show routes with outlets',

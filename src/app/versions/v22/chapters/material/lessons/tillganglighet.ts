@@ -6,8 +6,8 @@ export const lesson: Lesson = {
   title: 'Tillgänglighet med Material och CDK',
   intro:
     'Material bygger på riktiga <code>&lt;button&gt;</code>- och <code>&lt;input&gt;</code>-' +
-    'element, följer ARIA-mönstren och sköter fokus i dialoger och menyer. Men ' +
-    '<dfn title="tillgängligt namn">tillgängliga namn</dfn> på knappar, besked om det som händer i bakgrunden och fokus efter en ändring är ditt ' +
+    'element, följer ARIA-mönstren och sköter fokus i dialoger och menyer. Men namn på ' +
+    'knappar, besked om det som händer i bakgrunden och fokus efter en ändring är ditt ' +
     'ansvar. Lektionen visar vad Material gör åt dig, vad du gör själv och vilka verktyg ' +
     'CDK och Angular Aria har för resten.',
   objectives: [
@@ -23,11 +23,11 @@ export const lesson: Lesson = {
       paragraphs: [
         'Material sköter roller och tangentbord: en <code>mat-select</code> är en combobox med en listbox som panel, en ' +
           'dialog fångar fokus och lämnar tillbaka det när den stängs, en snackbar läses upp ' +
-          'via en <dfn>levande region</dfn> (<code>aria-live</code>) och <code>mat-label</code> kopplas till sitt ' +
+          'via en <code>aria-live</code>-region och <code>mat-label</code> kopplas till sitt ' +
           'fält.',
         'Det Material inte kan veta är vad saker betyder. En ikonknapp behöver ett namn, en ' +
           'lista som laddats om behöver ett besked och fokus behöver ett nytt mål när elementet ' +
-          'som hade det tas bort. <code>mat-icon</code> är dessutom dold för <dfn>skärmläsare</dfn> som ' +
+          'som hade det tas bort. <code>mat-icon</code> är dessutom dold för skärmläsare som ' +
           'standard, så en knapp med bara en ikon har inget namn alls.',
       ],
     },
@@ -212,7 +212,7 @@ export const lesson: Lesson = {
       kind: 'code',
       title: 'Ta bort fokusramen',
       description:
-        'Utan en synlig <dfn>fokusindikator</dfn> vet den som använder tangentbord inte var den är. Vill du bara ' +
+        'Utan synligt fokus vet den som använder tangentbord inte var den är. Vill du bara ' +
         'slippa ramen vid musklick finns <code>:focus-visible</code>.',
       files: [
         {

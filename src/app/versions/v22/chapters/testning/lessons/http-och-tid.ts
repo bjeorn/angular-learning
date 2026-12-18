@@ -7,7 +7,7 @@ export const lesson: Lesson = {
   intro:
     'Kod som pratar med en server eller väntar på tid är den svåraste att testa och den som ' +
     'oftast går sönder. Angular har en testbackend som fångar anropen, och Vitest har ' +
-    '<dfn>falska timers</dfn> som flyttar klockan. Lektionen visar hur du testar tjänster, interceptors och ' +
+    'falska timers som flyttar klockan. Lektionen visar hur du testar tjänster, interceptors och ' +
     'komponenter med <code>httpResource()</code>, och var testerna brukar fastna.',
   objectives: [
     'Fånga och besvara anrop med HttpTestingController',
@@ -127,7 +127,7 @@ it('lägger till token för det egna API:et', () => {
       title: 'Komponenter med httpResource()',
       description:
         'En resurs startar sitt anrop när Angular kör sina effekter, inte när komponenten ' +
-        'skapas. Medan resursen laddar räknas den som <dfn>väntande arbete</dfn>, så ' +
+        'skapas. Medan resursen laddar räknas den som en pending task, så ' +
         '<code>whenStable()</code> väntar tills anropet har besvarats. Ett vanligt ' +
         '<code>HttpClient</code>-anrop mot testbackenden räknas däremot inte.',
       files: [
@@ -161,14 +161,14 @@ it('visar ett fel', async () => {
         {
           lines: '7',
           text:
-            '<code>TestBed.tick()</code> kör <dfn>ändringsdetektering</dfn> och effekter, så att resursen ' +
+            '<code>TestBed.tick()</code> kör change detection och effekter, så att resursen ' +
             'skickar sitt anrop. Före det finns inget att hitta.',
         },
         {
           lines: '8-9',
           text:
             'Besvara först och vänta sedan. Väntar du före <code>flush()</code> hänger testet, ' +
-            'eftersom resursen räknas som väntande arbete medan den laddar.',
+            'eftersom resursen räknas som en pending task medan den laddar.',
         },
       ],
     },
@@ -177,7 +177,7 @@ it('visar ett fel', async () => {
       title: 'Falska timers',
       description:
         'En sökning med <code>debounced()</code> (experimentell i Angular 22), ett ' +
-        '<dfn>omförsök</dfn> med växande väntetid eller en ' +
+        'omförsök med backoff eller en ' +
         'notis som försvinner efter fem sekunder ska inte göra testet långsamt. Vitest ' +
         'flyttar klockan åt dig.',
       files: [
@@ -244,8 +244,8 @@ it('söker först när användaren slutat skriva', async () => {
       kind: 'code',
       title: 'whenStable() före flush()',
       description:
-        'En <code>httpResource()</code> som laddar är väntande arbete. ' +
-        '<code>whenStable()</code> väntar på den, och testet når sin <dfn>tidsgräns</dfn> utan ' +
+        'En <code>httpResource()</code> som laddar är en pending task. ' +
+        '<code>whenStable()</code> väntar på den, och testet når sin timeout utan ' +
         'ett tydligt fel. Ett vanligt <code>HttpClient</code>-anrop mot testbackenden hindrar däremot inte ' +
         '<code>whenStable()</code>.',
       files: [
@@ -329,7 +329,7 @@ await fixture.whenStable();`,
         ],
         correct: ['a'],
         explanation:
-          'Anropet startar i en effekt. <code>TestBed.tick()</code> kör ändringsdetektering och ' +
+          'Anropet startar i en effekt. <code>TestBed.tick()</code> kör change detection och ' +
           'effekterna.',
       },
       {
@@ -348,7 +348,7 @@ await fixture.whenStable();`,
         ],
         correct: ['a'],
         explanation:
-          'Resursen räknas som väntande arbete tills den har fått svar. Ett vanligt ' +
+          'Resursen räknas som en pending task tills den har fått svar. Ett vanligt ' +
           '<code>HttpClient</code>-anrop mot testbackenden räknas inte, så det hindrar inte ' +
           '<code>whenStable()</code>. Besvara anropet med <code>flush()</code> först.',
       },

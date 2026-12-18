@@ -25,9 +25,9 @@ export const HANDLINGAR: readonly Handling[] = [
 ];
 
 export const UTSEENDEN: readonly { readonly value: Utseende; readonly text: string }[] = [
-  { value: 'filled', text: 'fylld' },
-  { value: 'tonal', text: 'tonad' },
-  { value: 'outlined', text: 'konturerad' },
+  { value: 'filled', text: 'filled' },
+  { value: 'tonal', text: 'tonal' },
+  { value: 'outlined', text: 'outlined' },
   { value: 'text', text: 'text' },
 ];
 
@@ -38,18 +38,18 @@ export function bedom(val: readonly Utseende[]): string {
   const fyllda = val.filter((v) => v === 'filled').length;
   const huvud = HANDLINGAR.findIndex((h) => h.vikt === 'huvud');
   if (fyllda > 1) {
-    return `${fyllda} fyllda knappar tävlar om uppmärksamheten. Bara huvudhandlingen ska vara fylld.`;
+    return `${fyllda} filled-knappar tävlar om uppmärksamheten. Bara huvudhandlingen ska vara filled.`;
   }
   if (val[huvud] !== 'filled') {
-    return `${HANDLINGAR[huvud].text} är huvudhandlingen och ska vara den enda fyllda knappen.`;
+    return `${HANDLINGAR[huvud].text} är huvudhandlingen och ska vara den enda filled-knappen.`;
   }
   const sekundar = HANDLINGAR.find((h, i) => h.vikt === 'sekundar' && val[i] === 'text');
   if (sekundar) {
-    return `${sekundar.text} är viktig men sekundär. En textknapp syns för lite: välj tonad eller konturerad.`;
+    return `${sekundar.text} är viktig men sekundär. En text-knapp syns för lite: välj tonal eller outlined.`;
   }
   const minst = HANDLINGAR.find((h, i) => h.vikt === 'minst' && val[i] !== 'text');
   if (minst) {
-    return `${minst.text} är minst viktig och ska synas minst: välj textknapp.`;
+    return `${minst.text} är minst viktig och ska synas minst: välj text.`;
   }
   return '';
 }
@@ -116,8 +116,8 @@ export function bedom(val: readonly Utseende[]): string {
       @if (klar()) {
         <mat-icon aria-hidden="true">check_circle</mat-icon>
         <span>
-          Rätt. En fylld knapp för huvudhandlingen, tonad eller konturerad för de sekundära och en
-          textknapp för Avbryt. Ögat hittar direkt vad formuläret är till för.
+          Rätt. En filled-knapp för huvudhandlingen, tonal eller outlined för de sekundära och en
+          text-knapp för Avbryt. Ögat hittar direkt vad formuläret är till för.
         </span>
       } @else {
         <span>{{ tips() }}</span>

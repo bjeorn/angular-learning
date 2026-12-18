@@ -1,23 +1,23 @@
 import { Lesson } from '../../../../../core/models/lesson.model';
 
-/** Andra lektionen om routing: läsa parametrar, frågeparametrar och data som inputs. */
+/** Andra lektionen om routing: läsa parametrar, query-parametrar och data som inputs. */
 export const lesson: Lesson = {
   id: 'parametrar-och-input',
   title: 'Parametrar som inputs',
   intro:
     'Med <code>withComponentInputBinding()</code> sätter routern parametrar, ' +
-    '<dfn title="frågeparameter">frågeparametrar</dfn> och route-data direkt på komponentens ' +
+    'query-parametrar och route-data direkt på komponentens ' +
     'inputs. Du slipper prenumerera på ' +
     '<code>ActivatedRoute</code>, och eftersom inputs är signaler hänger allt som räknas fram ' +
-    'ur dem med när URL:en ändras. Lektionen visar hur <dfn title="bindning">bindningen</dfn> ' +
+    'ur dem med när URL:en ändras. Lektionen visar hur input binding ' +
     'fungerar, vad som händer när ' +
     'samma komponent återanvänds och vad som ändrades i Angular 22.',
   objectives: [
-    'Ta emot parametrar, frågeparametrar och data som inputs',
+    'Ta emot parametrar, query-parametrar och data som inputs',
     'Förklara varför en routad komponent kan återanvändas och vad det betyder för koden',
-    'Hantera frågeparametrar som saknas eller måste göras om till tal',
+    'Hantera query-parametrar som saknas eller måste göras om till tal',
     'Läsa förälderns parametrar i ett barn med Angular 22:s standardinställning',
-    'Ändra frågeparametrar utan att tappa de andra',
+    'Ändra query-parametrar utan att tappa de andra',
   ],
   walkthrough: [
     {
@@ -25,12 +25,12 @@ export const lesson: Lesson = {
       title: 'Så binder routern inputs',
       paragraphs: [
         'När <code>withComponentInputBinding()</code> finns i <code>provideRouter</code> letar ' +
-          'routern efter inputs med samma namn som en nyckel i routens <dfn>tillstånd</dfn>. ' +
+          'routern efter inputs med samma namn som en nyckel i routens tillstånd. ' +
           'Det gäller bara komponenten som visas i <code>&lt;router-outlet&gt;</code>, inte komponenter ' +
           'längre ner i dess mall.',
         'Finns samma namn på flera ställen vinner det första i den här ordningen: ' +
           'route-resources, <code>data</code> och resolvers, parametrar i vägen, sist ' +
-          'frågeparametrar. Med standardinställningen får en input som inte matchar något ' +
+          'query-parametrar. Med standardinställningen får en input som inte matchar något ' +
           '<code>undefined</code>, så att inget gammalt värde ligger kvar från förra URL:en.',
         'Angular 22 lade till inställningen ' +
           '<code>withComponentInputBinding({ unmatchedInputBehavior: ' +
@@ -102,7 +102,7 @@ export default class Produkt {
           file: 'produkt.ts',
           lines: '8',
           text:
-            'En frågeparameter kan saknas. Då sätter routern <code>undefined</code>, så typen ' +
+            'En query-parameter kan saknas. Då sätter routern <code>undefined</code>, så typen ' +
             'måste tillåta det.',
         },
         {
@@ -117,7 +117,7 @@ export default class Produkt {
           lines: '4-7',
           text:
             '<code>[routerLink]="[]"</code> pekar på den aktuella sidan. Med ' +
-            '<code>queryParamsHandling="merge"</code> behålls andra frågeparametrar, som ' +
+            '<code>queryParamsHandling="merge"</code> behålls andra query-parametrar, som ' +
             '<code>?sortering</code>.',
         },
         {
@@ -144,7 +144,7 @@ export default class Produkt {
     },
     {
       kind: 'code',
-      title: 'Frågeparametrar som tal',
+      title: 'Query-parametrar som tal',
       description:
         'Allt i URL:en är text. En <code>transform</code> gör om värdet och ger ett standardvärde ' +
         'när parametern saknas.',
@@ -331,7 +331,7 @@ export default class Produkt {
       kind: 'code',
       title: 'Lita på standardvärdet',
       description:
-        'Med standardinställningen sätter routern <code>undefined</code> när en frågeparameter ' +
+        'Med standardinställningen sätter routern <code>undefined</code> när en query-parameter ' +
         'saknas. Standardvärdet i <code>input()</code> skrivs då över, och typen ljuger.',
       files: [
         {
@@ -354,16 +354,16 @@ export default class Produkt {
       'Slå på <code>withComponentInputBinding()</code> och ta emot routens tillstånd som inputs.',
       'Räkna fram allt som beror på URL:en med <code>computed</code>, ' +
         '<code>linkedSignal</code> eller <code>resource</code>.',
-      'Låt typen för frågeparametrar innehålla <code>undefined</code>, eller använd en ' +
+      'Låt typen för query-parametrar innehålla <code>undefined</code>, eller använd en ' +
         '<code>transform</code>.',
       "Använd <code>queryParamsHandling: 'merge'</code> när en del av sidan ändrar en " +
-        'frågeparameter.',
+        'query-parameter.',
     ],
     dont: [
       'Läsa <code>snapshot</code> i konstruktorn för värden som kan ändras.',
       'Prenumerera på <code>ActivatedRoute</code> i den routade komponenten när en input räcker.',
-      'Lita på standardvärdet i <code>input()</code> för frågeparametrar med ' +
-        'standardinställningen för input-bindningen.',
+      'Lita på standardvärdet i <code>input()</code> för query-parametrar med ' +
+        'standardinställningen för input binding.',
       'Lägga tillstånd som ska kunna delas eller bokmärkas någon annanstans än i URL:en.',
     ],
   },
@@ -378,7 +378,7 @@ export default class Produkt {
         'användaren två gånger, och frågan gäller värdet efter den andra navigeringen.',
       component: () => import('./parametrar-labb/input-binding-lab').then((m) => m.InputBindingLab),
       hints: [
-        'Vid samma namn: route-data går före parametrar i vägen, som går före frågeparametrar.',
+        'Vid samma namn: route-data går före parametrar i vägen, som går före query-parametrar.',
         "Standardvärdet för <code>paramsInheritanceStrategy</code> är <code>'always'</code> sedan " +
           'Angular 22.',
         "Med <code>'undefinedIfStale'</code> spelar det roll om routern har satt inputen " +
@@ -428,7 +428,7 @@ export default class Produkt {
           { id: 'c', text: '<code>undefined</code>, eftersom namnet är dubbelt' },
         ],
         correct: ['a'],
-        explanation: 'Parametrar i vägen går före frågeparametrar.',
+        explanation: 'Parametrar i vägen går före query-parametrar.',
       },
       {
         id: 'saknas',
@@ -476,7 +476,7 @@ export default class Produkt {
         options: [
           { id: 'a', text: 'Nej, bara komponenten i router-outlet får inputs från routern' },
           { id: 'b', text: 'Ja, alla komponenter under routen får dem' },
-          { id: 'c', text: 'Ja, om den har samma väljare som routen' },
+          { id: 'c', text: 'Ja, om den har samma selector som routen' },
         ],
         correct: ['a'],
         explanation:
@@ -485,9 +485,9 @@ export default class Produkt {
     ],
   },
   summary: [
-    '<code>withComponentInputBinding()</code> binder parametrar, frågeparametrar, data och ' +
+    '<code>withComponentInputBinding()</code> binder parametrar, query-parametrar, data och ' +
       'resources till inputs med samma namn.',
-    'Ordningen vid krock: resources, data och resolvers, vägens parametrar, frågeparametrar.',
+    'Ordningen vid krock: resources, data och resolvers, vägens parametrar, query-parametrar.',
     'En input utan matchning får <code>undefined</code> med standardinställningen. Hantera det ' +
       'med typen eller en <code>transform</code>.',
     'En route som matchar igen återanvänder komponenten. Räkna fram allt ur inputs med signaler.',
@@ -498,13 +498,13 @@ export default class Produkt {
       title: 'Read route state',
       url: 'https://angular.dev/guide/routing/read-route-state',
       source: 'guide',
-      description: 'ActivatedRoute, snapshot, parametrar och frågeparametrar.',
+      description: 'ActivatedRoute, snapshot, parametrar och query-parametrar.',
     },
     {
       title: 'Common routing tasks',
       url: 'https://angular.dev/guide/routing/common-router-tasks',
       source: 'guide',
-      description: 'Input-bindning, prioritetsordningen och inställningarna för den.',
+      description: 'Input binding, prioritetsordningen och inställningarna för den.',
     },
     {
       title: 'withComponentInputBinding',

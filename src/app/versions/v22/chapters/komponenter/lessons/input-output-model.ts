@@ -7,13 +7,13 @@ export const lesson: Lesson = {
   intro:
     'En komponents publika API är dess inputs och outputs. I Angular 22 deklareras de med ' +
     'funktioner i stället för dekoratorer: <code>input()</code> ger en skrivskyddad signal, ' +
-    '<code>output()</code> en händelse och <code>model()</code> en signal som går åt båda hållen. ' +
-    'Lektionen visar hur de fungerar, hur du härleder <dfn>tillstånd</dfn> från dem och var ' +
-    'gränsen går mellan envägs- och <dfn>tvåvägsbindning</dfn>.',
+    '<code>output()</code> ett event och <code>model()</code> en signal som går åt båda hållen. ' +
+    'Lektionen visar hur de fungerar, hur du härleder tillstånd från dem och var gränsen går ' +
+    'mellan envägs- och tvåvägsbindning.',
   objectives: [
     'Deklarera valfria och obligatoriska inputs, med transform och alias',
     'Härleda tillstånd från inputs med computed() och linkedSignal() i stället för ngOnChanges',
-    'Skicka händelser med output() och namnge dem rätt',
+    'Skicka event med output() och namnge dem rätt',
     'Bygga en komponent med tvåvägsbindning med model()',
   ],
   walkthrough: [
@@ -359,10 +359,10 @@ protected readonly greeting = computed(() => \`Hej \${this.user().name}\`);`,
     },
     {
       kind: 'code',
-      title: 'Outputs som krockar med DOM-händelser eller börjar med on',
+      title: 'Outputs som krockar med DOM-event eller börjar med on',
       description:
         'En output som heter <code>click</code> eller <code>change</code> blandas ihop med det ' +
-        'inbyggda händelsen, och en inbyggd händelse bubblar dessutom från elementen inuti. Namnge ' +
+        'inbyggda eventet, och ett native event bubblar dessutom från elementen inuti. Namnge ' +
         'outputs i camelCase efter vad som hände, utan <code>on</code>.',
       files: [
         {
@@ -394,7 +394,7 @@ readonly removed = output<Product>();`,
     dont: [
       'Använd <code>ngOnChanges</code> för att räkna fram värden från inputs',
       'Använd <code>model()</code> när data bara ska gå åt ett håll',
-      'Döp outputs till DOM-händelser som <code>click</code> eller med prefixet <code>on</code>',
+      'Döp outputs till DOM-event som <code>click</code> eller med prefixet <code>on</code>',
       'Använd alias om du inte måste behålla ett gammalt namn eller undvika krock med en ' +
         'DOM-egenskap',
     ],
@@ -533,7 +533,7 @@ readonly removed = output<Product>();`,
       'värden när inputen sätts.',
     'Härled med <code>computed()</code>; ett eget, ändringsbart värde från en input är en ' +
       '<code>linkedSignal()</code>.',
-    '<code>output()</code> skickar händelser uppåt. Namnge dem efter vad som hände, utan ' +
+    '<code>output()</code> skickar event uppåt. Namnge dem efter vad som hände, utan ' +
       '<code>on</code>.',
     '<code>model()</code> ger tvåvägsbindning med <code>[( )]</code> och skapar outputen ' +
       '<code>…Change</code>.',

@@ -118,12 +118,12 @@ export interface DocLink {
 }
 
 /**
- * Text som får innehålla enkel inline-HTML (`<code>`, `<strong>`, `<em>`, `<dfn>`).
+ * Text som får innehålla enkel inline-HTML (`<code>`, `<strong>`, `<em>`).
  * Renderas via `[innerHTML]` och saneras alltså av Angular. Ingen `<a href>`: en vanlig länk
  * laddar om sidan och nollställer sessionens framsteg.
  *
- * Svensk löptext; en svensk term som översätter ett engelskt begrepp markeras med `<dfn>` första
- * gången i lektionen och måste finnas i ordlistan (`core/content/glossary.ts`, se README).
+ * Svensk löptext med tekniska termer på engelska, som i Angulars dokumentation (change detection,
+ * injection context, scope ...). Termerna översätts inte (se README, "Termer och språk").
  */
 export type RichText = string;
 

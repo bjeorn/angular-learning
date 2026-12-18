@@ -5,15 +5,15 @@ import { bedom, ButtonVariantLab } from './button-variant-lab';
 const EXERCISE = 'v22/material/komponenter-i-praktiken/valj-knappar';
 
 describe('bedom', () => {
-  it('klagar först på flera fyllda knappar', () => {
-    expect(bedom(['filled', 'filled', 'filled', 'filled'])).toContain('4 fyllda knappar');
+  it('klagar först på flera filled-knappar', () => {
+    expect(bedom(['filled', 'filled', 'filled', 'filled'])).toContain('4 filled-knappar');
   });
 
-  it('kräver att huvudhandlingen är fylld', () => {
+  it('kräver att huvudhandlingen är filled', () => {
     expect(bedom(['text', 'tonal', 'outlined', 'tonal'])).toContain('Publicera');
   });
 
-  it('godtar tonad och konturerad för sekundära handlingar', () => {
+  it('godtar tonal och outlined för sekundära handlingar', () => {
     expect(bedom(['text', 'tonal', 'outlined', 'filled'])).toBe('');
     expect(bedom(['text', 'outlined', 'tonal', 'filled'])).toBe('');
     expect(bedom(['text', 'text', 'tonal', 'filled'])).toContain('Förhandsgranska');
@@ -50,7 +50,7 @@ describe('ButtonVariantLab', () => {
 
   it('har en statusregion från början och namngivna grupper', async () => {
     const { el, status } = await setup();
-    expect(status().textContent).toContain('fyllda knappar');
+    expect(status().textContent).toContain('filled-knappar');
     const labels = Array.from(el.querySelectorAll('mat-button-toggle-group')).map((g) =>
       g.getAttribute('aria-label'),
     );
@@ -60,16 +60,16 @@ describe('ButtonVariantLab', () => {
   it('byter utseende på de riktiga Material-knapparna', async () => {
     const { choose, preview } = await setup();
     expect(preview().every((b) => b.filled)).toBe(true);
-    await choose(1, 'konturerad');
+    await choose(1, 'outlined');
     expect(preview()[1]).toEqual({ text: 'Förhandsgranska', filled: false, outlined: true });
   });
 
   it('blir klar när knapparna följer handlingarnas vikt', async () => {
     const { choose, status, done } = await setup();
     await choose(0, 'text');
-    await choose(1, 'tonad');
+    await choose(1, 'tonal');
     expect(done()).toBe(false);
-    await choose(2, 'konturerad');
+    await choose(2, 'outlined');
     expect(done()).toBe(true);
     expect(status().textContent).toContain('Rätt.');
   });
@@ -80,6 +80,6 @@ describe('ButtonVariantLab', () => {
     resetButton().click();
     await fixture.whenStable();
     expect(preview()[0].filled).toBe(true);
-    expect(status().textContent).toContain('4 fyllda knappar');
+    expect(status().textContent).toContain('4 filled-knappar');
   });
 });

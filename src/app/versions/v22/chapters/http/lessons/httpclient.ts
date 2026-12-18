@@ -9,7 +9,7 @@ export const lesson: Lesson = {
     'hämtar data med signaler. Det som har ändrats är runt omkring: klienten finns utan ' +
     'konfiguration, den använder <code>fetch</code> som standard och interceptors är vanliga ' +
     'funktioner. Lektionen går igenom hur anropen beter sig, hur fel ser ut, hur du sätter ' +
-    '<dfn title="tidsgräns">tidsgränser</dfn> och gör <dfn>omförsök</dfn>, och hur du lägger ' +
+    'timeouts och gör retries, och hur du lägger ' +
     'gemensam logik i interceptors.',
   objectives: [
     'Använda HttpClient i Angular 22 och veta när provideHttpClient behövs',
@@ -70,7 +70,7 @@ export class ProduktApi {
         {
           lines: '1-3',
           text:
-            'Samla anropen i en <dfn>tjänst</dfn>. Komponenter ska inte behöva känna till URL:er och ' +
+            'Samla anropen i en tjänst. Komponenter ska inte behöva känna till URL:er och ' +
             'svarsformat.',
         },
         {
@@ -86,7 +86,7 @@ export class ProduktApi {
         {
           lines: '12',
           text:
-            '<code>timeout</code> är en tidsgräns i millisekunder. Den avbryter anropet efter ' +
+            '<code>timeout</code> anges i millisekunder. Den avbryter anropet efter ' +
             'angiven tid och ger ett fel med status <code>0</code>.',
         },
         {
@@ -170,7 +170,7 @@ export class ProduktApi {
         {
           file: 'retry.interceptor.ts',
           lines: '5',
-          text: '<code>count: 2</code> ger högst två omförsök efter det första anropet.',
+          text: '<code>count: 2</code> ger högst två retries efter det första anropet.',
         },
         {
           file: 'retry.interceptor.ts',
@@ -188,7 +188,7 @@ export class ProduktApi {
       paragraphs: [
         'En interceptor är en funktion som får anropet och <code>next</code>, nästa steg i ' +
           'kedjan. Den kan ändra anropet, titta på svaret eller svara själv utan att anropa ' +
-          '<code>next</code>. De körs i en <dfn>injektionskontext</dfn>, så <code>inject()</code> ' +
+          '<code>next</code>. De körs i ett injection context, så <code>inject()</code> ' +
           'fungerar.',
         'Interceptors körs i den ordning de står i <code>withInterceptors</code> på väg ut, och ' +
           'i omvänd ordning när svaret kommer tillbaka. Ett anrop går inte att ändra direkt. ' +
@@ -238,7 +238,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         },
         {
           lines: '6',
-          text: '<code>inject()</code> fungerar eftersom interceptors körs i en injektionskontext.',
+          text: '<code>inject()</code> fungerar eftersom interceptors körs i ett injection context.',
         },
         {
           lines: '9',
@@ -418,7 +418,7 @@ return next(req);`,
       'tidsgräns.',
     'Funktionella interceptors körs i ordning ut och baklänges in, och ändrar anrop med ' +
       '<code>clone()</code>.',
-    'Omförsök med <code>retry</code> görs bara för anrop som går att upprepa, och bara vid ' +
+    'Retries med <code>retry</code> görs bara för anrop som går att upprepa, och bara vid ' +
       'nätverks- och serverfel.',
     '<code>HttpContext</code> styr interceptors per anrop.',
   ],

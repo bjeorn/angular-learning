@@ -157,8 +157,7 @@ kräver de obligatoriska delarna. Valfria delar som saknas hoppas över och numr
 
 `src/app/core/content/lesson-template.spec.ts` laddar alla registrerade lektioner och kontrollerar
 det som typerna inte kan uttrycka: antal mål och punkter, att quizsvaren finns bland
-alternativen, unika id:n, att länkarna går till den officiella dokumentationen och att varje
-`<dfn>` finns i ordlistan.
+alternativen, unika id:n och att länkarna går till den officiella dokumentationen.
 
 ### Sektionstyper
 
@@ -173,28 +172,23 @@ alternativen, unika id:n, att länkarna går till den officiella dokumentationen
 Quizfrågor har ett (`single`) eller flera (`multiple`) rätta svar. Länkar under "Läs mer" har
 en `source` (`guide`, `api`, `tutorial` eller `material`) som styr ikon och etikett.
 
-Text i innehållet får innehålla enkel inline-HTML (`<code>`, `<strong>`, `<em>`, `<dfn>`).
+Text i innehållet får innehålla enkel inline-HTML (`<code>`, `<strong>`, `<em>`).
 Den renderas med `[innerHTML]` och saneras av Angular. Länka inte med `<a href>` i lektionstext:
 en vanlig länk laddar om sidan och nollställer sessionens framsteg.
 
 ### Termer och språk
 
-Lektionerna är skrivna på svenska, men läsaren behöver känna igen de engelska termerna från
-dokumentationen, felmeddelanden och sökresultat. Därför gäller:
+Löptexten är på svenska, men tekniska termer står på engelska, som i Angulars dokumentation,
+felmeddelanden och sökresultat (Thomas 2026-12-18). Därför gäller:
 
-- Löptexten skrivs på svenska.
+- Skriv tekniska begrepp med sina engelska namn: change detection, zoneless, injection context,
+  scope, content projection, host element, trigger, placeholder, lazy loading, provider, guard,
+  interceptor, harness, fixture, timeout, retry, debounce ... Böj dem på svenska när det behövs
+  ("en guard", "guarden", "providers").
 - Namn på API:er och kod står som de heter, i `<code>`.
-- Etablerade engelska begrepp som utvecklare söker på (provider, guard, resolver, interceptor,
-  pipe, harness, fixture, debounce ...) behålls på engelska.
-- En svensk term som översätter ett engelskt begrepp markeras med `<dfn>` första gången den
-  förekommer i en lektion: `<dfn>ändringsdetektering</dfn>`. Står ordet i böjd form anges
-  grundformen i `title`: `<dfn title="injektor">injektorn</dfn>`.
-
-Alla termer, svenska och engelska, står i `src/app/core/content/glossary.ts`, som också visas på
-sidan Ordlista (`/<version>/ordlista`). `TermsDirective` (`src/app/shared/terms/`) gör varje
-`<dfn>` i en lektion fokuserbar och visar den engelska termen i en tooltip. Den fungerar med mus,
-tangentbord och pekskärm, och Escape döljer den. Lägg till termen i ordlistan innan den används;
-annars fallerar `lesson-template.spec.ts`.
+- Översätt inte begreppen och markera dem inte med `<dfn>`. Förklara ett begrepp med svensk text
+  första gången det används i en lektion, om läsaren inte kan förväntas känna till det.
+- Vardagliga ord som inte är Angular-begrepp skrivs på svenska.
 
 ### Framsteg
 

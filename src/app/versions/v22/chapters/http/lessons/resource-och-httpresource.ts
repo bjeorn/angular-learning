@@ -142,7 +142,7 @@ export default class ProduktSida {
       description:
         'Använd <code>resource()</code> för allt som returnerar ett Promise, och ' +
         '<code>rxResource()</code> när du redan har en Observable, till exempel från en ' +
-        'befintlig <dfn>tjänst</dfn>.',
+        'befintlig tjänst.',
       files: [
         {
           name: 'lager.ts',
@@ -431,7 +431,7 @@ protected readonly leverantor = resource({
       title: 'Async reactivity with resources',
       url: 'https://angular.dev/guide/signals/resource',
       source: 'guide',
-      description: 'resource(), status, avbrott, chain() och ögonblicksbilder (snapshots).',
+      description: 'resource(), status, avbrott, chain() och snapshots.',
     },
     {
       title: 'Reactive data fetching with httpResource',

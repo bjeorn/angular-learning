@@ -1,12 +1,11 @@
 import { Lesson } from '../../../../../core/models/lesson.model';
 
-/** Tredje lektionen om komponenter: livscykel, render-callbacks och värdelementet. */
+/** Tredje lektionen om komponenter: livscykel, render-callbacks och host-elementet. */
 export const lesson: Lesson = {
   id: 'livscykel',
-  title: 'Livscykel och värdelement',
+  title: 'Livscykel och host-element',
   intro:
-    'Med signaler behövs <dfn title="livscykelmetod">livscykelmetoderna</dfn> mer sällan: ' +
-    '<code>computed()</code> ersätter det ' +
+    'Med signaler behövs livscykelmetoderna mer sällan: <code>computed()</code> ersätter det ' +
     'mesta i <code>ngOnChanges</code>, och <code>DestroyRef</code> kan ersätta ' +
     '<code>ngOnDestroy</code>. Lektionen visar i vilken ordning stegen körs, vilka du ' +
     'fortfarande behöver, hur du arbetar säkert med DOM:en efter renderingen och hur en ' +
@@ -15,7 +14,7 @@ export const lesson: Lesson = {
     'Beskriva i vilken ordning livscykelmetoderna körs',
     'Välja konstruktor, computed(), DestroyRef eller en livscykelmetod för en uppgift',
     'Arbeta med DOM:en i afterNextRender() och afterEveryRender() med faser',
-    'Binda till värdelementet med host i stället för @HostBinding och @HostListener',
+    'Binda till host-elementet med host i stället för @HostBinding och @HostListener',
   ],
   walkthrough: [
     {
@@ -23,8 +22,7 @@ export const lesson: Lesson = {
       title: 'Livscykeln i korthet',
       paragraphs: [
         'När en komponent skapas körs först <strong>konstruktorn</strong>, innan inputs är ' +
-          'satta. Under den första omgången <dfn>ändringsdetektering</dfn> körs ' +
-          '<code>ngOnChanges</code> (om det finns ' +
+          'satta. Under den första change detection körs <code>ngOnChanges</code> (om det finns ' +
           'inputs), <code>ngOnInit</code>, <code>ngDoCheck</code>, ' +
           '<code>ngAfterContentInit</code> och <code>ngAfterViewInit</code>, med sina ' +
           '<code>…Checked</code>-varianter. När hela sidan är renderad körs ' +
@@ -108,7 +106,7 @@ export class Clock implements OnChanges, OnInit, OnDestroy {
           file: 'forr.ts',
           lines: '14',
           text:
-            'Ett vanligt fält uppdateras inte på skärmen i en <dfn>zonlös</dfn> app med ' +
+            'Ett vanligt fält uppdateras inte på skärmen i en zoneless app med ' +
             '<code>OnPush</code>. I ' +
             'versionen ovan är <code>now</code> en signal.',
         },
@@ -163,8 +161,7 @@ export class Tooltip {
           lines: '10',
           text:
             'Render-callbacks gäller hela appen, inte en viss komponent, och körs inte vid ' +
-            'server-side rendering. De skapas i en <dfn>injektionskontext</dfn>, som ' +
-            'konstruktorn.',
+            'server-side rendering. De skapas i en injection context, som konstruktorn.',
         },
         {
           lines: '11-14',
@@ -183,10 +180,9 @@ export class Tooltip {
     },
     {
       kind: 'code',
-      title: 'Binda till värdelementet',
+      title: 'Binda till host-elementet',
       description:
-        'Komponentens eget element, <code>&lt;app-toggle&gt;</code>, kallas ' +
-        '<dfn>värdelement</dfn>. ' +
+        'Komponentens eget element, <code>&lt;app-toggle&gt;</code>, kallas host-element. ' +
         'Bindningar och lyssnare på det skrivs i <code>host</code> i dekoratorn. Angular ' +
         'rekommenderar det framför <code>@HostBinding</code> och <code>@HostListener</code>, ' +
         'som bara finns kvar för äldre kod. I <code>host</code> kan du också lyssna globalt, ' +
@@ -253,7 +249,7 @@ export class Menu {
         },
         {
           lines: '12-13',
-          text: 'Lyssnare på värdelementet, med <code>$event</code> och tangentfilter.',
+          text: 'Lyssnare på host-elementet, med <code>$event</code> och tangentfilter.',
         },
         {
           file: 'menu.ts',
@@ -311,7 +307,7 @@ export class Menu {
       kind: 'code',
       title: 'Glömma att städa upp',
       description:
-        'Timrar, globala lyssnare och prenumerationer lever kvar när komponenten tas bort, och ' +
+        'Timers, globala lyssnare och prenumerationer lever kvar när komponenten tas bort, och ' +
         'fortsätter att köra mot en komponent som inte finns. Registrera städningen direkt där ' +
         'du startar något.',
       files: [
@@ -385,7 +381,7 @@ export class Toggle { /* ... */ }`,
       'Registrera städning med <code>inject(DestroyRef).onDestroy()</code> där du startar något',
       'Arbeta med DOM:en i <code>afterNextRender</code> eller <code>afterEveryRender</code>, med ' +
         'faserna <code>write</code> och <code>read</code>',
-      'Binda till värdelementet med <code>host</code> i dekoratorn',
+      'Binda till host-elementet med <code>host</code> i dekoratorn',
       'Implementera interfacen (<code>OnInit</code> osv.) när du använder livscykelmetoder',
     ],
     dont: [
@@ -485,13 +481,13 @@ export class Toggle { /* ... */ }`,
             text: '<code>inject(DestroyRef).onDestroy(() =&gt; clearInterval(id))</code>',
           },
           { id: 'b', text: '<code>clearInterval</code> i <code>ngOnDestroy</code>' },
-          { id: 'c', text: 'Ingenting, Angular stoppar timrar automatiskt' },
+          { id: 'c', text: 'Ingenting, Angular stoppar timers automatiskt' },
           { id: 'd', text: '<code>clearInterval</code> i <code>ngAfterViewChecked</code>' },
         ],
         correct: ['a', 'b'],
         explanation:
           'Både <code>DestroyRef</code> och <code>ngOnDestroy</code> körs när komponenten ' +
-          'förstörs. Angular vet inget om timrar du startar själv.',
+          'förstörs. Angular vet inget om timers du startar själv.',
       },
       {
         id: 'host',
@@ -504,7 +500,7 @@ export class Toggle { /* ... */ }`,
         ],
         correct: ['a'],
         explanation:
-          '<code>host</code> i dekoratorn binder till värdelementet. ' +
+          '<code>host</code> i dekoratorn binder till host-elementet. ' +
           '<code>@HostBinding</code> fungerar också men rekommenderas inte i ny kod.',
       },
     ],
@@ -517,7 +513,7 @@ export class Toggle { /* ... */ }`,
     'DOM-arbete hör hemma i <code>afterNextRender</code> och <code>afterEveryRender</code>, ' +
       'uppdelat i <code>write</code> och <code>read</code>.',
     'Undvik <code>ngDoCheck</code> och <code>…Checked</code>: de körs vid varje kontroll.',
-    'Bind till värdelementet med <code>host</code> i dekoratorn.',
+    'Bind till host-elementet med <code>host</code> i dekoratorn.',
   ],
   readMore: [
     {

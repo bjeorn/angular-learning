@@ -6,14 +6,13 @@ export const lesson: Lesson = {
   title: 'Bindningar, @let och pipes',
   intro:
     'Du kan redan <code>{{ }}</code>, <code>[egenskap]</code> och <code>(event)</code>. Den här ' +
-    'lektionen tar upp det som ofta blir fel eller har ändrats: egenskap eller attribut, ' +
-    '<dfn title="bindning">bindningar</dfn> av klasser och stilar, vad ett malluttryck får ' +
-    'innehålla i Angular 22, lokala variabler med ' +
+    'lektionen tar upp det som ofta blir fel eller har ändrats: egenskap eller attribut, klass- ' +
+    'och stilbindningar, vad ett malluttryck får innehålla i Angular 22, lokala variabler med ' +
     '<code>@let</code> och när en pipe är rätt verktyg.',
   objectives: [
     'Välja mellan egenskapsbindning och attributbindning',
     'Binda klasser och stilar utan NgClass och NgStyle',
-    'Deklarera variabler i mallen med @let och förklara deras räckvidd',
+    'Deklarera variabler i mallen med @let och förklara deras scope',
     'Förklara hur ?. och pilfunktioner fungerar i malluttryck i Angular 22',
     'Avgöra när en pipe passar bättre än en computed',
   ],
@@ -156,8 +155,8 @@ export class Chip {
       title: 'Lokala variabler med @let',
       description:
         '<code>@let</code> deklarerar en skrivskyddad variabel i mallen. Den hålls uppdaterad ' +
-        'med uttrycket, som en bindning, och gäller i den <dfn>vy</dfn> där den står och i ' +
-        'vyerna inuti. Det är variabelns <dfn>räckvidd</dfn>. Den kan inte tilldelas om.',
+        'med uttrycket, som en bindning, och gäller i den vy där den står och i vyerna inuti. ' +
+        'Det är variabelns scope. Den kan inte tilldelas om.',
       files: [
         {
           name: 'profile.html',
@@ -274,8 +273,7 @@ export class InitialsPipe implements PipeTransform {
           lines: '11',
           text:
             'Pipes är <em>rena</em> som standard: <code>transform</code> körs bara när indatat ' +
-            'byts ut (nytt primitivt värde eller ny referens), inte vid varje ' +
-            '<dfn>ändringsdetektering</dfn>.',
+            'byts ut (nytt primitivt värde eller ny referens), inte vid varje change detection.',
         },
       ],
     },
@@ -370,7 +368,7 @@ protected activate(): void {
       title: 'Logik i mallen i stället för i klassen',
       description:
         'Pilfunktioner och spridning i mallen är tillåtna, men långa uttryck räknas om vid ' +
-        'varje ändringsdetektering av komponenten och går inte att testa för sig. En ' +
+        'varje change detection av komponenten och går inte att testa för sig. En ' +
         '<code>computed</code> räknas bara om när signalerna ändras.',
       files: [
         {
@@ -549,7 +547,7 @@ protected activate(): void {
         options: [
           { id: 'a', text: 'När <code>cart()</code> returnerar ett nytt objekt' },
           { id: 'b', text: 'När någon lägger till en vara med <code>cart().items.push(…)</code>' },
-          { id: 'c', text: 'Vid varje ändringsdetektering av komponenten' },
+          { id: 'c', text: 'Vid varje change detection av komponenten' },
         ],
         correct: ['a'],
         explanation:

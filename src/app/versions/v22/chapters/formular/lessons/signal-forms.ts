@@ -29,7 +29,7 @@ export const lesson: Lesson = {
         'Du börjar med en skrivbar signal som håller formulärets data. <code>form()</code> går ' +
           'igenom modellen och bygger ett <strong>fältträd</strong> med samma form. Direktivet ' +
           '<code>[formField]</code> kopplar ett fält till ett element åt båda hållen, med en ' +
-          '<dfn>tvåvägsbindning</dfn>: skriver ' +
+          'two-way binding: skriver ' +
           'användaren uppdateras modellen, och ändras modellen uppdateras elementet.',
       ],
     },
@@ -129,18 +129,18 @@ export class Inloggning {
       title: 'Fältträdet går att både navigera och anropa',
       paragraphs: [
         '<code>inloggning.epost</code> är ett <code>FieldTree&lt;string&gt;</code>. Anropar du ' +
-          'det, <code>inloggning.epost()</code>, får du fältets <dfn>tillstånd</dfn> med signaler för allt ' +
+          'det, <code>inloggning.epost()</code>, får du fältets tillstånd med signaler för allt ' +
           'som går att veta om fältet. Hela formuläret fungerar likadant: ' +
           '<code>inloggning()</code> är formulärets samlade tillstånd.',
         '<strong>Värde:</strong> <code>value()</code>, en skrivbar signal. ' +
           '<strong>Validering:</strong> <code>valid()</code>, <code>invalid()</code>, ' +
           '<code>errors()</code> och <code>pending()</code>. <strong>Interaktion:</strong> ' +
-          '<code>touched()</code> och <code>dirty()</code>. <strong><dfn title="åtkomlighet">Åtkomlighet</dfn>:</strong> ' +
+          '<code>touched()</code> och <code>dirty()</code>. <strong>Availability:</strong> ' +
           '<code>disabled()</code>, <code>hidden()</code> och <code>readonly()</code>, alltså om ' +
           'fältet går att använda alls.',
-        '<code>dirty()</code>, fältet är <dfn title="ändrad">ändrat</dfn>, blir sant så fort ' +
-          'användaren ändrar värdet, även om hen ändrar tillbaka. <code>touched()</code>, fältet ' +
-          'är <dfn title="rörd">rört</dfn>, blir sant när användaren lämnar fältet. Värden som ' +
+        '<code>dirty()</code> blir sant så fort ' +
+          'användaren ändrar värdet, även om hen ändrar tillbaka. <code>touched()</code> ' +
+          'blir sant när användaren lämnar fältet. Värden som ' +
           'sätts från kod påverkar inget av dem.',
       ],
     },
@@ -461,7 +461,7 @@ protected readonly kund = form(this.modell);`,
     'Signal Forms är stabilt sedan Angular 22 och finns i <code>@angular/forms/signals</code>.',
     'Modellen är en vanlig signal. <code>form()</code> gör ett fältträd av den och ' +
       '<code>[formField]</code> binder fälten åt båda hållen.',
-    'Ett anropat fält ger signaler för värde, validering, interaktion och åtkomlighet.',
+    'Ett anropat fält ger signaler för värde, validering, interaktion och availability.',
     '<code>dirty</code> blir sant när användaren ändrar, <code>touched</code> när fältet lämnas. ' +
       'Kod påverkar inget av dem.',
     'Modellen ska bestå av vanliga objekt och arrayer där alla fält har ett startvärde.',
