@@ -21,6 +21,7 @@ describe('OptimisticLab', () => {
     };
     const boxes = () => Array.from(el.querySelectorAll<HTMLInputElement>('.tasks input'));
     const checked = () => boxes().map((b) => b.checked);
+    const disabled = () => boxes().map((b) => b.disabled);
     const click = async (i: number) => {
       boxes()[i].click();
       await settle();
@@ -37,16 +38,17 @@ describe('OptimisticLab', () => {
     const error = () => el.querySelector('.error')?.textContent?.trim() ?? null;
     const done = () => TestBed.inject(ProgressService).completedExercises().has(EXERCISE);
     await settle(LOAD_MS);
-    return { settle, checked, click, optimistic, failServer, status, error, done };
+    return { settle, checked, disabled, click, optimistic, failServer, status, error, done };
   }
 
   it('väntar på servern och hämtar om listan', async () => {
-    const { settle, checked, click, status } = await setup();
+    const { settle, checked, disabled, click, status } = await setup();
     expect(checked()).toEqual([true, false, false]);
     await click(1);
     expect(checked()).toEqual([true, false, false]);
     await settle(SAVE_MS);
     expect(status()).toBe('reloading');
+    expect(disabled()).toEqual([true, true, true]);
     await settle(LOAD_MS);
     expect(status()).toBe('resolved');
     expect(checked()).toEqual([true, true, false]);

@@ -27,6 +27,11 @@ describe('SearchLab', () => {
         await settle(20);
       }
     };
+    const paste = async (text: string) => {
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      await settle();
+    };
     const toggle = async () => {
       el.querySelector<HTMLButtonElement>('mat-slide-toggle button')!.click();
       await settle();
@@ -36,7 +41,7 @@ describe('SearchLab', () => {
       Array.from(el.querySelectorAll('.hits li')).map((li) => li.textContent!.trim());
     const status = () => el.querySelector('.status strong')!.textContent!.trim();
     const done = () => TestBed.inject(ProgressService).completedExercises().has(EXERCISE);
-    return { type, toggle, settle, log, hits, status, done };
+    return { type, paste, toggle, settle, log, hits, status, done };
   }
 
   it('är idle utan sökord', async () => {
@@ -50,6 +55,14 @@ describe('SearchLab', () => {
     await settle(SERVER_MS);
     expect(log()).toEqual(['avbrutet', 'avbrutet', 'avbrutet', 'avbrutet', 'klart']);
     expect(hits()).toEqual(['melon']);
+    expect(done()).toBe(false);
+  });
+
+  it('räknar inte ett inklistrat ord utan debounce', async () => {
+    const { paste, settle, log, done } = await setup();
+    await paste('melon');
+    await settle(SERVER_MS);
+    expect(log()).toEqual(['klart']);
     expect(done()).toBe(false);
   });
 

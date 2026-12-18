@@ -60,7 +60,7 @@ interface Handelse {
               <li>
                 <mat-checkbox
                   [checked]="uppgift.klar"
-                  [disabled]="sparar().has(uppgift.id)"
+                  [disabled]="sparar().has(uppgift.id) || uppgifter.isLoading()"
                   (change)="vaxla(uppgift, $event.source)"
                 >
                   {{ uppgift.titel }}

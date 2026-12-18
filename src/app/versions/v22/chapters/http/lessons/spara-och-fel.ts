@@ -28,6 +28,11 @@ export const lesson: Lesson = {
           '<code>reload()</code> hämtar om allt, <code>set()</code> eller <code>update()</code> ' +
           'ändrar värdet lokalt utan ett nytt anrop. Ett lokalt värde ger status ' +
           '<code>local</code>.',
+        '<code>update()</code> läser <code>value()</code>, så det kastar om resursen har ' +
+          'status <code>error</code>, även med <code>defaultValue</code>. Ett ' +
+          '<code>set()</code> eller <code>update()</code> medan resursen laddar avbryter ' +
+          'dessutom hämtningen. Visa därför listan, och knapparna som ändrar den, bara när ' +
+          '<code>hasValue()</code> är sant och inget laddas.',
       ],
     },
     {
@@ -92,8 +97,8 @@ export class Uppgifter {
         {
           lines: '8-10',
           text:
-            'Listan läses med en resurs. <code>defaultValue</code> gör att <code>update()</code> ' +
-            'alltid får en lista.',
+            'Listan läses med en resurs. <code>defaultValue</code> ger en tom lista medan den ' +
+            'första hämtningen pågår.',
         },
         {
           lines: '15',
@@ -386,12 +391,13 @@ try {
         prompt: 'Vad betyder <code>status</code> 0 i en <code>HttpErrorResponse</code>?',
         options: [
           { id: 'a', text: 'Servern svarade utan innehåll' },
-          { id: 'b', text: 'Inget svar kom, till exempel nätverksfel eller timeout' },
+          { id: 'b', text: 'Inget svar kom, till exempel nätverksfel, CORS eller timeout' },
           { id: 'c', text: 'Anropet lyckades' },
         ],
         correct: ['b'],
         explanation:
-          'Nätverksfel och timeout har status 0. Fel från servern har serverns statuskod.',
+          'Nätverksfel, anrop som blockeras av CORS och timeout har status 0. Fel från ' +
+          'servern har serverns statuskod.',
       },
       {
         id: 'rulla',

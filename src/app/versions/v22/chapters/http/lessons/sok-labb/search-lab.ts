@@ -252,7 +252,8 @@ export class SearchLab {
   }
 
   private checkGoal(q: string): void {
-    if (q.length < GOAL_LENGTH || this.log().length !== 1) return;
+    // Målet gäller debounce: att klistra in ett helt ord ger också ett enda anrop.
+    if (!this.useDebounce() || q.length < GOAL_LENGTH || this.log().length !== 1) return;
     this.goalReached.set(true);
     const id = this.exerciseId();
     if (id) this.progress.completeExercise(id);
